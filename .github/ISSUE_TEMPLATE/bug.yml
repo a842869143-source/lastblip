@@ -1,0 +1,40 @@
+name: Missed event or bug · 漏记或异常
+description: Report a missed change, false positive or app problem. 支持中文。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Please keep real app names, device identifiers and unmasked screenshots private. 请勿贴出真实设备标识或未脱敏截图。
+  - type: dropdown
+    id: track
+    attributes:
+      label: Affected area · 涉及功能
+      options:
+        - Focus / 焦点
+        - Sound / 声音
+        - Output / 输出
+        - USB
+        - Replay or export / 回放与导出
+        - Window, tray or shortcut / 界面与快捷键
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LastBlip version and Windows version · 程序及系统版本
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened and what did you expect? · 现象与预期
+      description: Include the track status and steps if repeatable. 可附底部轨道状态和复现步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Optional reviewed replay code · 可选，已检查的回放码
+      description: Only share a code if you are comfortable sharing the timing and sequence. 仅在愿意分享事件顺序与相对时间时填写。
+      render: text

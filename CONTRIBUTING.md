@@ -1,0 +1,32 @@
+# Working on LastBlip
+
+Questions, small documentation fixes and reports in English or Chinese are welcome. The most useful report describes one reproducible interruption, what should have appeared, which tracks were available, and whether the next attempt behaved the same way. A reviewed code is optional. Avoid unredacted screenshots or system logs.
+
+## Local build
+
+Use a 64-bit Windows 10 or 11 system with .NET Framework 4.8 or newer. The PowerShell build calls the framework compiler, compiles the WPF resources into the application and generates its icon from vector geometry. No package manager is required.
+
+| Command | Result |
+| --- | --- |
+| `.\build.ps1` | `build\LastBlip.exe` |
+| `.\build.ps1 -Test` | Synthetic edge cases, privacy checks, generated replay fixtures |
+| `.\build.ps1 -Render` | The above plus off-screen WPF rendering in both languages |
+| `node tests/reader.cjs` | Optional browser-codec parity checks after a test build, Node.js 20+ |
+| `.\build.ps1 -Probe` | Optional local check with live Windows interfaces and a three-second digital silence stream |
+| `.\build.ps1 -Package` | Allowlisted ZIP, individual EXE, offline HTML and SHA-256 checksums under `build\dist` |
+| `.\tools\media.ps1` | After `-Render`, recreate the demo GIFs and MP4 files with FFmpeg |
+
+The optional probe does not play a tone, toggle mute, change volume, switch devices or print local names. With no default playback device, its playback check is skipped. A pass confirms registration and meter reads where available. Physical USB changes, actual audible peaks and game-specific behavior need separate testing.
+
+## Where to look
+
+- [Core](src/Core) holds events, the one-minute buffer, selection and pin state, quick returns, the export boundary and localized explanations.
+- [Windows](src/Windows) holds foreground, USB and Core Audio interfaces. Only the playback worker runs a periodic meter loop.
+- [UI](src/UI) holds the WPF layout, interactive tracks, tray controls and isolated share rendering.
+- [Web](web) holds a single local HTML file. Keep it free of dependencies and avoid parsing input as HTML.
+
+## Before opening a pull request
+
+Run the synthetic tests and the web codec check. Add a regression case for behavior changes. For UI work, inspect both language renders. Keep shared examples fictional, preserve the sensor-off demo and describe where a change can miss or misinterpret events.
+
+For manual verification, start in demo mode, change tracks, share, paste the code back, exit preview and confirm that observation is still off. In live mode, test the shortcut and tray, switch between two ordinary apps, pause and clear. For hardware changes, note whether the display tracked a known operation and the relevant device class, without posting device IDs.

@@ -1,0 +1,32 @@
+# Why a short timeline?
+
+Suppose your game loses focus, a sound plays and your headset disappears. Opening three logs after the interruption leaves you to align different clocks and decide what is safe to post. LastBlip keeps a small window of changes from four Windows interfaces on one clock. You pick a moment and the other person can read just that excerpt.
+
+## What led to the design
+
+- A [Windows Help report](https://www.reddit.com/r/WindowsHelp/comments/1vp7jr1/windows_11_every_leftclick_steals_focus/) describes a fast switch away from an app and straight back. The [PowerToys discussion](https://github.com/microsoft/PowerToys/issues/65) also shows interest in preventing interruptions. LastBlip measures the trip and leaves focus alone.
+- A [Super User question](https://superuser.com/questions/1858748/is-there-a-way-to-find-all-programs-that-produced-a-sound-in-the-last-x-minutes) asks how to identify a sound that has already stopped. The useful clue is the earlier playback session, even when a meter now sits at zero.
+- [A USB troubleshooting report](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/) illustrates how hard it can be to tie a chime to a particular device. Comparing changes is useful even when the default endpoint changes a little later.
+
+These are individual reports. They motivated a workflow and say little about how often the problems occur.
+
+## When another tool fits better
+
+This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.
+
+| If you want to… | Consider | What LastBlip adds for an interruption |
+| --- | --- | --- |
+| Find the process in front | [FocusLogger](https://github.com/JocysCom/FocusLogger) | Quick-return duration, repeat counts and surrounding playback and USB events. |
+| Actively counter unwanted focus changes | [NoFocusSteal](https://github.com/BoazCohenJ/NoFocusSteal) | Read-only observation when you want to diagnose before changing behavior. |
+| Investigate sounds over time | [Windows Sound Tracker](https://github.com/IronAdamant/windows_sound_tracker) | A short meter history aligned with foreground, output and connection changes. |
+| Inspect individual USB details | [USBLogView](https://www.nirsoft.net/utils/usb_log_view.html) | A model-level clue plus an excerpt that does not contain a hardware identifier. |
+| Watch selected devices in a browser | [Device Radar](https://deviceradar.app/) | A Windows tray shortcut and a separate offline browser reader that needs no sensor permissions. |
+
+## How to help someone with a code
+
+1. Open the [offline reader from the project release](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) or use **Read code** in the Windows app. Ask for text rather than an executable attachment.
+2. Paste a report. The selected event is at zero. Pick another row to examine it. The origin stays fixed.
+3. Ask what the person noticed, then propose one reversible check. For a focus trip, see whether it recurs without manual switching. For an output change, compare Windows Sound settings with the app's selected output.
+4. If that check makes no difference, keep the negative result. Nearby changes may be unrelated.
+
+[Back to LastBlip](../README.md)

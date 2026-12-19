@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LastBlip · Offline replay</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;color:#17324c;background:#f3f7fb;font-size:16px;line-height:1.48}
+html{scrollbar-gutter:stable}
+body{margin:0}
+main{max-width:1100px;margin:0 auto;padding:30px 34px 20px}
+header,.brand,footer,.between,.actions{display:flex;align-items:center}
+header,footer,.between{justify-content:space-between;gap:12px}
+.brand{gap:10px;letter-spacing:-.6px;font-size:24px;font-weight:750}
+svg{display:block}
+small{color:#506981;font-size:14px}
+button,a,textarea{font:inherit}
+button,a{cursor:pointer}
+button{color:#234768;font-weight:600;font-size:14px;border:1px solid #ccdae7;background:white;padding:9px 14px;border-radius:7px}
+button:hover{background:#eaf2fb}
+:focus-visible{outline:3px solid #457eee;outline-offset:3px}
+a{color:#174fbf;text-underline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(0,1.8fr);gap:35px;margin:32px 0 25px;align-items:start}
+aside{padding:10px 0}
+h1{font-size:clamp(26px,2.8vw,34px);line-height:1.2;letter-spacing:-.65px;margin:0 0 12px;font-weight:700}
+aside p{font-size:15px;color:#47617a;margin:0 0 23px}
+label{font-size:14px;font-weight:650}
+textarea{display:block;width:100%;border:1px solid #bbcddd;border-radius:8px;resize:vertical;line-height:1.5;min-height:106px;color:#17324c;padding:11px 12px;word-break:break-all;font-size:15px;margin:7px 0 10px}
+.actions{gap:9px}
+.primary{background:#2155c9;color:white;border-color:#2155c9}
+.primary:hover{background:#163f9f}
+#status{color:#9a3d00;margin:9px 0 0;font-size:14px}
+#status:empty{display:none}
+#samples{margin-top:24px;display:grid;gap:5px}
+#samples button{text-align:left;background:transparent;border-color:transparent;padding:6px 9px}
+#samples button:hover,#samples button[aria-pressed=true]{background:#dfeaff;color:#104da5}
+#samples strong{font-size:14px;margin:0 0 3px 9px}
+article{background:white;border-radius:15px;box-shadow:0 6px 22px #22415c0c;overflow:hidden;min-width:0}
+.reel{background:#122e49;color:white;padding:22px 25px 18px}
+h2{font-size:clamp(20px,2.1vw,26px);letter-spacing:-.42px;margin:6px 0 16px;line-height:1.25}
+#kind{font-size:14px;color:#70edd4;font-weight:650}
+#clock{font-size:14px;color:#bad2e9}
+#chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 8px;align-items:center;padding-right:8px;margin-top:20px;font-size:13px;font-weight:550}
+.ticks,.strip{height:28px;position:relative}
+.tick{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#bcd4ec;font-variant-numeric:tabular-nums}
+.strip{height:32px;background:linear-gradient(#36536d,#36536d) center/100% 1px no-repeat}
+.tickline{position:absolute;height:100%;width:1px;background:#36536d;top:0}
+.tickline.zero{background:#82a6c4}
+.dot{width:11px;height:11px;display:inline-block;background:var(--tint);flex-shrink:0}
+.dot.s{border-radius:100%}
+.dot.o{transform:rotate(45deg) scale(.88)}
+.dot.u{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.key{display:flex;align-items:center;gap:8px}
+.mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:23px;width:23px;display:grid;place-items:center;border-radius:50%}
+.mark.selected{outline:2px solid #fff;background:#122e49;z-index:2}
+#rows{padding:14px 13px 2px}
+.row{font-size:15px;font-weight:500;display:grid;align-items:center;grid-template-columns:94px 110px 1fr;gap:8px;padding:11px 13px;width:100%;text-align:left;color:#17324c;border:1px solid transparent}
+.row[aria-pressed=true]{background:#e9f1ff;border-color:#d4e4ff;font-weight:650}
+.row .key{font-size:14px;font-weight:650;color:var(--tint)}
+.time{color:#506981;font-variant-numeric:tabular-nums}
+#details{margin:12px 25px 20px;padding-top:14px;border-top:1px solid #dae6f1}
+#details strong{font-size:16px}
+#tip,#untrusted{font-size:14px;color:#47617a;margin:6px 0 0}
+#untrusted{font-size:13px}
+footer{border-top:1px solid #cfdeeb;padding-top:18px;font-size:14px;flex-wrap:wrap}
+#blank{padding:40px 24px;min-height:220px}
+[hidden]{display:none!important}
+@media(max-width:830px){
+main{padding:18px 19px;max-width:680px}
+.layout{grid-template-columns:1fr;gap:19px;margin-top:23px}
+aside{padding:0}aside p{margin-bottom:12px}
+#samples{margin:13px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#samples strong{margin:0}#samples button{padding:5px 6px}
+textarea{min-height:76px;height:82px}
+}
+@media(max-width:510px){
+main{padding:13px 12px}h1{font-size:25px}
+.brand{font-size:22px}#samples strong{width:100%}
+.reel{padding:16px 14px}#chart{grid-template-columns:63px 1fr;font-size:12px;padding-right:6px}
+#rows{padding:8px 7px}.row{padding:9px 7px;grid-template-columns:71px 1fr;gap:1px 8px}
+.time{grid-row:span 2;font-size:13px}.row .key{font-size:12px}.row .key .dot{width:9px;height:9px}
+#details{margin:0 15px 17px}footer{padding:12px 2px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2155c9"/><path d="M10 34H20L27 16 35 48 42 28 46 34H53" fill="none" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="34" r="6.2" fill="#69f3d2" stroke="#2155c9" stroke-width="2"/></svg>
+LastBlip</div>
+<button type="button" id="lang">中文</button>
+</header>
+<noscript>Enable JavaScript to read a code locally. 请在本地浏览器中启用 JavaScript。</noscript>
+<div class="layout">
+<aside>
+<h1 id="intro"></h1>
+<p id="introText"></p>
+<label for="input" id="lbl"></label>
+<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1…"></textarea>
+<div class="actions"><button type="button" id="read" class="primary"></button><button type="button" id="clear"></button></div>
+<div id="status" role="alert"></div>
+<div id="samples"><strong id="examples"></strong><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
+</aside>
+<article aria-live="polite">
+<div id="blank" hidden></div>
+<div id="result">
+<div class="reel">
+<div class="between"><span id="kind"></span><span id="clock"></span></div>
+<h2 id="headline"></h2>
+<div id="chart" aria-hidden="true"></div>
+</div>
+<div id="rows"></div>
+<div id="details"><strong id="chain"></strong><p id="tip"></p><p id="untrusted"></p></div>
+</div>
+</article>
+</div>
+<footer><small id="privacy"></small><a href="https://github.com/a842869143-source/lastblip" target="_blank" rel="noopener noreferrer">LastBlip on GitHub ↗</a></footer>
+</main>
+<script id="codec">
+"use strict";
+// Keep this grammar in sync with src/Core/Slice.cs. No displayable strings on the wire.
+function parseSlice(raw) {
+  if (typeof raw !== 'string' || raw.length > 2048) return null;
+  const code = raw.trim().split('\n').pop().trim();
+  if (code.length > 256) return null;
+  const pieces = code.split('/');
+  const m = /^LB1([DR])([NT])([0-8])$/.exec(pieces.shift());
+  if (!m || pieces.length < 1 || pieces.length > 9 || +m[3] >= pieces.length) return null;
+  let last = -2000;
+  const events = [];
+  for (const part of pieces) {
+    const hit = /^(0|-?[1-9][0-9]{0,3})([FPOJK])([A-R-])([A-SX-])$/.exec(part);
+    if (!hit) return null;
+    const [, offset, type, a, b] = hit;
+    const ms = +offset;
+    if (ms < last || ms > 2000 || (events.length === +m[3] && ms !== 0)) return null;
+    if (a === b || (type !== 'O' && b === '-') || (!'FO'.includes(type) && a !== '-') ||
+        (type !== 'P' && 'SX'.includes(b))) return null;
+    events.push({ms,type,a,b,lane:'FPO'.includes(type) ? 'FPO'.indexOf(type) : 3});
+    last = ms;
+  }
+  return {events, index:+m[3], demo:m[1] === 'D', trimmed:m[2] === 'T'};
+}
+function tripAt(events, selected) {
+  let prev = null;
+  for (const e of events) {
+    if (e.type !== 'F') continue;
+    if (prev && (prev === selected || e === selected) && prev.a === e.b && prev.b === e.a &&
+        e.ms - prev.ms <= 2000) return [prev, e];
+    prev = e;
+  }
+  return null;
+}
+</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const set=(id,txt)=>{get(id).textContent=txt;};
+const el=(name,cls,txt)=>{const node=document.createElement(name);node.className=cls;if(txt)node.textContent=txt;return node;};
+const samples=[
+  'LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA',
+  'LB1DN1/-360K-A/0OAB/240P-S/1620J-A',
+  'LB1DN1/-1240F-A/0P-B/880P-B'
+];
+const buttons=['first','second','third'];
+let zh=(navigator.language||'').toLowerCase().startsWith('zh');
+let page=null, chosen=0, example=-1, bad=false;
+const t=(en,cn)=>zh?cn:en;
+const dark=['#2459be','#006f61','#7541b2','#9c4d0a'];
+const light=['#83b9ff','#54e5cc','#d7b4ff','#ffbb72'];
+const glyph=i=>el('span','dot '+'fsou'[i]);
+function key(i, colors) {
+  const k=el('span','key');
+  k.style.setProperty('--tint',colors[i]);
+  k.append(glyph(i),t(['Focus','Sound','Output','USB'],['焦点','声音','输出','USB'])[i]);
+  return k;
+}
+function actor(e, alias) {
+  if(alias==='-') return t('No output','无输出设备');
+  if(alias==='S') return t('System sounds','系统声音');
+  if(alias==='X') return t('Shared session','共享会话');
+  return (e.lane===3?'USB':e.lane===2?t('Output','输出'):t('App','应用'))+' '+alias;
+}
+function flow(e) {
+  const to=actor(e,e.b);
+  if(e.type==='K') return to+t(' disconnected',' 已断开');
+  if(e.type==='J') return to+t(' connected',' 已连接');
+  if(e.type==='P') return to+t(' · level rose',' · 电平升高');
+  if(e.type==='F' && e.a==='-') return to+t(' in front',' 位于前台');
+  return actor(e,e.a)+' → '+to;
+}
+function render() {
+  document.documentElement.lang=zh?'zh-CN':'en';
+  document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
+  set('lang',t('中文','English'));
+  set('intro',t('What just happened?', '刚才发生了什么？'));
+  set('introText',t('Read a shared moment without installing the Windows app. Select an event to see what changed.', '不用安装 Windows 程序，就能查看别人分享的片段。点选一条事件，看当时发生了什么。'));
+  set('lbl',t('Paste a code or text summary','粘贴回放码或文字摘要'));
+  set('read',t('Open replay','查看回放'));
+  set('clear',t('Clear','清空'));
+  set('examples',t('Try a sample','试试示例'));
+  set('first',t('Lost focus','短暂切窗'));
+  set('second',t('Headset cut out','耳机突然没声'));
+  set('third',t('Mystery sound','莫名提示音'));
+  set('blank',t('Choose a sample or paste a LastBlip code.','选择一个示例，或粘贴 LastBlip 回放码。'));
+  set('privacy',t('Offline reader. No uploads, sensors or saved history.','离线读取。不上传，不观察本机，不保存历史。'));
+  set('status',bad?t('Invalid code. Paste a complete LB1 line.','回放码无效。请粘贴完整的 LB1 行。'):'');
+  for (let i=0;i<3;i++)get(buttons[i]).setAttribute('aria-pressed',i===example);
+  get('result').hidden=!page;
+  get('blank').hidden=!!page;
+  const chart=get('chart'),rows=get('rows');
+  rows.replaceChildren();chart.replaceChildren();
+  if(!page){for(const id of ['kind','headline','chain','tip','untrusted'])set(id,'');return;}
+  const events=page.events, target=events[chosen], trip=tripAt(events,target);
+  set('kind', (page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
+  set('clock',t('Relative time','相对时间'));
+  const delta=trip ? trip[1].ms-trip[0].ms : null;
+  const titles={F:t('Foreground changed','前台应用变了'),O:t('Default output changed','默认输出变了'),P:t('Playback meter rose','播放电平上升'),K:t('USB disconnected','USB 设备断开'),J:t('USB connected','USB 设备接入')};
+  set('headline',trip?(delta?t('Focus returned in '+delta+' ms','焦点在 '+delta+' 毫秒后切回'):t('Focus returned in one tick','焦点在同一计时刻度内切回')):titles[target.type]);
+  set('chain',trip?flow(trip[0])+' → '+actor(trip[1],trip[1].b):flow(target));
+  set('tip',[
+    t('A manual switch looks the same. Check whether this happens without switching apps.', '手动切换也会留下相同的记录。可以在不主动切窗时尝试复现。'),
+    t('Check Volume mixer on the original PC. A meter reading does not prove a sound was audible.', '在原电脑的音量混合器中核对。检测到电平不等于实际听到声音。'),
+    t('Compare the default output with the one selected inside the app.', '比较系统默认输出和应用里指定的输出。'),
+    t('Identical models share a label. Check one device at a time. A reset can look like a disconnect.', '相同型号共用代号。逐一检查设备，重置也可能表现为断开。')
+  ][target.lane]);
+  set('untrusted',t('Codes can be edited. Nearby events do not prove cause.', '回放码可以被编辑。时间接近不能证明因果。'));
+  const ticks=el('div','ticks');
+  for(let j=-2;j<=2;j++){
+    const tick=el('span','tick',(j>0?'+':'')+j+' s');tick.style.left=(j+2)*25+'%';ticks.append(tick);
+  }
+  chart.append(el('span',''),ticks);
+  for(let i=0;i<4;i++){
+    const track=el('div','strip');
+    for(let j=0;j<5;j++){
+      const line=el('span','tickline'+(j===2?' zero':''));
+      line.style.left=j*25+'%';track.append(line);
+    }
+    events.forEach((e,index)=>{
+      if(e.lane!==i)return;
+      const mark=el('span','mark'+(index===chosen?' selected':''));
+      mark.style.left=(e.ms+2000)/40+'%';mark.style.setProperty('--tint',light[i]);mark.append(glyph(i));track.append(mark);
+    });
+    chart.append(key(i,light),track);
+  }
+  events.forEach((e,i)=>{
+    const row=el('button','row');row.type='button';
+    row.setAttribute('aria-pressed',i===chosen);
+    row.append(el('span','time',(e.ms>0?'+':'')+e.ms+' ms'),key(e.lane,dark),el('span','',flow(e)));
+    row.onclick=()=>{chosen=i;render();get('rows').children[i].focus({preventScroll:true});};
+    rows.append(row);
+  });
+}
+function openCode(index) {
+  example=index;
+  if(index>=0)get('input').value=samples[index];
+  page=parseSlice(get('input').value);
+  bad=!page;
+  if(page)chosen=page.index;
+  render();
+}
+get('lang').onclick=()=>{zh=!zh;render();};
+get('read').onclick=()=>openCode(-1);
+get('input').oninput=()=>{page=null;bad=false;example=-1;render();};
+get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};
+buttons.forEach((name,i)=>{get(name).onclick=()=>openCode(i);});
+openCode(0);
+</script>
+</body>
+</html>

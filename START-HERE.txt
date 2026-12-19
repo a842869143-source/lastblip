@@ -1,0 +1,24 @@
+LastBlip 0.1.0     Windows x64     English / 简体中文
+
+Open LastBlip.exe before the next interruption. No installation or admin rights.
+Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
+Hide to tray, press Ctrl + Shift + F8 when something happens, then click
+the tray icon. Pin again to replace the previous minute. Closing exits.
+
+Select a row to keep it. Review Share safely before copying text or a PNG.
+Paste the code into Read code or open LastBlip-Replay.html in a browser.
+Time order is approximate. A meter reading does not prove audibility.
+Only changes after launch are visible. No automatic uploads. Avoid sharing
+screenshots of the live view when you want to keep local names private.
+
+提前打开 LastBlip.exe，无需安装或管理员权限。可点“看演示”，也可用
+LastBlip.exe --demo 在关闭观察的状态下试用。
+收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
+再次固定会替换原有片段。关闭主窗口即退出。
+
+点一行可固定当前画面。点“脱敏分享”，确认预览后复制文字或保存图片。
+在“读取回放码”中粘贴，也可以在浏览器中打开 LastBlip-Replay.html。
+时序为近似值，电平不代表实际听到声音。无法查看启动前的事件。
+不会自动上传。实时窗口显示本机名称，如需保密请勿直接截图。
+
+https://github.com/a842869143-source/lastblip

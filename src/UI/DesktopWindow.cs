@@ -1,0 +1,273 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using LastBlip.Audio;
+using Forms = System.Windows.Forms;
+
+namespace LastBlip
+{
+    internal sealed class DesktopWindow : Window
+    {
+        private readonly Dashboard dash = new Dashboard();
+        private readonly Session session = new Session();
+        private readonly Forms.NotifyIcon tray = new Forms.NotifyIcon();
+        private readonly System.Drawing.Icon icon;
+        private readonly DispatcherTimer timer = new DispatcherTimer();
+        private readonly Viewbox viewport = new Viewbox { Stretch = Stretch.Uniform };
+        private Frame visible = new Frame(0, new PointEvent[0]);
+        private IntPtr hwnd;
+        private Words w;
+        private Foreground focus;
+        private UsbWatcher usb;
+        private AudioWorker audio;
+        private bool bound, closing;
+        private int generation;
+        private string previousHealth;
+        private string T(string en, string zh) { return w.T(en, zh); }
+        private Dialogs Popup { get { return new Dialogs(this, dash, w); } }
+
+        public DesktopWindow(bool demo, bool zh)
+        {
+            w = new Words(zh);
+            Icon = Art.Logo();
+            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("LastBlip.ico"))
+                icon = new System.Drawing.Icon(stream, 32, 32);
+            FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI");
+            Background = Brushes.White;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            var work = SystemParameters.WorkArea;
+            Width = Math.Min(Dashboard.Width + 16, work.Width);
+            Height = Math.Min(Dashboard.Height + 39, work.Height);
+            MinWidth = Math.Min(710, work.Width);
+            MinHeight = Math.Min(500, work.Height);
+            dash.Root.Width = Dashboard.Width;
+            dash.Root.Height = Dashboard.Height;
+            Content = viewport;
+            viewport.Child = dash.Root;
+            viewport.SizeChanged += delegate
+            {
+                double width = viewport.ActualWidth, height = viewport.ActualHeight;
+                if (width < 1 || height < 1) return;
+                double scale = Math.Min(1, Math.Min(width / Dashboard.Width, height / Dashboard.Height));
+                dash.Root.Width = width / scale;
+                dash.Root.Height = height / scale;
+            };
+            Wire();
+            SourceInitialized += delegate
+            {
+                hwnd = new WindowInteropHelper(this).Handle;
+                HwndSource.FromHwnd(hwnd).AddHook(HandleMessage);
+                tray.Icon = icon;
+                tray.MouseClick += delegate(object s, Forms.MouseEventArgs e)
+                {
+                    if (e.Button == Forms.MouseButtons.Left) Reveal();
+                };
+                tray.Visible = true;
+                if (demo) { session.ShowDemo(); Refresh(); }
+                else Reset(true);
+                timer.Interval = TimeSpan.FromMilliseconds(330);
+                timer.Tick += Tick;
+                timer.Start();
+            };
+            Loaded += delegate { Refresh(); };
+            StateChanged += delegate
+            {
+                if (WindowState == WindowState.Minimized) ClearView();
+                else Refresh();
+            };
+            Closed += delegate
+            {
+                closing = true;
+                timer.Stop();
+                StopSensors();
+                session.Reset(false);
+                tray.Visible = false;
+                if (tray.ContextMenuStrip != null) tray.ContextMenuStrip.Dispose();
+                tray.Dispose();
+                icon.Dispose();
+            };
+        }
+
+        private void Wire()
+        {
+            dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
+            dash.Filter += delegate(Track? filter) { session.FilterBy(filter); Refresh(); };
+            dash.B("Language").Click += delegate { w = new Words(!w.Zh); Refresh(); };
+            dash.B("TrayButton").Click += delegate { Stash(); };
+            dash.B("Pin").Click += delegate
+            {
+                if (session.Preview) session.ClosePreview();
+                else if (!session.Running) { Reset(true); return; }
+                else if (session.HasPin) session.Unpin();
+                else session.Pin(Clock.Now);
+                Refresh();
+            };
+            dash.B("DemoButton").Click += delegate { session.ShowDemo(); Refresh(); };
+            dash.B("ReadButton").Click += delegate
+            {
+                var slice = Popup.Read();
+                if (slice != null) { session.Open(slice); Refresh(); }
+            };
+            dash.B("Share").Click += delegate
+            {
+                var e = session.Selection(visible);
+                if (e == null) return;
+                // Freeze exactly what was visible when the user clicked.
+                if (session.Mode == Mode.Live) { session.Choose(visible, e); Refresh(); }
+                Popup.Share(Slice.Create(visible, e, session.Synthetic));
+            };
+            dash.B("EmptyAction").Click += delegate
+            {
+                if (session.Filter.HasValue) session.FilterBy(null); else session.ShowDemo();
+                Refresh();
+            };
+            dash.B("Clear").Click += delegate { Reset(session.Running); };
+            dash.B("Pause").Click += delegate { Reset(!session.Running); };
+            dash.B("Help").Click += delegate { Popup.Help(Health()); };
+        }
+
+        private void Reset(bool start)
+        {
+            StopSensors();
+            session.Reset(start);
+            if (start)
+            {
+                int token = generation;
+                Action<PointEvent> submit = e =>
+                {
+                    if (Dispatcher.HasShutdownStarted) return;
+                    Action accept = () =>
+                    {
+                        if (!closing && token == generation) session.Add(e, Clock.Now);
+                    };
+                    if (Dispatcher.CheckAccess()) accept(); else Dispatcher.BeginInvoke(accept);
+                };
+                focus = new Foreground(submit);
+                usb = new UsbWatcher(submit);
+                audio = new AudioWorker(submit);
+                bound = Shortcut.Bind(hwnd);
+            }
+            Refresh();
+        }
+
+        private void StopSensors()
+        {
+            generation++; // ignore delayed notifications from the previous session
+            if (bound) Shortcut.Release(hwnd);
+            bound = false;
+            if (focus != null) focus.Dispose();
+            if (usb != null) usb.Dispose();
+            if (audio != null) audio.Dispose();
+            focus = null; usb = null; audio = null;
+        }
+
+        private string Health()
+        {
+            if (!session.Running)
+                return session.Mode == Mode.Demo ? T("Fictional events   ·   Sensors off", "示例数据   ·   未开启观察") :
+                    T("Sensors off   ·   Memory only", "未开启观察   ·   仅在内存中保留");
+            string focusState = focus.Available ? "" : T("Focus unavailable   ·   ", "焦点不可用   ·   ");
+            string usbState = usb.Available ? "" : T("USB unavailable   ·   ", "USB 不可用   ·   ");
+            string audioState;
+            switch (audio.State)
+            {
+                case AudioState.Starting: audioState = T("Starting audio meters", "正在连接播放电平"); break;
+                case AudioState.NoOutput: audioState = T("No default output", "无默认输出"); break;
+                case AudioState.Partial: audioState = T("Some sound meters unavailable", "部分播放电平不可用"); break;
+                case AudioState.Offline: audioState = T("Audio unavailable · retrying", "音频不可用，正在重试"); break;
+                default: audioState = focus.Available && usb.Available ? T("4 tracks active", "4 条轨道可用") :
+                    T("Audio active", "音频可用"); break;
+            }
+            return focusState + usbState + audioState + T("   ·   Memory only", "   ·   仅在内存中保留");
+        }
+
+        private void Tick(object sender, EventArgs args)
+        {
+            session.Prune(Clock.Now);
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
+            string health = Health();
+            if (session.Mode == Mode.Live)
+            {
+                var next = session.View(Clock.Now);
+                if (next.Events.Length != 0 || visible.Events.Length != 0 || health != previousHealth)
+                    Paint(next, health);
+            }
+            else if (health != previousHealth) Paint(visible, health);
+        }
+
+        private void Paint(Frame frame, string health)
+        {
+            visible = frame;
+            previousHealth = health;
+            dash.Show(w, visible, session.Selection(visible), session.Filter,
+                session.Mode, session.Running, bound, health, session.Synthetic);
+        }
+
+        private void Refresh()
+        {
+            if (closing) return;
+            Title = T("LastBlip  ·  What just happened?", "LastBlip  ·  刚才发生了什么？");
+            if ((IsVisible || !IsLoaded) && WindowState != WindowState.Minimized)
+                Paint(session.View(Clock.Now), Health());
+            UpdateTray();
+        }
+
+        private void UpdateTray()
+        {
+            tray.Text = "LastBlip · " + (!session.Running ? T("Paused", "已暂停") :
+                session.HasPin ? T("Minute pinned", "已固定一分钟") : T("Watching", "正在观察"));
+            var menu = new Forms.ContextMenuStrip();
+            menu.Items.Add(T("Open LastBlip", "打开 LastBlip"), null, delegate { Reveal(); });
+            var pin = menu.Items.Add(T("Pin last minute", "固定最近一分钟"), null, delegate { SilentPin(); });
+            pin.Enabled = session.Running;
+            menu.Items.Add(session.Running ? T("Pause & clear", "暂停并清空") : T("Start watching", "开始观察"),
+                null, delegate { Reset(!session.Running); });
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add(T("Exit", "退出"), null, delegate { Close(); });
+            var old = tray.ContextMenuStrip;
+            tray.ContextMenuStrip = menu;
+            if (old != null) Dispatcher.BeginInvoke(new Action(old.Dispose), DispatcherPriority.Background);
+        }
+        private void Stash()
+        {
+            Hide();
+            ClearView();
+        }
+        private void ClearView()
+        {
+            // When hidden or minimized, leave no stale live rows in WPF controls.
+            visible = new Frame(0, new PointEvent[0]);
+            dash.Show(w, visible, null, null, Mode.Paused, false, false, "", false);
+        }
+        public void Reveal()
+        {
+            if (closing) return;
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Refresh();
+            Activate();
+        }
+        private void SilentPin()
+        {
+            if (!session.Running || closing) return;
+            session.Pin(Clock.Now);
+            Refresh(); // no Show, Activate, toast or sound
+        }
+
+        private IntPtr HandleMessage(IntPtr h, int message, IntPtr wp, IntPtr lp, ref bool handled)
+        {
+            if (bound && message == Shortcut.Message && wp.ToInt32() == Shortcut.Id)
+            {
+                SilentPin();
+                handled = true;
+            }
+            return IntPtr.Zero;
+        }
+    }
+}
