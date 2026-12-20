@@ -10,14 +10,14 @@
 
 <p align="center">
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/download-en.png" alt="Download LastBlip for Windows x64, portable ZIP" width="224"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html"><img src="docs/images/reader-en.png" alt="Download the offline HTML demo and replay reader" width="224"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/switch"><img src="docs/images/try-en.svg" alt="Try four fictional replays in your browser without downloading anything" width="224"></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md"><strong>简体中文</strong></a> ·
+  <a href="README.zh-CN.md"><strong>中文</strong></a> ·
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE</a> ·
-  <a href="docs/cases.md">Cases</a> ·
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">Offline HTML</a> ·
+  <a href="docs/cases.md">Cases</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
     <img src="docs/images/tour-en.gif" width="100%" alt="Demo showing four interruptions about ten minutes apart. The fourth focus switch lasted 420 ms. Only that clip and the gaps are shared.">
   </picture>
 </p>
-<p align="center"><sub>Demo data · <a href="docs/images/repeats-en.png">Screenshot</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a> demo · <a href="docs/images/repeats-en.png">Screenshot</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Catch the next interruption
 

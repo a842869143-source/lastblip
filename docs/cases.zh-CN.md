@@ -8,7 +8,7 @@
 
 一位 [Windows Help 用户](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/)反映，控制台窗口约每十分钟闪现一次，根本看不清。另一个[求助帖](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/)也提到前台短暂切走，但间隔并不稳定。
 
-**先看示例。** 在回放页选择“每隔十分钟切一次窗”，也可以粘贴下面这行。
+**先看示例。** [在线比较三次间隔](https://a842869143-source.github.io/lastblip/#zh/repeat)，或把下面这行粘贴到离线回放页。
 
 ```text
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
@@ -30,7 +30,7 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 
 一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p)反映，接入 USB 音频设备时系统默认输出也会跟着改变。另一位[遇到断连提示音的用户](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/)用 USBLogView 找到了一个摇杆控制器。
 
-**先看示例。** 在回放页选择“耳机突然没声”，或粘贴下面这行。
+**先看示例。** [直接看第 360 毫秒的输出变化](https://a842869143-source.github.io/lastblip/#zh/usb/360)，或把下面这行粘贴到离线回放页。
 
 ```text
 LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
@@ -44,7 +44,7 @@ LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
 
 有[用户](https://www.reddit.com/r/techsupport/comments/n15hsv)每隔约五分钟听到一次提示音。另一个[单独的案例](https://www.reddit.com/r/techsupport/comments/1vpaq4o/mysterious_notification_sound_on_windows/)里，用户最后找到了 Steam 的通知音。
 
-**先看示例。** 在回放页选择“莫名提示音”，或粘贴下面这行。
+**先看示例。** [在线查看播放电平变化](https://a842869143-source.github.io/lastblip/#zh/sound)，或把下面这行粘贴到离线回放页。
 
 ```text
 LB23:38.82.144:LB1DN0/0P-A

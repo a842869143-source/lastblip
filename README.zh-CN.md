@@ -10,14 +10,14 @@
 
 <p align="center">
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/download-zh.png" alt="下载 Windows x64 便携压缩包" width="224"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html"><img src="docs/images/reader-zh.png" alt="下载离线回放和演示网页" width="224"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/switch"><img src="docs/images/try-zh.svg" alt="在线体验四个虚构回放示例，无需下载" width="224"></a>
 </p>
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> ·
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE</a> ·
-  <a href="docs/cases.zh-CN.md">案例库</a> ·
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">离线回放</a> ·
+  <a href="docs/cases.zh-CN.md">案例库</a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
     <img src="docs/images/tour-zh.gif" width="100%" alt="演示里约每十分钟切窗一次，第四次持续 420 毫秒。分享时仅保留这一段和几次捕获的间隔。">
   </picture>
 </p>
-<p align="center"><sub>示例数据 · <a href="docs/images/repeats-zh.png">查看原图</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a> 演示 · <a href="docs/images/repeats-zh.png">查看原图</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
 
 ## 下次再出现，怎么抓住它？
 

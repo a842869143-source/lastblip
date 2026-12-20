@@ -8,7 +8,7 @@ These are **public reports from Windows users** paired with **fictional LastBlip
 
 A [Windows Help user](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) saw a console flash too quickly to read. Another [Windows user](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/) described very short losses with inconsistent spacing.
 
-**Try the example.** Open **Every ten minutes** in the reader or paste this code.
+**Try the example.** [Compare the three gaps in your browser](https://a842869143-source.github.io/lastblip/#en/repeat). For the offline reader, paste this code.
 
 ```text
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
@@ -30,7 +30,7 @@ A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/281
 
 One [Microsoft Q&A user](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) reported that connecting a USB audio device changed the default output. In a [different case](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/), USBLogView helped the poster identify an unrelated joystick controller behind a disconnect sound.
 
-**Try the example.** Choose **Headset cut out** or paste the code.
+**Try the example.** [Jump to the output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360) or paste this code into the offline reader.
 
 ```text
 LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
@@ -44,7 +44,7 @@ In [this synthetic clip](images/disconnect-en.png), a USB interface disappears, 
 
 One [poster](https://www.reddit.com/r/techsupport/comments/n15hsv) heard a sound at roughly five-minute intervals. In a [separate report](https://www.reddit.com/r/techsupport/comments/1vpaq4o/mysterious_notification_sound_on_windows/) the user traced a chime to Steam.
 
-**Try the example.** Choose **Mystery sound** or paste this code.
+**Try the example.** [Inspect the playback meter](https://a842869143-source.github.io/lastblip/#en/sound) or paste this code into the offline reader.
 
 ```text
 LB23:38.82.144:LB1DN0/0P-A

@@ -97,7 +97,11 @@ for (const [,id,code] of samples) {
     assert.ok(parsed.demo, id);
     assert.ok(parsed.events.every(e=>e.ms % 10 === 0), id);
 }
-assert.ok(site.includes("connect-src 'none'"));
+// Connection and object loads inherit the default deny policy.
+const policy = site.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+assert.ok(policy.startsWith("default-src 'none';"));
+assert.ok(!/(?:connect-src|object-src|unsafe-inline|unsafe-eval)/.test(policy));
+assert.ok(policy.includes("script-src 'self';"));
 assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo));
 assert.ok(!/<(?:iframe|form|textarea)\b/i.test(site));
 for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {

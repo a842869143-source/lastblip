@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="180" viewBox="0 0 248 60" role="img" aria-label="在线体验，无需下载">
+  <rect x="4" width="240" height="60" rx="10" fill="#e8f0ff"/>
+  <g transform="translate(50 30)" fill="none" stroke="#2155c9" stroke-width="2">
+    <circle r="10"/>
+    <path d="M-2.5-4.3 4 0-2.5 4.3Z" fill="#2155c9" stroke-linejoin="round"/>
+  </g>
+  <g font-family="Segoe UI,Arial,PingFang SC,Microsoft YaHei,sans-serif" transform="translate(74 0)">
+    <text y="28" font-size="16" font-weight="600" fill="#2155c9">在线体验回放</text>
+    <text y="46" font-size="13" fill="#17324c">四个示例，无需下载</text>
+  </g>
+</svg>
