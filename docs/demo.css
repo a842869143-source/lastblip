@@ -160,11 +160,12 @@ input[readonly] { background:white; color:var(--ink); width:100%; border:1px sol
 #fallback,#codeFallback { margin-top:14px }
 .reading,.install { display:grid; grid-template-columns:1.59fr 1fr; gap:36px; padding:29px 0 30px }
 .reading > :first-child,.install > :first-child { padding-right:24px }
-h2 { font-size:clamp(23px,2vw,28px); line-height:1.25; font-weight:700; letter-spacing:-.03em }
+h2 { font-size:clamp(23px,2vw,28px); line-height:1.25; font-weight:700; letter-spacing:-.03em; text-wrap:balance }
 h3 { font-size:18px; line-height:1.4; font-weight:650; letter-spacing:-.01em }
 .reading p,.install p { color:#3d5571; margin-top:9px; text-wrap:pretty; font-size:16px; max-width:66ch }
 :lang(zh) .reading p,:lang(zh) .install p { line-height:1.8 }
 .install,footer { border-top:1px solid var(--line) }
+.shortcut { white-space:nowrap }
 kbd { background:white; border:1px solid #cfdbeb; box-shadow:0 1px #bbcce3; padding:1px 5px; border-radius:4px; font:600 13px/1.6 "Segoe UI",sans-serif }
 .links { margin-top:12px; gap:0 20px; flex-wrap:wrap }
 .links a { min-height:36px }

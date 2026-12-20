@@ -27,7 +27,7 @@ const examples = [
     id: 'usb', code: 'LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A',
     name: ['Headset cut out','耳机断连'],
     icon: 'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v8H5a2 2 0 0 1-2-2Zm18 0h-4v8h2a2 2 0 0 0 2-2Z',
-    title: ['The output switched 360 ms later','USB 断开 360 毫秒后，默认输出变了'],
+    title: ['The output switched 360 ms later','USB 断开 360 毫秒后，默认输出从 A 切到 B'],
     observation: ['USB A reappeared 1.45 seconds after it vanished. A device reset can look like a disconnect. USB and audio outputs use separate aliases.',
       'USB 设备 A 在 1.45 秒后重新出现。设备重置也可能留下这样的记录。USB 和音频输出分别编号，同一个字母不一定代表同一件设备。'],
     test: ['Check the output selected inside the app as well as the Windows default. Compare a second interruption before blaming a cable.',
