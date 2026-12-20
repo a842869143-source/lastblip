@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>LastBlip · What just happened on Windows?</title>
+  <meta name="description" content="Play four seconds of fictional Windows events. Compare focus, playback, output and USB changes, then share a link to one moment.">
+  <meta property="og:title" content="LastBlip · What just happened on Windows?">
+  <meta property="og:description" content="Explore a four-second Windows timeline. Try four fictional cases in your browser.">
+  <meta property="og:image" content="https://repository-images.githubusercontent.com/1503474835/8999c93e-3e34-4df1-9868-c2da4997815b">
+  <meta property="og:image:alt" content="LastBlip and four event tracks">
+  <meta property="og:url" content="https://a842869143-source.github.io/lastblip/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/pulse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <div class="mast">
+    <header class="wrap">
+      <a class="brand" href="./"><img width="34" height="34" src="images/pulse.svg" alt="">LastBlip</a>
+      <nav>
+        <a href="https://github.com/a842869143-source/lastblip#readme" id="github" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5 1 12l7 7m8-14 7 7-7 7m-2-16-4 18"/></svg>GitHub</a>
+        <button id="lang" type="button">中文</button>
+        <a class="primary" href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip" id="download">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5"/></svg>
+          <span id="downloadText">Windows x64</span>
+        </a>
+      </nav>
+    </header>
+    <div class="hero wrap">
+      <div class="art" aria-hidden="true"></div>
+      <h1 id="headline">What just happened?</h1>
+      <p id="intro">Replay four seconds of Windows activity. See which app came forward, when audio switched and what disconnected.</p>
+    </div>
+  </div>
+  <main class="wrap">
+    <noscript>Enable JavaScript to explore these examples. 启用 JavaScript 以体验示例。 <a href="https://github.com/a842869143-source/lastblip">GitHub</a></noscript>
+    <div class="choose">
+      <div id="scenarios" role="group" aria-label="Examples"></div>
+      <span class="disclosure" id="fiction">Fictional events only</span>
+    </div>
+    <section id="player" aria-label="Interactive timeline">
+      <div class="scope">
+        <div class="scope-head">
+          <div class="scope-title">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-9 4 16 3-10 2 3h4"/></svg>
+            <span id="duration">4-second replay</span>
+          </div>
+          <output id="time" aria-live="off">0 ms</output>
+        </div>
+        <div id="plot">
+          <div id="keys" aria-hidden="true"></div>
+          <div id="surface">
+            <div class="axis" aria-hidden="true"></div>
+            <div id="marks"></div>
+            <span id="playhead" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="transport">
+          <button type="button" id="play">
+            <svg aria-hidden="true" viewBox="0 0 24 24" id="playicon"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></svg>
+            <span id="playText">Play</span>
+          </button>
+          <input id="scrub" type="range" aria-label="Time" min="-2000" max="2000" step="10" value="0">
+          <span id="limit">4 s</span>
+        </div>
+      </div>
+      <div class="log">
+        <div class="log-head">
+          <h2 id="eventTitle">Event log</h2>
+          <span id="count"></span>
+        </div>
+        <div id="rows"></div>
+        <div id="intervals" hidden></div>
+        <div class="log-foot">
+          <span id="tip">Select a row to jump to it.</span>
+          <button type="button" class="text" id="link">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 3-3a5 5 0 1 1 7 7l-3 3m-3 3-3 3a5 5 0 1 1-7-7l3-3"/></svg>
+            <span id="linkText">Copy link</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <div id="fallback" hidden><label for="address" id="fallbackText"></label><input type="text" readonly id="address"></div>
+    <span class="sr" id="notice" role="status"></span>
+    <section class="reading">
+      <div>
+        <h2 id="finding"></h2>
+        <p id="observed"></p>
+      </div>
+      <div>
+        <h3 id="testTitle">What to check next</h3>
+        <p id="probe"></p>
+      </div>
+    </section>
+    <section class="install">
+      <div>
+        <h2 id="installTitle">Catch it on your PC</h2>
+        <p><span id="before"></span> <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> <span id="after"></span></p>
+        <div class="links">
+          <a id="release" href="https://github.com/a842869143-source/lastblip/releases/latest">Release notes &amp; checksums</a>
+          <a id="cases" href="https://github.com/a842869143-source/lastblip/blob/main/docs/cases.md">Case guide</a>
+        </div>
+      </div>
+      <div>
+        <h3 id="offlineTitle">Have a replay code?</h3>
+        <p id="offlineNote"></p>
+        <div class="links">
+          <a id="offline" href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">Download offline reader</a>
+          <button id="code" type="button" class="text">Copy sample code</button>
+        </div>
+        <div id="codeFallback" hidden><label id="codeLabel" for="copyCode"></label><input id="copyCode" readonly></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span id="privacy"></span>
+    <a id="report" href="https://github.com/a842869143-source/lastblip/issues/new/choose">Report an issue</a>
+  </footer>
+</body>
+</html>

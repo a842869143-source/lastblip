@@ -85,3 +85,22 @@ for (const [en, zh] of [['README.md','README.zh-CN.md'], ['docs/cases.md','docs/
     assert.deepEqual(checkGuide(zh), codes);
 }
 console.log('PASS: links, image variants and bilingual replay codes in both READMEs and case guides.');
+
+// The public demo offers only named samples. The offline reader accepts user input.
+const site = fs.readFileSync('docs/index.html','utf8');
+const demo = fs.readFileSync('docs/demo.js','utf8');
+const samples = [...demo.matchAll(/id: '([a-z]+)', code: '([^']+)'/g)];
+assert.deepEqual(samples.map(([,id])=>id), ['switch','repeat','usb','sound']);
+assert.deepEqual(samples.map(([,id,code])=>code).sort(), [...examples].sort());
+for (const [,id,code] of samples) {
+    const parsed = api.parseSlice(code);
+    assert.ok(parsed.demo, id);
+    assert.ok(parsed.events.every(e=>e.ms % 10 === 0), id);
+}
+assert.ok(site.includes("connect-src 'none'"));
+assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo));
+assert.ok(!/<(?:iframe|form|textarea)\b/i.test(site));
+for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
+    assert.ok(fs.statSync('docs/' + src[1]).isFile(),src[1]);
+}
+console.log('PASS: all four public examples match the offline reader.');

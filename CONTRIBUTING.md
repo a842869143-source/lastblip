@@ -4,6 +4,12 @@ Questions, small documentation fixes and reports in English or Chinese are welco
 
 The [casebook](docs/cases.md) separates public symptom reports, fictional replays and follow-up checks. For a community submission use the [case form](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml). Respect the contributor's permission choice. Re-create any example with invented labels and times. Keep negative results visible.
 
+## Browser demo
+
+Open [docs/index.html](docs/index.html) in a browser to preview the four fictional cases. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout.
+
+Keep this page limited to demo cases. Private codes belong in the offline reader. Run the Node.js checks below after changing either set of samples. Check narrow screens, keyboard navigation, playback, language switching and the manual copy fallback in a browser.
+
 ## Local build
 
 Use a 64-bit Windows 10 or 11 system with .NET Framework 4.8 or newer. The PowerShell build calls the framework compiler, compiles the WPF resources into the application and generates its icon from vector geometry. No package manager is required.
