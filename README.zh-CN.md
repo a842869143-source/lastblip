@@ -6,7 +6,7 @@
 </p>
 
 <h3 align="center">刚才电脑怎么了？</h3>
-<p align="center">游戏突然切出、电脑莫名响了一声、耳机断开，都能在同一条 Windows 时间线上排查。</p>
+<p align="center">在同一条时间线上排查 Windows 切窗、提示音和 USB 断连。</p>
 
 <p align="center">
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/download-zh.png" alt="下载 Windows x64 便携压缩包" width="224"></a>
@@ -14,20 +14,20 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">单文件版</a> &nbsp;·&nbsp;
-  <a href="docs/cases.zh-CN.md">案例库</a> &nbsp;·&nbsp;
+  <a href="README.md"><strong>English</strong></a> ·
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE</a> ·
+  <a href="docs/cases.zh-CN.md">案例库</a> ·
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(max-width: 540px)" srcset="docs/images/timing-zh.png">
+    <source media="(max-width: 640px)" srcset="docs/images/glance-zh.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-zh.png">
     <img src="docs/images/tour-zh.gif" width="100%" alt="演示里约每十分钟切窗一次，第四次持续 420 毫秒。分享时仅保留这一段和几次捕获的间隔。">
   </picture>
 </p>
-<p align="center"><sub>示例数据 &nbsp;·&nbsp; <a href="docs/images/repeats-zh.png">查看原图</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
+<p align="center"><sub>示例数据 · <a href="docs/images/repeats-zh.png">查看原图</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
 
 ## 下次再出现，怎么抓住它？
 
@@ -37,7 +37,7 @@
 
 **反复发生，来不及按。** 打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。程序会按变化类型和涉及的应用或设备分组，显示每次相隔多久。手动固定的一分钟会单独保留。
 
-| 遇到的情况 | 先查哪里 |
+| 现象 | 先查哪里 |
 | --- | --- |
 | 游戏一闪，又切了回来 | 看“焦点”，查哪个应用来到前台、持续多久。手动切换也会留下相同记录。 |
 | 被切到桌面，得自己点回来 | 在“重复观察”的焦点下拉框选最近用过的游戏，切出后即使没立刻切回也会捕获。 |

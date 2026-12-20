@@ -14,20 +14,20 @@
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE only</a> &nbsp;·&nbsp;
-  <a href="docs/cases.md">Cases</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md"><strong>简体中文</strong></a> ·
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE</a> ·
+  <a href="docs/cases.md">Cases</a> ·
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(max-width: 540px)" srcset="docs/images/timing-en.png">
+    <source media="(max-width: 640px)" srcset="docs/images/glance-en.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-en.png">
     <img src="docs/images/tour-en.gif" width="100%" alt="Demo showing four interruptions about ten minutes apart. The fourth focus switch lasted 420 ms. Only that clip and the gaps are shared.">
   </picture>
 </p>
-<p align="center"><sub>Fictional demo &nbsp;·&nbsp; <a href="docs/images/repeats-en.png">Still image</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Demo data · <a href="docs/images/repeats-en.png">Screenshot</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Catch the next interruption
 

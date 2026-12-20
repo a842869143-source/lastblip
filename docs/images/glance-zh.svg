@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" width="640" height="464" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="title">演示 · 第四次切窗持续了 420 毫秒</title>
+  <desc id="desc">四次切窗的间隔分别为 10 分钟、9 分 59 秒、10 分 01 秒。</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="0.7">
+      <stop stop-color="#0d1c39"/><stop offset="1" stop-color="#1d4066"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="232" rx="15" fill="url(#navy)"/>
+  <g font-size="18" font-weight="600" fill="#edf5ff">
+    <text x="19" y="31">四次切窗</text>
+    <text x="301" y="30" font-size="14" text-anchor="end" fill="#75f2d8">虚构示例</text>
+  </g>
+  <path d="M28 87H292" stroke="#7298c4" stroke-width="2"/>
+  <g text-anchor="middle" font-size="16" font-weight="600" fill="#e1eeff">
+    <text x="72" y="71">10:00</text><text x="160" y="71">9:59</text><text x="248" y="71">10:01</text>
+  </g>
+  <g fill="#85b7ff" stroke="#142e51" stroke-width="3">
+    <circle cx="28" cy="87" r="7"/><circle cx="116" cy="87" r="7"/><circle cx="204" cy="87" r="7"/>
+  </g>
+  <circle cx="292" cy="87" r="13" fill="#57e2cc" opacity=".22"/>
+  <circle cx="292" cy="87" r="7" fill="#57e2cc"/>
+  <g text-anchor="middle" font-size="14" font-weight="600" fill="#b6d1f1">
+    <text x="28" y="115">#1</text><text x="116" y="115">#2</text><text x="204" y="115">#3</text>
+    <text x="292" y="115" fill="#70ffe4">#4</text>
+  </g>
+  <path d="M1 134H281L292 125 303 134H319V216Q319 231 304 231H16Q1 231 1 216Z" fill="#eef5ff"/>
+  <g fill="#173357" font-weight="600" font-size="16">
+    <text x="18" y="164">第四次 · 焦点离开后返回</text>
+    <text x="16" y="209" font-size="40" font-weight="700" fill="#184ec6">420<tspan font-size="19"> 毫秒</tspan></text>
+  </g>
+  <g fill="#345b87" font-weight="600" text-anchor="middle" font-size="17">
+    <text x="171" y="202">A</text><text x="230" y="202">B</text><text x="289" y="202">A</text>
+  </g>
+  <path d="M186 196H214M208 190L214 196 208 202M245 196H273M267 190L273 196 267 202" fill="none" stroke="#5485bc" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
