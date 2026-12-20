@@ -1,72 +1,92 @@
-# LastBlip
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.webp">
+    <img src="docs/images/cover-light.webp" width="100%" alt="LastBlip">
+  </picture>
+</p>
 
-**Game lost focus? Heard a mystery ding? Headset cut out?** Press **Ctrl + Shift + F8** to pin the last minute of Windows activity. Compare foreground changes, playback meters, default audio output and USB connections on one timeline.
+<h3 align="center">What just happened?</h3>
+<p align="center">Trace focus switches, mystery sounds and USB drops on one Windows timeline.</p>
 
-[**Download for Windows x64**](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip) · [Just the EXE](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe) · [Offline replay reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) · [简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/download-en.png" alt="Download LastBlip for Windows x64, portable ZIP" width="224"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html"><img src="docs/images/reader-en.png" alt="Download the offline HTML demo and replay reader" width="224"></a>
+</p>
 
-![A fictional example. OrbitRacer loses focus to Overlay for 420 ms, near a USB disconnect and an output change. The exported report uses aliases.](docs/images/tour-en.gif)
+<p align="center">
+  <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">EXE only</a> &nbsp;·&nbsp;
+  <a href="docs/cases.md">Cases</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
+</p>
 
-[Still image of the app](docs/images/demo-en.png) · [Example of what a helper sees](docs/images/share-en.png) · [Release notes and SHA-256](https://github.com/a842869143-source/lastblip/releases/latest)
+<p align="center">
+  <picture>
+    <source media="(max-width: 540px)" srcset="docs/images/timing-en.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-en.png">
+    <img src="docs/images/tour-en.gif" width="100%" alt="Demo showing four interruptions about ten minutes apart. The fourth focus switch lasted 420 ms. Only that clip and the gaps are shared.">
+  </picture>
+</p>
+<p align="center"><sub>Fictional demo &nbsp;·&nbsp; <a href="docs/images/repeats-en.png">Still image</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
-## Catch the next one
+## Catch the next interruption
 
-1. **Start LastBlip before it happens.** Unzip and run `LastBlip.exe`. Switch to another app and back to see the first mark. Choose **Hide to tray** to get it out of the way.
-2. **Pin the moment.** Press **Ctrl + Shift + F8** after an interruption. It keeps one snapshot without popping up a window. If the shortcut is taken, right-click the tray icon and select **Pin last minute**.
-3. **Review when ready.** Click the tray icon. Pick a mark or a row. A quick switch away and back shows the duration and how often the same trip occurred. Check the other tracks nearby.
-4. **Need a second opinion?** Choose **Share safely…**. Inspect the preview and copy text, a replay code or an image. You choose where it goes.
+Unzip the download and open `LastBlip.exe` **before** the problem happens. Switch to another app and back to see the [timeline](docs/images/demo-en.png). Choose **Hide to tray**. Closing the main window exits.
 
-The app must already be running. It cannot recover an event from before launch. **Pause & clear** stops the sensors and clears the history. Closing the main window exits.
+**It just happened.** Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> to keep the last minute without opening a window. Click the tray icon when you're ready. Pressing the shortcut again replaces the pin.
 
-Windows 10/11 x64 with [.NET Framework 4.8 or later](https://learn.microsoft.com/en-us/dotnet/framework/install/). Portable, unsigned, no installer, no admin request, no account. Prefer to inspect it first? [Build from source](#build-and-test) or just view the [example card](docs/images/share-en.png).
+**It keeps happening.** Open [**Repeats**](docs/images/watch-en.png), choose what to catch and start a one-hour watch. LastBlip groups short event clips and shows the gaps between them. Your pinned minute stays separate.
 
-## Try a case without monitoring anything
+| What you notice | Where to look |
+| --- | --- |
+| The game blinks and comes back | **Focus** shows who came forward and how long the switch lasted. Manual switches look the same. |
+| The game stays minimized | In **Repeats → Focus**, pick the game from the recent list to catch switches away from it, even without a quick return. |
+| A sound with no notification | Check **Sound** or opt in to playback triggers. A meter reading alone cannot prove what you heard. |
+| Headset audio moves to the speakers | Compare [USB and output changes](docs/images/disconnect-en.png). An app may use its own audio route. |
 
-Run `LastBlip.exe --demo` or open the [standalone HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) locally. The reader also works without the Windows app. Both accept this fictional replay code.
+[Work through four cases](docs/cases.md) &nbsp;·&nbsp; [How the sensors work](docs/observations.md) &nbsp;·&nbsp; [Related tools](docs/why.md)
+
+## Share a moment
+
+Choose a capture and check the [preview](docs/images/timing-en.png). Send one **text report, PNG or replay code**. Local names become labels. Include the intervals if they help. The other clips stay on the original PC.
+
+Open the [offline HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) in a browser or choose **Read code** in the app. Try this fictional example.
 
 ```text
-LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA
+LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-| Relative time | What the example shows |
-| ---: | --- |
-| −1,320 ms | USB A disconnected. |
-| −960 ms | The default playback device changed from Output A to B. |
-| −740 ms | The system sounds meter rose. |
-| −420 ms | App B came to the foreground. |
-| 0 ms | App A returned. |
+The fourth switch lasted **420 ms**. The three gaps were **10:00**, **9:59** and **10:01**. That gives you a time to check for another switch. It doesn't tell you which program requested it.
 
-The focus change lasted 420 ms. The output changed 360 ms after a USB disconnect. These observations suggest two things to test separately. See if the same focus change repeats without touching the controls. Then check whether the output changes when you reconnect the headset. The timeline cannot establish cause.
+<details>
+<summary><strong>Privacy, retention and accuracy</strong></summary>
 
-## What stays private
+- The live view shows local app and device names. The rolling buffer holds up to 512 events for 60 seconds, plus one manual pin. Use the share preview instead of a screenshot of your desktop.
+- Repeats is optional. It keeps up to 12 groups of 8 clips in memory. Each clip holds up to 9 events from any track within two seconds either side. The clips expire one hour after the watch stops. **Pause &amp; clear** discards the history, pin and watch.
+- No screen capture, microphone, audio recording, keystroke log, telemetry or automatic upload. Clipboard history and sync can apply when you copy. [Replay codes](docs/replay.md) contain relative timing and can be edited.
+- Very brief events, protected windows and some playback sessions may be missed. A reset can look like a USB disconnect. Identical USB models share a label.
 
-- **On this PC** the rolling log holds up to 60 seconds and 512 events in memory. A single pin lasts until replaced, released, cleared or closed. The live view shows local app and device names. Avoid sharing a screenshot of it.
-- **In a shared excerpt** at most nine events within two seconds of the selected mark on either side are represented by relative times, event types and short aliases. System sounds and shared sessions retain those generic labels. Read the [format](docs/replay.md).
-- **No screen capture, audio recording, key logging, automatic uploads or saved activity log.** Windows clipboard history and sync can apply when you explicitly copy something. Codes can be edited by anyone. Check the [privacy and accuracy notes](docs/observations.md).
+</details>
 
-## Which track should I check?
+<details>
+<summary><strong>Requirements, shortcuts and building from source</strong></summary>
 
-| Symptom | First check | Limitation |
-| --- | --- | --- |
-| A game tabs out | Filter **Focus**. Look for repeated short returns. | A manual switch can look identical. Changes inside one process are suppressed. |
-| A beep with no notification | Check **Sound** for an app or the system sounds session. | Sampled meters can miss short or quiet peaks. A meter cannot establish audibility. |
-| Audio moves to the speakers | Compare **Output** with **USB**. | Only the default multimedia playback endpoint is observed. Some apps override it. |
-| Random disconnect sound | Check **USB** for a model and direction. | Resets can look like removals. Identical models share a label. |
+Windows 10 or 11 x64 with [.NET Framework 4.8 or later](https://learn.microsoft.com/en-us/dotnet/framework/install/). Portable and unsigned. No installer, admin prompt or account. [SHA-256 checksums](https://github.com/a842869143-source/lastblip/releases/latest/download/SHA256SUMS.txt) are included with each release. If the shortcut is in use, right-click the tray icon and choose **Pin last minute**.
 
-For application-specific focus logs, per-app sound history and detailed USB inventory, see [related tools and the design choices](docs/why.md). LastBlip never tries to force a window back to the foreground, mute apps or disable hardware.
-
-## Build and test
-
-Windows PowerShell, the .NET Framework compiler included on supported Windows systems and the checked-in sources are sufficient. There are no NuGet packages.
+Build with Windows PowerShell. No NuGet restore is needed. Use `--demo` to explore fictional events with the sensors off.
 
 ```powershell
-.\build.ps1 -Test -Render
-.\build\LastBlip.exe --demo
+.\build.ps1 -Render -Package
+.\build\LastBlip.exe --demo --en
+node tests/reader.cjs
 ```
 
-Use `-Package` to create a portable release and checksums in `build\dist`. The optional `-Probe` registers real sensors and opens a short silent output stream. For cross-checks with Node.js, run `node tests/reader.cjs` after the test build. [Development and validation](CONTRIBUTING.md)
+The optional Node.js check compares the browser reader against Windows exports. [Build and test guide](CONTRIBUTING.md)
 
-## Help improve it
+</details>
 
-A missing event or a false positive is useful. Please include the symptom, the visible sensor status and an optional reviewed replay code in a [report](https://github.com/a842869143-source/lastblip/issues/new/choose). Reports in English and Chinese are welcome.
+## Did it catch it?
 
-[MIT license](LICENSE) · [Security reporting](SECURITY.md)
+[Share a case](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml) with the symptom and one thing you tested. A negative result helps too. Leave out private details. English and Chinese are welcome.
+
+[Report a bug](https://github.com/a842869143-source/lastblip/issues/new?template=bug.yml) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Security](SECURITY.md) &nbsp;·&nbsp; [MIT license](LICENSE)

@@ -8,12 +8,12 @@ using System.Windows;
 using System.Windows.Threading;
 
 [assembly: AssemblyTitle("LastBlip")]
-[assembly: AssemblyDescription("A local 60-second timeline of Windows focus, playback and USB changes")]
+[assembly: AssemblyDescription("Catch and compare short Windows focus, playback and USB changes locally")]
 [assembly: AssemblyProduct("LastBlip")]
 [assembly: AssemblyCompany("LastBlip contributors")]
 [assembly: AssemblyCopyright("Copyright 2026 LastBlip contributors")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 [assembly: ComVisible(false)]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 

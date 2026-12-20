@@ -19,9 +19,16 @@ namespace LastBlip
         public readonly Frame View;
         public readonly PointEvent Center;
         public readonly bool Demo;
-        private Slice(string code, Frame view, PointEvent center, bool demo)
+        public readonly Spacing Rhythm;
+        private Slice(string code, Frame view, PointEvent center, bool demo, Spacing rhythm = null)
         {
-            Code = code; View = view; Center = center; Demo = demo;
+            Code = code; View = view; Center = center; Demo = demo; Rhythm = rhythm;
+        }
+
+        public Slice WithSpacing(Spacing spacing)
+        {
+            string core = Rhythm == null ? Code : Code.Substring(Code.LastIndexOf(':') + 1);
+            return new Slice((spacing == null ? "" : spacing.Header()) + core, View, Center, Demo, spacing);
         }
 
         private static char Alias(Dictionary<string, char> map, Subject actor)
@@ -80,7 +87,15 @@ namespace LastBlip
             result = null;
             if (string.IsNullOrWhiteSpace(input) || input.Length > 256) return false;
             string code = input.Trim();
-            var parts = code.Split('/');
+            string core = code;
+            Spacing spacing = null;
+            if (code.StartsWith("LB2", StringComparison.Ordinal))
+            {
+                int split = code.LastIndexOf(':');
+                if (split < 6 || !Spacing.TryHeader(code.Substring(0, split), out spacing)) return false;
+                core = code.Substring(split + 1);
+            }
+            var parts = core.Split('/');
             var head = parts[0];
             if (parts.Length < 2 || parts.Length > MaxEvents + 1 || head.Length != 6 ||
                 !head.StartsWith("LB1", StringComparison.Ordinal) ||
@@ -108,7 +123,7 @@ namespace LastBlip
                 rows.Add(new PointEvent(Radius + time, kind, after, before));
             }
             result = new Slice(code, new Frame(2 * Radius, rows.ToArray(), head[4] == 'T'),
-                               rows[index], head[3] == 'D');
+                               rows[index], head[3] == 'D', spacing);
             return true;
         }
     }

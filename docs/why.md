@@ -10,6 +10,12 @@ Suppose your game loses focus, a sound plays and your headset disappears. Openin
 
 These are individual reports. They motivated a workflow and say little about how often the problems occur.
 
+## Why save short clips?
+
+A [console flash report](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) describes interruptions ten minutes apart. A minute of history is too short to compare them. A separate [game report](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) mentions having to bring the game back from the taskbar. A quick-return detector alone would miss that departure.
+
+Those two cases led to a one-hour opt-in watch, a specific-app departure option and a replay with **one selected example plus the gaps**. A helper can ask whether the timing matches an expected task without asking for the names or the other clips. [Try four cases](cases.md).
+
 ## When another tool fits better
 
 This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.
@@ -17,8 +23,9 @@ This comparison uses the linked project descriptions. It is not a head-to-head a
 | If you want to… | Consider | What LastBlip adds for an interruption |
 | --- | --- | --- |
 | Find the process in front | [FocusLogger](https://github.com/JocysCom/FocusLogger) | Quick-return duration, repeat counts and surrounding playback and USB events. |
+| Filter suspected focus stealing with input heuristics | [tlk-wsmf](https://github.com/Talkdedsec/tlk-wsmf) | An explicit choice between quick returns and exits from a particular application, with no user-input heuristic. |
 | Actively counter unwanted focus changes | [NoFocusSteal](https://github.com/BoazCohenJ/NoFocusSteal) | Read-only observation when you want to diagnose before changing behavior. |
-| Investigate sounds over time | [Windows Sound Tracker](https://github.com/IronAdamant/windows_sound_tracker) | A short meter history aligned with foreground, output and connection changes. |
+| Investigate sounds with configurable alerts and CSV history | [Windows Sound Tracker](https://github.com/IronAdamant/windows_sound_tracker) | Compare nearby signals and share the intervals without sending a session log. |
 | Inspect individual USB details | [USBLogView](https://www.nirsoft.net/utils/usb_log_view.html) | A model-level clue plus an excerpt that does not contain a hardware identifier. |
 | Watch selected devices in a browser | [Device Radar](https://deviceradar.app/) | A Windows tray shortcut and a separate offline browser reader that needs no sensor permissions. |
 

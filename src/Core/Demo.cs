@@ -2,6 +2,43 @@ namespace LastBlip
 {
     internal static class Demo
     {
+        // A time-compressed, synthetic hour using the same classifier as live watches.
+        public static Watch Patterns()
+        {
+            var watch = new Watch();
+            watch.Start(0, Triggers.Focus | Triggers.Disconnect | Triggers.Sound);
+            var game = new Subject("p1", "OrbitRacer.exe");
+            var player = new Subject("p2", "ChatDesk.exe");
+            var usb = new Subject("u1", "USB Headset");
+            var speakers = new Subject("o1", "Speakers");
+            var headset = new Subject("o2", "USB Headset");
+            var events = new System.Collections.Generic.List<PointEvent>();
+            long[] instants = { 45000, 645000, 1244000, 1845000 };
+            int[] durations = { 380, 510, 340, 420 };
+            for (int i = 0; i < instants.Length; ++i)
+            {
+                var helper = new Subject("helper" + i, "UpdateHelper.exe");
+                events.Add(new PointEvent(instants[i] - durations[i], Kind.Focus, helper, game));
+                events.Add(new PointEvent(instants[i], Kind.Focus, game, helper));
+            }
+            foreach (int t in new[] { 280000, 972000, 1475000 })
+            {
+                events.Add(new PointEvent(t, Kind.UsbOut, usb));
+                events.Add(new PointEvent(t+360, Kind.Output, speakers, headset));
+                events.Add(new PointEvent(t+1450, Kind.UsbIn, usb));
+            }
+            foreach (int t in new[] { 113000, 151000, 233000, 377000 })
+                events.Add(new PointEvent(t, Kind.Peak, player));
+            events.Sort((x,y) => x.At.CompareTo(y.At));
+            foreach (var e in events)
+            {
+                watch.Tick(e.At);
+                watch.Add(e, e.At);
+            }
+            watch.Stop(1920000);
+            return watch;
+        }
+
         // Deliberately fictional app names, no samples from a real desktop.
         public static Frame Example()
         {

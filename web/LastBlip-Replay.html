@@ -56,6 +56,12 @@ h2{font-size:clamp(20px,2.1vw,26px);letter-spacing:-.42px;margin:6px 0 16px;line
 .key{display:flex;align-items:center;gap:8px}
 .mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:23px;width:23px;display:grid;place-items:center;border-radius:50%}
 .mark.selected{outline:2px solid #fff;background:#122e49;z-index:2}
+#timing{padding:14px 25px 15px;background:#e5f8f4;color:#174438}
+#pattern{font-size:18px;color:#006355}
+#example{display:block;margin-top:5px;font-size:13px;color:#355a56}
+#gaps{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:5px;font-variant-numeric:tabular-nums;font-size:15px}
+#gaps span{white-space:nowrap}
+#restore{margin:12px 20px 0;color:#174fbf}
 #rows{padding:14px 13px 2px}
 .row{font-size:15px;font-weight:500;display:grid;align-items:center;grid-template-columns:94px 110px 1fr;gap:8px;padding:11px 13px;width:100%;text-align:left;color:#17324c;border:1px solid transparent}
 .row[aria-pressed=true]{background:#e9f1ff;border-color:#d4e4ff;font-weight:650}
@@ -79,6 +85,7 @@ textarea{min-height:76px;height:82px}
 @media(max-width:510px){
 main{padding:13px 12px}h1{font-size:25px}
 .brand{font-size:22px}#samples strong{width:100%}
+#timing{padding:12px 15px}#gaps{gap:4px 9px}
 .reel{padding:16px 14px}#chart{grid-template-columns:63px 1fr;font-size:12px;padding-right:6px}
 #rows{padding:8px 7px}.row{padding:9px 7px;grid-template-columns:71px 1fr;gap:1px 8px}
 .time{grid-row:span 2;font-size:13px}.row .key{font-size:12px}.row .key .dot{width:9px;height:9px}
@@ -100,10 +107,10 @@ LastBlip</div>
 <h1 id="intro"></h1>
 <p id="introText"></p>
 <label for="input" id="lbl"></label>
-<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1…"></textarea>
+<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1… / LB2…"></textarea>
 <div class="actions"><button type="button" id="read" class="primary"></button><button type="button" id="clear"></button></div>
 <div id="status" role="alert"></div>
-<div id="samples"><strong id="examples"></strong><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
+<div id="samples"><strong id="examples"></strong><button type="button" id="repeat"></button><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
 </aside>
 <article aria-live="polite">
 <div id="blank" hidden></div>
@@ -113,6 +120,12 @@ LastBlip</div>
 <h2 id="headline"></h2>
 <div id="chart" aria-hidden="true"></div>
 </div>
+<section id="timing" hidden>
+<strong id="pattern"></strong>
+<div id="gaps"></div>
+<small id="example"></small>
+</section>
+<button type="button" id="restore" hidden></button>
 <div id="rows"></div>
 <div id="details"><strong id="chain"></strong><p id="tip"></p><p id="untrusted"></p></div>
 </div>
@@ -127,7 +140,21 @@ function parseSlice(raw) {
   if (typeof raw !== 'string' || raw.length > 2048) return null;
   const code = raw.trim().split('\n').pop().trim();
   if (code.length > 256) return null;
-  const pieces = code.split('/');
+  let core = code, rhythm = null;
+  if (code.startsWith('LB2')) {
+    const match = /^LB2([0-7]):([1-9][0-9]{0,3}(?:\.[1-9][0-9]{0,3}){0,6}):/.exec(code);
+    if (!match) return null;
+    const gaps = match[2].split('.').map(Number);
+    const example = +match[1], n = gaps.length;
+    if (example > n || gaps.some(g => g < 4 || g > 3600) ||
+        gaps.reduce((sum,g) => sum + g,0) > 3600 + Math.floor(n/2)) return null;
+    const sorted = gaps.slice().sort((a,b) => a-b);
+    const typical = Math.round((sorted[Math.floor((n-1)/2)] + sorted[Math.floor(n/2)])/2);
+    const regular = n >= 3 && typical >= 10 && gaps.every(g => Math.abs(g-typical)*10 <= typical);
+    rhythm = {gaps, example, typical, regular, count:n+1};
+    core = code.slice(match[0].length);
+  }
+  const pieces = core.split('/');
   const m = /^LB1([DR])([NT])([0-8])$/.exec(pieces.shift());
   if (!m || pieces.length < 1 || pieces.length > 9 || +m[3] >= pieces.length) return null;
   let last = -2000;
@@ -143,7 +170,7 @@ function parseSlice(raw) {
     events.push({ms,type,a,b,lane:'FPO'.includes(type) ? 'FPO'.indexOf(type) : 3});
     last = ms;
   }
-  return {events, index:+m[3], demo:m[1] === 'D', trimmed:m[2] === 'T'};
+  return {events, index:+m[3], demo:m[1] === 'D', trimmed:m[2] === 'T', rhythm};
 }
 function tripAt(events, selected) {
   let prev = null;
@@ -162,11 +189,12 @@ const get=id=>document.getElementById(id);
 const set=(id,txt)=>{get(id).textContent=txt;};
 const el=(name,cls,txt)=>{const node=document.createElement(name);node.className=cls;if(txt)node.textContent=txt;return node;};
 const samples=[
+  'LB23:600.599.601:LB1DN1/-420FAB/0FBA',
   'LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA',
-  'LB1DN1/-360K-A/0OAB/240P-S/1620J-A',
-  'LB1DN1/-1240F-A/0P-B/880P-B'
+  'LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A',
+  'LB23:38.82.144:LB1DN0/0P-A'
 ];
-const buttons=['first','second','third'];
+const buttons=['repeat','first','second','third'];
 let zh=(navigator.language||'').toLowerCase().startsWith('zh');
 let page=null, chosen=0, example=-1, bad=false;
 const t=(en,cn)=>zh?cn:en;
@@ -193,6 +221,23 @@ function flow(e) {
   if(e.type==='F' && e.a==='-') return to+t(' in front',' 位于前台');
   return actor(e,e.a)+' → '+to;
 }
+function displayTiming(r) {
+  get('timing').hidden=!r;
+  get('gaps').replaceChildren();
+  set('pattern','');set('example','');
+  if(!r)return;
+  const n=r.count, i=r.example+1, m=Math.floor(r.typical/60), s=r.typical%60;
+  const period=(m?m+t(' min',' 分钟'):'')+(m&&s?' ':'')+(s?s+t(' s',' 秒'):'');
+  let note;
+  if(r.regular)note=t('about '+period+' apart','间隔约 '+period);
+  else if(n===2)note=t(period+' apart','相隔 '+period);
+  else if(n===3)note=t('two gaps','两个间隔');
+  else note=Math.max(...r.gaps)<10?t('closely spaced','短时重复'):t('varying gaps','间隔不一');
+  set('pattern',n+t(' captures',' 次记录')+' · '+note);
+  get('gaps').append(el('span','',t('Gaps (m:ss)','间隔（分:秒）')));
+  for(const gap of r.gaps)get('gaps').append(el('span','',Math.floor(gap/60)+':'+String(gap%60).padStart(2,'0')));
+  set('example',t('Only capture '+i+' of '+n+' included.','仅附第 '+i+' 次片段，共 '+n+' 次。'));
+}
 function render() {
   document.documentElement.lang=zh?'zh-CN':'en';
   document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
@@ -203,17 +248,21 @@ function render() {
   set('read',t('Open replay','查看回放'));
   set('clear',t('Clear','清空'));
   set('examples',t('Try a sample','试试示例'));
+  set('repeat',t('Every ten minutes','每隔十分钟切一次窗'));
   set('first',t('Lost focus','短暂切窗'));
   set('second',t('Headset cut out','耳机突然没声'));
   set('third',t('Mystery sound','莫名提示音'));
   set('blank',t('Choose a sample or paste a LastBlip code.','选择一个示例，或粘贴 LastBlip 回放码。'));
   set('privacy',t('Offline reader. No uploads, sensors or saved history.','离线读取。不上传，不观察本机，不保存历史。'));
-  set('status',bad?t('Invalid code. Paste a complete LB1 line.','回放码无效。请粘贴完整的 LB1 行。'):'');
-  for (let i=0;i<3;i++)get(buttons[i]).setAttribute('aria-pressed',i===example);
+  set('status',bad?t('Invalid code. Paste a complete LB1 or LB2 line.','回放码无效。请粘贴完整的 LB1 或 LB2 行。'):'');
+  for (let i=0;i<buttons.length;i++)get(buttons[i]).setAttribute('aria-pressed',i===example);
   get('result').hidden=!page;
   get('blank').hidden=!!page;
   const chart=get('chart'),rows=get('rows');
   rows.replaceChildren();chart.replaceChildren();
+  displayTiming(page && chosen===page.index ? page.rhythm : null);
+  get('restore').hidden=!page || !page.rhythm || chosen===page.index;
+  set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
   if(!page){for(const id of ['kind','headline','chain','tip','untrusted'])set(id,'');return;}
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
   set('kind', (page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
@@ -265,6 +314,7 @@ function openCode(index) {
 }
 get('lang').onclick=()=>{zh=!zh;render();};
 get('read').onclick=()=>openCode(-1);
+get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};
 get('input').oninput=()=>{page=null;bad=false;example=-1;render();};
 get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};
 buttons.forEach((name,i)=>{get(name).onclick=()=>openCode(i);});

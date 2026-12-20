@@ -44,6 +44,7 @@ namespace LastBlip
         public const int Width = 984, Height = 683;
         public readonly Grid Root;
         public readonly ListBox Log;
+        public readonly WatchPanel Repeats;
         private readonly Plot plot = new Plot();
         private readonly string[] filters = { "All", "FocusFilter", "SoundFilter", "OutputFilter", "UsbFilter" };
         private List<LogRow> rows = new List<LogRow>();
@@ -62,6 +63,7 @@ namespace LastBlip
                 Root = (Grid)XamlReader.Load(stream);
             Get<ContentControl>("Brand").Content = new Image { Source = Art.Logo() };
             Get<Grid>("PlotHost").Children.Add(plot);
+            Repeats = new WatchPanel(Get<Grid>("WatchHost"));
             plot.Click = Select;
             Log = Get<ListBox>("Log");
             Log.SelectionChanged += delegate
@@ -96,11 +98,30 @@ namespace LastBlip
 
         private void Select(PointEvent e) { if (Choose != null) Choose(e); }
 
+        public void Navigate(Watch watch, bool open, bool demo, bool running, long now)
+        {
+            string suffix = watch == null || demo || !watch.HasSession ? "" :
+                (watch.Active ? "  ● " : "  ·  ") + watch.Count;
+            B("MinuteTab").Content = T("Last minute", "最近一分钟");
+            B("RepeatTab").Content = T("Repeats", "重复观察") + suffix;
+            B("MinuteTab").Foreground = open ? Art.Muted : Art.Blue;
+            B("MinuteTab").Background = open ? Brushes.Transparent : Art.SoftBlue;
+            B("RepeatTab").Foreground = open ? Art.Blue : Art.Muted;
+            B("RepeatTab").Background = open ? Art.SoftBlue : Brushes.Transparent;
+            foreach (var id in new [] { "Tracks", "TimelineFilters", "TimelineRows" })
+                Get<FrameworkElement>(id).Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+            Get<Grid>("WatchHost").Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            if (open) Repeats.Show(w, watch, demo, running, now);
+            else Repeats.Forget();
+        }
+
         public void Show(Words words, Frame frame, PointEvent selected, Track? filter,
-                         Mode mode, bool running, bool bound, string health, bool synthetic)
+                         Mode mode, bool running, bool bound, string health, bool synthetic,
+                         Slice received = null, Watch watch = null, bool open = false, long now = 0)
         {
             bool langChange = w != words;
             w = words;
+            Navigate(watch, open, mode == Mode.Demo, running, now);
             bool replay = mode == Mode.Replay;
             bool preview = mode == Mode.Demo || replay;
             bool paused = mode == Mode.Paused;
@@ -130,11 +151,21 @@ namespace LastBlip
             B("Share").IsEnabled = selected != null;
             B("Help").Content = T("How it works", "使用说明");
             B("Clear").Content = T("Clear", "清空");
+            B("Clear").ToolTip = T("Clear history, pinned minute and repeats.", "清空实时记录、固定片段和重复观察。");
             B("Clear").IsEnabled = running;
             B("Pause").Content = running ? T("Pause & clear", "暂停并清空") : T("Start watching", "开始观察");
             Text("Privacy").Text = T("Names hidden in exports", "导出会替换名称");
             Text("Health").Text = (frame.Trimmed ? T("Some rows omitted   ·   ", "部分事件已省略   ·   ") : "") + health;
             Text("Health").ToolTip = Text("Health").Text;
+            if (open)
+            {
+                // Keep the hidden timeline empty while the watch is on screen.
+                frame = new Frame(0, new PointEvent[0]);
+                selected = null;
+            }
+            var spacing = received != null && received.Center == selected ? received.Rhythm : null;
+            Text("SpacingNote").Visibility = spacing == null ? Visibility.Collapsed : Visibility.Visible;
+            Text("SpacingNote").Text = spacing == null ? "" : w.Pattern(spacing) + "\n" + w.Intervals(spacing) + "\n" + w.Example(spacing);
             for (int n = 0; n < filters.Length; n++)
             {
                 var b = B(filters[n]);

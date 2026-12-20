@@ -1,0 +1,124 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Setup">
+        <Grid.RowDefinitions><RowDefinition Height="165"/><RowDefinition Height="16"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Border Background="#122E49" CornerRadius="12" Padding="26,0">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="SetupTitle" Margin="0,6,0,8" FontSize="25" Foreground="White" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="SetupDescription" TextWrapping="Wrap" Margin="0,0,28,0" LineHeight="21" Foreground="#D2E2F5"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="SetupExample" FontSize="13" TextAlignment="Center" Foreground="#B4D1EE"/>
+                    <Grid Margin="8,10,8,10" Height="35">
+                        <Border Height="2" Background="#5084BA" Margin="6,0"/>
+                        <UniformGrid Rows="1" Columns="7">
+                            <Border Background="#BBDCFF" Width="16" Height="16" CornerRadius="4"/>
+                            <TextBlock Text="10:00" VerticalAlignment="Center" TextAlignment="Center" Foreground="#E0EFFF" Background="#122E49"/>
+                            <Border Background="#BBDCFF" Width="16" Height="16" CornerRadius="4"/>
+                            <TextBlock Text="9:59" VerticalAlignment="Center" TextAlignment="Center" Foreground="#E0EFFF" Background="#122E49"/>
+                            <Border Background="#BBDCFF" Width="16" Height="16" CornerRadius="4"/>
+                            <TextBlock Text="10:01" VerticalAlignment="Center" TextAlignment="Center" Foreground="#E0EFFF" Background="#122E49"/>
+                            <Border Background="#62E5CE" Width="20" Height="20" CornerRadius="5"/>
+                        </UniformGrid>
+                    </Grid>
+                    <TextBlock x:Name="ExampleResult" TextAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="53*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="47*"/></Grid.ColumnDefinitions>
+            <Border BorderBrush="#CEDDED" BorderThickness="1" CornerRadius="12" Padding="22,18">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <TextBlock x:Name="Consent" Style="{DynamicResource quiet}" Margin="0,4,0,12"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="Start" Style="{DynamicResource action}"/>
+                            <Button x:Name="Examples" Style="{DynamicResource outline}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="TriggerPrompt" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <StackPanel x:Name="TriggersPanel"/>
+                        <TextBlock x:Name="FocusHelp" Style="{DynamicResource quiet}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#F2F6FB" CornerRadius="12" Padding="23,18">
+                <StackPanel>
+                    <TextBlock x:Name="PrivacyTitle" FontWeight="SemiBold" FontSize="19" Margin="0,0,0,13"/>
+                    <TextBlock x:Name="ScopeTitle" FontWeight="SemiBold" Foreground="#2155C9"/>
+                    <TextBlock x:Name="Scope" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,14"/>
+                    <TextBlock x:Name="LimitTitle" FontWeight="SemiBold" Foreground="#2155C9"/>
+                    <TextBlock x:Name="Limits" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,14"/>
+                    <TextBlock x:Name="ShareTitle" FontWeight="SemiBold" Foreground="#2155C9"/>
+                    <TextBlock x:Name="ShareDetails" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+
+    <Grid x:Name="Results" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="61"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <DockPanel Margin="1,0,0,12">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <Button x:Name="Stop" Style="{DynamicResource outline}" Margin="0,0,9,0"/>
+                <Button x:Name="ClearClips" Style="{DynamicResource outline}"/>
+                <Button x:Name="Leave" Style="{DynamicResource outline}"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="Status" FontSize="19" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ScopeNote" Foreground="#526A82" FontSize="13" Margin="0,3,8,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DockPanel>
+        <Border x:Name="Waiting" Grid.Row="1" Background="#F2F6FB" CornerRadius="12" Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540">
+                <TextBlock x:Name="WaitingHeading" FontSize="24" TextAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock x:Name="WaitingMessage" TextAlignment="Center" Margin="0,12,0,0" LineHeight="23" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Grid x:Name="Browser" Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="303"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border BorderBrush="#CEDDED" BorderThickness="1" CornerRadius="12" Padding="9,12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="GroupTitle" Margin="8,0,0,10" Foreground="#526A82" FontSize="13" FontWeight="SemiBold"/>
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="Caution" Style="{DynamicResource quiet}" Margin="9,8,9,0"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <StackPanel x:Name="GroupList" Margin="3"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions><RowDefinition Height="163"/><RowDefinition Height="12"/><RowDefinition/></Grid.RowDefinitions>
+                <Border Background="#122E49" CornerRadius="12" Padding="20,14">
+                    <StackPanel>
+                        <TextBlock x:Name="Pattern" FontSize="22" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock x:Name="Gaps" FontSize="14" Foreground="#C8DCF3" Margin="0,4,0,13"/>
+                        <UniformGrid x:Name="Steps" Rows="1"/>
+                        <TextBlock x:Name="StepHint" FontSize="13" Foreground="#C8DCF3" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Background="#F2F6FB" CornerRadius="12" Padding="20,15">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ExportNote" Style="{DynamicResource quiet}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <Button Grid.Column="1" x:Name="ExportClip" Style="{DynamicResource action}"/>
+                        </Grid>
+                        <ScrollViewer x:Name="Excerpt" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock x:Name="ClipTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="ClipInfo" Foreground="#526A82" FontSize="13" Margin="0,4,0,8" TextWrapping="Wrap"/>
+                                <StackPanel x:Name="ClipRows"/>
+                                <TextBlock x:Name="Advice" TextWrapping="Wrap" LineHeight="21" Margin="0,9,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Grid>

@@ -17,11 +17,13 @@ namespace LastBlip
             try
             {
                 if (Array.IndexOf(args, "--probe") >= 0) return Probe.Run();
+                if (Array.IndexOf(args, "--tour") >= 0) { Showcase.Tour(); return 0; }
                 CoreChecks();
                 TapeChecks();
                 SessionChecks();
                 ExportChecks();
                 Cases();
+                WatchChecks();
                 if (Array.IndexOf(args, "--render") >= 0) Render();
                 Console.WriteLine("PASS: {0} assertions", total);
                 return 0;

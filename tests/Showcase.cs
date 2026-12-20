@@ -7,68 +7,138 @@ using System.Windows.Media.Imaging;
 
 namespace LastBlip
 {
-    // These are real UI renders of the sample, never pixels from the user's desktop.
+    // Optional publishing assets. Only consume offscreen, fictional renders.
     internal static class Showcase
     {
-        private static TextBlock Line(string text, int size, Brush color, int top, bool bold)
+        public static void Badges(Words w, string lang)
         {
-            return new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap,
-                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"), Foreground = color, FontSize = size,
-                LineHeight = Math.Round(size * 1.36), FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
-                Margin = new Thickness(0, top, 0, 0) };
-        }
-        internal static void Render(Words w, string suffix)
-        {
-            var frames = new[] { "demo", "output", "share", "replay" };
-            string[] captions = {
-                w.T("Lost focus for\n420 ms?", "游戏突然切出，\n420 毫秒后又\n切了回来？"),
-                w.T("The headset\nalso dropped.", "切出之前，\n耳机也断开了。"),
-                w.T("Share just\nthe moment.", "只分享这一刻。"),
-                w.T("Replay it\noffline.", "收到回放码，\n离线还原现场。")
-            };
-            string[] detail = {
-                w.T("Open LastBlip first. Press\nCtrl + Shift + F8 to pin the last minute without opening a window.",
-                    "提前打开 LastBlip。出问题时按\nCtrl + Shift + F8，就能静默固定\n最近一分钟。"),
-                w.T("Check which events happened close together. Timing alone cannot tell you why.",
-                    "USB 断开后 360 毫秒，默认输出变了。时间相近只是线索。"),
-                w.T("Preview a PNG or text report. App and device names become labels. Times are relative.",
-                    "发送前先看预览。应用和设备换成代号，时间换成相对值。"),
-                w.T("Paste a code into LastBlip or its offline HTML reader. No account or server required.",
-                    "粘贴到 LastBlip 或配套的离线网页。无需注册，也不用上传日志。")
-            };
-            for (int i = 0; i < frames.Length; ++i)
+            foreach (bool desktop in new [] {true,false})
             {
-                var shot = new BitmapImage();
-                shot.BeginInit();
-                shot.CacheOption = BitmapCacheOption.OnLoad;
-                shot.UriSource = new Uri(Path.GetFullPath("build/previews/" + frames[i] + "-" + suffix + ".png"));
-                shot.EndInit();
-                var scene = new Grid { Background = Art.Brush("#E6EFF9") };
-                scene.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(550) });
-                scene.ColumnDefinitions.Add(new ColumnDefinition());
-                var left = new Grid { Margin = new Thickness(57, 86, 30, 86) };
-                scene.Children.Add(left);
-                var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-                brand.Children.Add(new Image { Source = Art.Logo(), Width = 49, Height = 49, Margin = new Thickness(0,0,13,0) });
-                brand.Children.Add(Line(w.T("LastBlip  /  Demo", "LastBlip  /  演示"), 32, Art.Blue, 0, true));
-                left.Children.Add(brand);
-                var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                words.Children.Add(Line(captions[i], w.Zh ? 52 : 57, Art.Ink, 0, true));
-                words.Children.Add(Line(detail[i], w.Zh ? 28 : 27, Art.Muted, 24, false));
-                left.Children.Add(words);
-                var credit = Line("github.com/a842869143-source/lastblip", 22, Art.Blue, 0, true);
-                credit.VerticalAlignment = VerticalAlignment.Bottom;
-                left.Children.Add(credit);
-                var picture = new Image { Source = shot, Width = 984, Stretch = Stretch.Uniform, SnapsToDevicePixels = true,
-                    VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
-                RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-                Grid.SetColumn(picture, 1);
-                scene.Children.Add(picture);
-                var time = new Border { Background = Art.Blue, Height = 10, Width = 400 * (i+1),
-                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
-                Grid.SetColumnSpan(time,2);
-                scene.Children.Add(time);
-                File.WriteAllBytes("build/previews/" + suffix + "-" + i + ".png", Art.Encode(Art.Render(scene,1600,900,1)));
+                var fill = desktop ? Brushes.White : Art.Blue;
+                var root = new Border { CornerRadius = new CornerRadius(10), Margin = new Thickness(4,0,4,0),
+                    Background = desktop ? Art.Blue : Art.Brush("#E9F1FF") };
+                var row = new StackPanel { Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                root.Child = row;
+                var icon = new System.Windows.Shapes.Path {
+                    Data = Geometry.Parse(desktop ? "M12,2 V15 M6,9 L12,15 18,9 M3,15 V19 Q3,21 5,21 H19 Q21,21 21,19 V15" :
+                        "M2,5 Q2,3 4,3 H20 Q22,3 22,5 V19 Q22,21 20,21 H4 Q2,21 2,19 Z M2,8 H22 M9,12 L6,14.5 9,17 M15,12 L18,14.5 15,17"),
+                    Stroke = fill, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                    Margin = new Thickness(0,0,12,0), VerticalAlignment = VerticalAlignment.Center };
+                row.Children.Add(icon);
+                var names = new StackPanel();
+                row.Children.Add(names);
+                var family = new FontFamily("Segoe UI, Microsoft YaHei UI");
+                names.Children.Add(new TextBlock { FontFamily = family, Foreground = fill, FontWeight = FontWeights.SemiBold,
+                    FontSize = 16, Text = desktop ? w.T("Download for Windows","下载 Windows 版") :
+                        w.T("Try a replay","离线体验回放") });
+                names.Children.Add(new TextBlock { FontFamily = family, FontSize = 13, Foreground = desktop ?
+                    Art.Brush("#ECF5FF") : Art.Ink, Text = desktop ? w.T("Portable ZIP  /  x64","便携压缩包  /  x64") :
+                        w.T("Offline HTML file","下载 HTML 文件") });
+                string filename = (desktop ? "download-" : "reader-") + lang;
+                var canvas = new Grid();
+                canvas.Children.Add(root);
+                File.WriteAllBytes("build/previews/" + filename + ".png",Art.Encode(Art.Render(canvas,248,60,3)));
+            }
+        }
+
+        private const int Width = 1048, Height = 748;
+        private static BitmapImage FileImage(string part, string lang)
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.UriSource = new Uri(Path.GetFullPath("build/previews/" + part + "-" + lang + ".png"));
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        private static void Picture(DrawingContext dc, BitmapSource image, Rect bounds)
+        {
+            for (int i = 13; i > 0; i--)
+            {
+                var blur = new SolidColorBrush(Color.FromArgb((byte)(2 + (13-i)/3),5,24,72));
+                dc.DrawRoundedRectangle(blur,null,new Rect(bounds.X - i, bounds.Y - i + 6,
+                    bounds.Width + 2*i,bounds.Height + 2*i), 12+i,12+i);
+            }
+            dc.PushClip(new RectangleGeometry(bounds,12,12));
+            dc.DrawImage(image,bounds);
+            dc.Pop();
+        }
+        private static BitmapSource Scene(BitmapSource view, BitmapSource report)
+        {
+            var dv = new DrawingVisual();
+            RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
+            using (var dc = dv.RenderOpen())
+            {
+                var bg = new LinearGradientBrush(Art.Brush("#C9DEF9").Color,Art.Brush("#A1BEEB").Color,25);
+                dc.DrawRectangle(bg,null,new Rect(0,0,Width,Height));
+                Picture(dc,view,new Rect(32,32,Dashboard.Width,Dashboard.Height));
+                if (report != null)
+                {
+                    dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(204,9,27,54)),null,new Rect(0,0,Width,Height));
+                    double size = 742;
+                    double height = report.PixelHeight * size / report.PixelWidth;
+                    Picture(dc,report,new Rect((Width-size)/2,(Height-height)/2,size,height));
+                }
+            }
+            var bmp = new RenderTargetBitmap(Width, Height, 96,96,PixelFormats.Pbgra32);
+            bmp.Render(dv); bmp.Freeze();
+            return bmp;
+        }
+        private static Point Move(Point a, Point b, int frame, int end)
+        {
+            double t = Math.Max(0,Math.Min(1,1+(frame-end)/11.0));
+            double eased = t*t*(3-2*t);
+            return a + (b-a)*eased + new Vector(0,-Math.Sin(t*Math.PI)*28);
+        }
+        private static void Pointer(DrawingContext dc, Point at, int elapsed)
+        {
+            if (elapsed >= 0 && elapsed < 6)
+            {
+                var color = Color.FromArgb((byte)(255-elapsed*33),37,127,247);
+                var ring = new Pen(new SolidColorBrush(color),3.0);
+                double r = 6 + 4 * elapsed;
+                dc.DrawEllipse(null,ring,at,r,r);
+            }
+            dc.PushTransform(new TranslateTransform(at.X,at.Y));
+            var outline = new Pen(Brushes.White,1.9) { LineJoin = PenLineJoin.Round };
+            dc.DrawGeometry(Art.Brush("#0B1626"),outline,Geometry.Parse("M0,0 L2,27 8,21 13,31 19,28 14,18 23,17 Z"));
+            dc.Pop();
+        }
+        public static void Tour()
+        {
+            Directory.CreateDirectory("build/tour");
+            foreach (string lang in new[] { "en", "zh" })
+            {
+                var fourth = FileImage("repeats",lang);
+                var regular = Scene(fourth,null);
+                var earlier = Scene(FileImage("earlier",lang),null);
+                var summary = Scene(fourth,FileImage("timing",lang));
+                var first = new Point(472,264);
+                var last = new Point(908,264);
+                var share = new Point(933,621);
+                var start = new Point(858,404);
+                // Twelve frames a second. Hold each state so the data can be read.
+                for(int frame=0; frame<144; ++frame)
+                {
+                    var screen = frame >= 100 ? summary : frame >= 30 && frame < 63 ? earlier : regular;
+                    var dv = new DrawingVisual();
+                    using (var dc = dv.RenderOpen())
+                    {
+                        dc.DrawImage(screen,new Rect(0,0,Width,Height));
+                        if (frame < 100)
+                        {
+                            var p = frame <= 30 ? Move(start,first,frame,30) : frame <= 63 ?
+                                Move(first,last,frame,63) : Move(last,share,frame,96);
+                            Pointer(dc,p,frame >= 96 ? frame-96 : frame >= 63 ? frame-63 : frame-30);
+                        }
+                    }
+                    var bmp = new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);
+                    bmp.Render(dv);
+                    File.WriteAllBytes("build/tour/" + lang + "-" + frame.ToString("000") + ".png",Art.Encode(bmp));
+                }
             }
         }
     }

@@ -1,0 +1,49 @@
+name: Troubleshooting case · 贡献一个案例
+description: What did you observe, and what did a second check show? 支持中文。
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use aliases. Omit screenshots, local names, paths and hardware IDs.
+        这里会公开显示。请使用代号，不要粘贴截图、本机名称、路径或设备标识。
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: Symptom · 遇到的现象
+      options:
+        - Quick focus return / 短暂切窗
+        - Switched away and stayed away / 切走后没切回
+        - Mystery sound / 提示音
+        - Output changed / 输出变化
+        - USB disconnected / USB 断开
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did you notice and which tracks changed? · 你察觉了什么，哪些轨道有变化？
+      description: Give the LastBlip version and the watch or pin mode if known. 可附版本和触发设置。
+    validations:
+      required: true
+  - type: textarea
+    id: followup
+    attributes:
+      label: What did you check next and what happened? · 之后做了什么验证，结果如何？
+      description: Could not reproduce is a useful result. 没能复现也可以写下来。
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Optional reviewed replay · 可选，已检查的回放码
+      description: Timing and sequence are visible. Leave blank if unsure. 会公开相对时间和事件顺序，不确定请留空。
+      render: text
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Optional permission · 自愿授权
+      options:
+        - label: The maintainers may adapt this case into an anonymous fictional example. 允许维护者改写成匿名的虚构示例。
+          required: false

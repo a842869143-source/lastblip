@@ -26,7 +26,10 @@ namespace LastBlip
         private Foreground focus;
         private UsbWatcher usb;
         private AudioWorker audio;
-        private bool bound, closing;
+        private bool bound, closing, repeatOpen;
+        private readonly Watch examples = Demo.Patterns();
+        private int captureRevision;
+        private Watch DisplayWatch { get { return session.Mode == Mode.Demo ? examples : session.Capture; } }
         private int generation;
         private string previousHealth;
         private string T(string en, string zh) { return w.T(en, zh); }
@@ -96,6 +99,31 @@ namespace LastBlip
 
         private void Wire()
         {
+            dash.B("MinuteTab").Click += delegate { repeatOpen = false; Refresh(); };
+            dash.B("RepeatTab").Click += delegate
+            {
+                if (session.Mode == Mode.Replay) session.ClosePreview();
+                repeatOpen = true;
+                Refresh();
+            };
+            var panel = dash.Repeats;
+            panel.RecentApps = delegate { return session.RecentApps(Clock.Now); };
+            panel.B("Start").Click += delegate
+            {
+                if (session.Capture.HasSession || panel.Options == LastBlip.Triggers.None || session.Preview) return;
+                if (!session.Running) Reset(true);
+                session.Capture.Start(Clock.Now, panel.Options, panel.FocusSource);
+                Refresh();
+            };
+            panel.B("Examples").Click += delegate { session.ShowDemo(); Refresh(); };
+            panel.B("Stop").Click += delegate { session.Capture.Stop(Clock.Now); Refresh(); };
+            panel.B("ClearClips").Click += delegate { session.Capture.Clear(); Refresh(); };
+            panel.B("Leave").Click += delegate { session.ClosePreview(); Refresh(); };
+            panel.B("ExportClip").Click += delegate
+            {
+                var clip = panel.Selected();
+                if (clip != null) Popup.Share(clip);
+            };
             dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
             dash.Filter += delegate(Track? filter) { session.FilterBy(filter); Refresh(); };
             dash.B("Language").Click += delegate { w = new Words(!w.Zh); Refresh(); };
@@ -112,7 +140,7 @@ namespace LastBlip
             dash.B("ReadButton").Click += delegate
             {
                 var slice = Popup.Read();
-                if (slice != null) { session.Open(slice); Refresh(); }
+                if (slice != null) { repeatOpen = false; session.Open(slice); Refresh(); }
             };
             dash.B("Share").Click += delegate
             {
@@ -120,7 +148,7 @@ namespace LastBlip
                 if (e == null) return;
                 // Freeze exactly what was visible when the user clicked.
                 if (session.Mode == Mode.Live) { session.Choose(visible, e); Refresh(); }
-                Popup.Share(Slice.Create(visible, e, session.Synthetic));
+                Popup.Share(session.Export(visible, e));
             };
             dash.B("EmptyAction").Click += delegate
             {
@@ -189,9 +217,23 @@ namespace LastBlip
 
         private void Tick(object sender, EventArgs args)
         {
-            session.Prune(Clock.Now);
+            long now = Clock.Now;
+            session.Prune(now);
+            if (session.Capture.Revision != captureRevision)
+            {
+                captureRevision = session.Capture.Revision;
+                UpdateTrayText();
+                if (!repeatOpen && IsVisible && WindowState != WindowState.Minimized)
+                    dash.Navigate(DisplayWatch, false, session.Mode == Mode.Demo, session.Running, now);
+            }
             if (!IsVisible || WindowState == WindowState.Minimized) return;
             string health = Health();
+            if (repeatOpen)
+            {
+                if (health != previousHealth) Paint(session.View(now), health);
+                else dash.Navigate(DisplayWatch, true, session.Mode == Mode.Demo, session.Running, now);
+                return;
+            }
             if (session.Mode == Mode.Live)
             {
                 var next = session.View(Clock.Now);
@@ -203,10 +245,11 @@ namespace LastBlip
 
         private void Paint(Frame frame, string health)
         {
-            visible = frame;
+            visible = repeatOpen ? new Frame(0, new PointEvent[0]) : frame;
             previousHealth = health;
             dash.Show(w, visible, session.Selection(visible), session.Filter,
-                session.Mode, session.Running, bound, health, session.Synthetic);
+                session.Mode, session.Running, bound, health, session.Synthetic,
+                session.Received, DisplayWatch, repeatOpen, Clock.Now);
         }
 
         private void Refresh()
@@ -218,10 +261,15 @@ namespace LastBlip
             UpdateTray();
         }
 
-        private void UpdateTray()
+        private void UpdateTrayText()
         {
             tray.Text = "LastBlip · " + (!session.Running ? T("Paused", "已暂停") :
-                session.HasPin ? T("Minute pinned", "已固定一分钟") : T("Watching", "正在观察"));
+                session.HasPin ? T("Minute pinned", "已固定一分钟") : T("Watching", "正在观察")) +
+                (session.Capture.HasSession ? T(" · Clips ", " · 片段 ") + session.Capture.Count : "");
+        }
+        private void UpdateTray()
+        {
+            UpdateTrayText();
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add(T("Open LastBlip", "打开 LastBlip"), null, delegate { Reveal(); });
             var pin = menu.Items.Add(T("Pin last minute", "固定最近一分钟"), null, delegate { SilentPin(); });
@@ -256,12 +304,16 @@ namespace LastBlip
         private void SilentPin()
         {
             if (!session.Running || closing) return;
+            repeatOpen = false;
             session.Pin(Clock.Now);
             Refresh(); // no Show, Activate, toast or sound
         }
 
         private IntPtr HandleMessage(IntPtr h, int message, IntPtr wp, IntPtr lp, ref bool handled)
         {
+            // End the watch before suspend. Elapsed sleep cannot be evidence of a repeat.
+            if (message == 0x0218 && wp.ToInt32() == 0x0004 && session.Capture.Active)
+                session.Capture.Stop(Clock.Now);
             if (bound && message == Shortcut.Message && wp.ToInt32() == Shortcut.Id)
             {
                 SilentPin();

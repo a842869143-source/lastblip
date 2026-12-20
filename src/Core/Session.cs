@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace LastBlip
 {
@@ -10,6 +11,8 @@ namespace LastBlip
         private Frame pin, demo;
         private PointEvent pinChoice, previewChoice;
         private Slice replay;
+        public readonly Watch Capture = new Watch();
+        public Slice Received { get { return replay; } }
         public bool Running { get; private set; }
         public Track? Filter { get; private set; }
         public bool Synthetic { get { return demo != null || (replay != null && replay.Demo); } }
@@ -30,10 +33,29 @@ namespace LastBlip
         {
             Running = start;
             live.Clear();
+            Capture.Clear();
             Unpin();
         }
-        public void Add(PointEvent e, long now) { if (Running) live.Add(e, now); }
-        public void Prune(long now) { live.Prune(now); }
+        public void Add(PointEvent e, long now)
+        {
+            if (!Running) return;
+            live.Add(e, now);
+            Capture.Add(e, now);
+        }
+        public void Prune(long now) { live.Prune(now); Capture.Tick(now); }
+        public string[] RecentApps(long now)
+        {
+            // Only observed foreground names, never a running-process inventory,
+            // an old pin, a demo or the contents of a pasted code.
+            return live.Read(now).Events.Reverse().Where(e => e.Kind == Kind.Focus)
+                .SelectMany(e => new [] { e.To, e.From }).Where(a => a != null && a.Label.Length > 0)
+                .Select(a => a.Label).Distinct(StringComparer.OrdinalIgnoreCase).Take(24).ToArray();
+        }
+        public Slice Export(Frame frame, PointEvent chosen)
+        {
+            if (replay != null && chosen == replay.Center) return replay;
+            return Slice.Create(frame, chosen, Synthetic);
+        }
 
         public void Pin(long now)
         {

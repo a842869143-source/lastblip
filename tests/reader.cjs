@@ -7,9 +7,10 @@ const html = fs.readFileSync('web/LastBlip-Replay.html', 'utf8');
 const codec = html.match(/<script id="codec">([\s\S]+?)<\/script>/)[1];
 const api = {};
 vm.runInNewContext(codec, api);
-const examples = [...html.matchAll(/'(LB1DN[^']+)'/g)].map(m => m[1]);
-assert.equal(examples.length, 3);
-for (const example of examples) assert.ok(api.parseSlice(example));
+const examples = [...html.matchAll(/'((?:LB2[0-7]:[0-9.]+:)?LB1DN[^']+)'/g)].map(m => m[1]);
+assert.equal(examples.length, 4);
+for (const example of examples) assert.ok(api.parseSlice(example).demo);
+assert.ok(api.parseSlice(examples[0]).rhythm.regular);
 const cases = fs.readFileSync('build/replay-cases.tsv', 'utf8').trim().split(/\r?\n/);
 assert.equal(cases.length, 300);
 for (const row of cases) {
@@ -20,6 +21,7 @@ for (const row of cases) {
     assert.equal(data.events[data.index].ms, 0);
     assert.equal(data.trimmed, code[4] === 'T');
     assert.equal(data.demo, code[3] === 'D');
+    assert.equal(data.rhythm, null);
     const trip = api.tripAt(data.events, data.events[data.index]);
     assert.equal(trip ? String(trip[1].ms - trip[0].ms) : 'none', duration);
     assert.equal(api.parseSlice('Summary\r\n' + code + '\r\n').events.length, +count);
@@ -27,6 +29,27 @@ for (const row of cases) {
         assert.equal(api.parseSlice(bad), null);
     }
 }
+const series = fs.readFileSync('build/spacing-cases.tsv','utf8').trim().split(/\r?\n/);
+assert.equal(series.length,400);
+for (const entry of series) {
+    const [code,count,typical,regular] = entry.split('\t');
+    const page = api.parseSlice('LastBlip report\r\n' + code + '\r\n');
+    assert.ok(page,code);
+    assert.equal(page.rhythm.count,+count);
+    assert.equal(page.rhythm.typical,+typical);
+    assert.equal(page.rhythm.regular,regular === '1');
+    assert.equal(page.rhythm.example,+code[3]);
+    assert.equal(page.rhythm.gaps.join('.'),code.split(':')[1]);
+    assert.equal(page.events.length,2);
+    assert.equal(api.tripAt(page.events,page.events[page.index])[0].ms,-420);
+    assert.equal(api.parseSlice('LB21:4:'+code),null);
+}
+for (const prefix of ['LB20:', 'LB20:0:', 'LB21:4.030:', 'LB20:3:', 'LB28:100:', 'LB20:3601:',
+    'LB20:2000.2000:', 'LB20:400.900.100.500.60.70.50.500:', 'LB20:50.:', 'LB2a:100:',
+    'LB20:à:', 'LB20:10:LB21:30:', 'LB20:9.99.-8:', 'LB20:44<script>:', 'LB23:500.500:']) {
+    assert.equal(api.parseSlice(prefix+'LB1RN0/0P-A'),null);
+}
+assert.equal(api.parseSlice('LB21:3600:LB1DN0/0P-A').rhythm.typical,3600);
 for (const bad of [null, '', 'LB1RN9/0P-A', 'LB1RN0/0P-Z', 'LB1RN0/-0P-A', 'LB1RN0/0FAA',
     'LB1RN0/0O--','LB1RN0/0K-S','LB1RN0/0F-X','LB1RN1/5P-A/0J-B','LB1RN0/0PAB',
     'LB1RN0/0J-A'.padStart(2049,'x')]) {
@@ -35,4 +58,30 @@ for (const bad of [null, '', 'LB1RN9/0P-A', 'LB1RN0/0P-Z', 'LB1RN0/-0P-A', 'LB1R
 assert.ok(!html.includes('innerHTML'));
 assert.ok(html.includes("connect-src 'none'"));
 assert.ok(!/(<script[^>]+src=|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)/i.test(html));
-console.log('PASS: 300 Windows exports matched in the web reader, including trip durations. 3 demos and negative cases passed.');
+console.log('PASS: 300 LB1 clips and 400 LB2 series matched Windows exports. 4 demos and negative cases passed.');
+
+// GitHub serves case-sensitive paths even when the local Windows checkout does not.
+const path = require('node:path').posix;
+function checkGuide(file) {
+    const guide = fs.readFileSync(file, 'utf8');
+    const links = guide.matchAll(/(?:\b(?:href|src|srcset)="|\]\()([^"()\s]+)/g);
+    for (const [, link] of links) {
+        if (/^(https?:|#)/.test(link)) continue;
+        const target = path.join(path.dirname(file), link.split('#')[0]);
+        let dir = '.';
+        for (const entry of target.split('/')) {
+            assert.ok(entry !== '..' && fs.readdirSync(dir).includes(entry), file + ' -> ' + link);
+            dir = path.join(dir, entry);
+        }
+        assert.ok(fs.statSync(dir).isFile(), target);
+    }
+    const codes = guide.match(/^LB[12].+$/gm) || [];
+    for (const code of codes) assert.ok(api.parseSlice(code)?.demo, file + ' -> ' + code);
+    return codes;
+}
+for (const [en, zh] of [['README.md','README.zh-CN.md'], ['docs/cases.md','docs/cases.zh-CN.md']]) {
+    const codes = checkGuide(en);
+    assert.ok(codes.length > 0, en);
+    assert.deepEqual(checkGuide(zh), codes);
+}
+console.log('PASS: links, image variants and bilingual replay codes in both READMEs and case guides.');

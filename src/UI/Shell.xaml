@@ -53,13 +53,16 @@
     <DockPanel Margin="25,0,20,0" LastChildFill="False">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <ContentControl x:Name="Brand" Width="36" Height="36"/>
-            <TextBlock Margin="10,0,16,2" Text="LastBlip" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
+            <TextBlock Margin="10,0,12,2" Text="LastBlip" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
             <Border x:Name="StatusPill" CornerRadius="12" Background="#DAF5EC" VerticalAlignment="Center" Padding="10,4">
                 <StackPanel Orientation="Horizontal">
                     <Ellipse x:Name="Dot" Width="7" Height="7" Fill="#007763" Margin="0,0,7,0"/>
                     <TextBlock x:Name="Mode" FontSize="13" FontWeight="SemiBold" Foreground="#006455"/>
                 </StackPanel>
             </Border>
+            <Border Width="1" Height="20" Background="#D6E0E9" Margin="15,0,12,0"/>
+            <Button x:Name="MinuteTab" Padding="10,7" VerticalAlignment="Center"/>
+            <Button x:Name="RepeatTab" Padding="10,7" VerticalAlignment="Center"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
             <Button x:Name="DemoButton"/>
@@ -69,10 +72,10 @@
             <Button x:Name="TrayButton" Style="{StaticResource outline}"/>
         </StackPanel>
     </DockPanel>
-    <Border Grid.Row="1" Background="#122E49" CornerRadius="12" Margin="23,0" ClipToBounds="True">
+    <Border x:Name="Tracks" Grid.Row="1" Background="#122E49" CornerRadius="12" Margin="23,0" ClipToBounds="True">
         <Grid x:Name="PlotHost" Margin="12,5,12,3" Background="Transparent"/>
     </Border>
-    <DockPanel Grid.Row="2" LastChildFill="False" Margin="22,0,23,0">
+    <DockPanel x:Name="TimelineFilters" Grid.Row="2" LastChildFill="False" Margin="22,0,23,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="All"/><Button x:Name="FocusFilter"/><Button x:Name="SoundFilter"/>
             <Button x:Name="OutputFilter"/><Button x:Name="UsbFilter"/>
@@ -83,7 +86,7 @@
         </StackPanel>
     </DockPanel>
 
-    <Grid Grid.Row="3" Margin="23,0,23,13">
+    <Grid x:Name="TimelineRows" Grid.Row="3" Margin="23,0,23,13">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="53*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="47*"/>
         </Grid.ColumnDefinitions>
@@ -145,6 +148,7 @@
                     <StackPanel Margin="0,0,6,0">
                         <TextBlock x:Name="Finding" FontWeight="SemiBold" FontSize="21" TextWrapping="Wrap"/>
                         <TextBlock x:Name="Detail" TextWrapping="Wrap" Foreground="#2855B2" Margin="0,4,0,0" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SpacingNote" Visibility="Collapsed" TextWrapping="Wrap" FontSize="13" Margin="0,7,0,0" LineHeight="19" Foreground="#006F61"/>
                         <TextBlock x:Name="Around" Margin="0,13,0,5" FontWeight="SemiBold" FontSize="13" Foreground="#4D6378"/>
                         <StackPanel x:Name="Near"/>
                         <TextBlock x:Name="Hint" Style="{StaticResource quiet}" Margin="0,10,0,0"/>
@@ -154,6 +158,7 @@
         </Border>
     </Grid>
 
+    <Grid x:Name="WatchHost" Grid.Row="1" Grid.RowSpan="3" Margin="23,0,23,13" Visibility="Collapsed"/>
     <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="#DBE5EF" Background="#FAFCFE" Padding="13,0">
         <DockPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">

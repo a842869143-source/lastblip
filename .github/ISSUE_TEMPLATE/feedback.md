@@ -1,6 +1,6 @@
 ---
-name: A real case or idea · 使用体验与建议
-about: Which clue helped, or what was missing? 支持中文。
+name: Feature idea · 功能建议
+about: Which clue or workflow would help you? 支持中文。
 title: "[Feedback] "
 ---
 

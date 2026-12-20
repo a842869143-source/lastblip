@@ -1,0 +1,59 @@
+# 刚才发生了什么？
+
+[English](cases.md) &nbsp;·&nbsp; [下载离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) &nbsp;·&nbsp; [返回首页](../README.zh-CN.md)
+
+下面的**问题来自 Windows 用户的公开求助**。回放码和截图使用**虚构数据**，用来演示在自己电脑上怎么查。原帖作者没有提供 LastBlip 日志，也没有为本项目背书。
+
+## 每隔十分钟，突然闪出一个窗口
+
+一位 [Windows Help 用户](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/)反映，控制台窗口约每十分钟闪现一次，根本看不清。另一个[求助帖](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/)也提到前台短暂切走，但间隔并不稳定。
+
+**先看示例。** 在回放页选择“每隔十分钟切一次窗”，也可以粘贴下面这行。
+
+```text
+LB23:600.599.601:LB1DN1/-420FAB/0FBA
+```
+
+三次间隔分别为十分钟、九分五十九秒和十分零一秒。第四次是应用 A 切到 B，再回到 A，一共 420 毫秒。其余三段的具体事件和名称都没有发给你。
+
+**在自己电脑上查。** 选“重复观察”里的“焦点”，保留默认的“2 秒内切窗又切回”。预计快到时间时先别主动切换，看看同一个进程名是否还会出现。即使看到通用的控制台宿主进程，也还不知道哪个任务启动了它。
+
+## 被切到桌面，要自己点任务栏才能回去
+
+一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically)说，全屏游戏会定时回到桌面，需要手动切回来。
+
+**为什么默认设置可能漏掉？** 默认规则会等一次快速返回。只切走、没切回时，不会形成这对记录。
+
+**在自己电脑上查。** 正常打开 LastBlip 后，切到游戏再回来。在“重复观察”里展开“焦点”下拉框，找到该游戏对应的[“切出此应用时捕获”](images/target-zh.png)。开始观察，收至托盘，返回游戏。再出现时查看谁来到了前台。列表里找不到应用时，可以尝试手动固定。受保护的窗口、同进程内部的切换可能观察不到。
+
+## 耳机断了一下，声音跑到了外放
+
+一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p)反映，接入 USB 音频设备时系统默认输出也会跟着改变。另一位[遇到断连提示音的用户](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/)用 USBLogView 找到了一个摇杆控制器。
+
+**先看示例。** 在回放页选择“耳机突然没声”，或粘贴下面这行。
+
+```text
+LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
+```
+
+[这段演示](images/disconnect-zh.png)里，USB 设备断开后 360 毫秒，默认输出发生了变化。1.45 秒后，同型号的设备重新出现。USB A 和输出 A 分开编号，不能据此认定为同一件硬件。
+
+**在自己电脑上查。** 核对应用里选的输出和 Windows 默认输出。多看几段，是否每次断开后都会切换输出？如果有时没有切换，也记下来。声音可能来自其他设备。不要在传输文件时拔出存储设备。
+
+## 突然“叮”一声，却没有通知
+
+有[用户](https://www.reddit.com/r/techsupport/comments/n15hsv)每隔约五分钟听到一次提示音。另一个[单独的案例](https://www.reddit.com/r/techsupport/comments/1vpaq4o/mysterious_notification_sound_on_windows/)里，用户最后找到了 Steam 的通知音。
+
+**先看示例。** 在回放页选择“莫名提示音”，或粘贴下面这行。
+
+```text
+LB23:38.82.144:LB1DN0/0P-A
+```
+
+虽然捕获了四次，但相邻间隔从 38 秒到 144 秒不等。凭这几次观察，还看不出稳定周期。
+
+**在自己电脑上查。** 主动勾选“播放电平升高”，在音量混合器中核对对应应用。如果条件允许，只临时关闭一个候选应用自己的声音，重复原来的操作，然后恢复设置。记录实际是否听到声音。静音时电平也可能变化，过短的声音或其他输出设备上的声音则可能漏记。
+
+---
+
+欢迎[贡献一次排查经历](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml)，写清看见的变化、之后验证了什么。回放码可选，请先检查时间信息，避免上传个人信息和未脱敏截图。

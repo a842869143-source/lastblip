@@ -1,9 +1,16 @@
-LastBlip 0.1.0     Windows x64     English / 简体中文
+LastBlip 0.2.0     Windows x64     English / 简体中文
 
 Open LastBlip.exe before the next interruption. No installation or admin rights.
 Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
+
+Too fast to pin? Open Repeats. Choose triggers for a one-hour watch.
+If the app stays minimized, select it from the Focus drop-down after
+switching to it and back. Clips can include all four tracks within two
+seconds of a match. Memory only, up to 12 groups of 8 clips. They expire
+an hour after the watch stops. Pause & clear removes the pin and clips.
+Review one clip with optional time gaps. Uncheck gaps to share with v0.1.
 
 Select a row to keep it. Review Share safely before copying text or a PNG.
 Paste the code into Read code or open LastBlip-Replay.html in a browser.
@@ -15,6 +22,12 @@ screenshots of the live view when you want to keep local names private.
 LastBlip.exe --demo 在关闭观察的状态下试用。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
+
+来不及按快捷键？在“重复观察”中选择触发条件，观察一小时。如果切走后不会
+自动切回，先切到目标应用再回来，从焦点下拉框中选择它。每段可能包含触发
+前后各两秒内四条轨道的变化。内存最多保留 12 组，每组 8 段，停止一小时后
+清除。“暂停并清空”也会释放手动固定的记录。分享时可选附上间隔。取消勾选后
+回放码可在 v0.1 中使用。
 
 点一行可固定当前画面。点“脱敏分享”，确认预览后复制文字或保存图片。
 在“读取回放码”中粘贴，也可以在浏览器中打开 LastBlip-Replay.html。

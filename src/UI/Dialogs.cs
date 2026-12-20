@@ -61,14 +61,35 @@ namespace LastBlip
         {
             var page = new StackPanel { Width = ShareCard.Width };
             var dialog = Panel(T("Preview before sharing", "分享前预览"), page);
-            page.Children.Add(ShareCard.Compose(slice, w));
+            var preview = new Border { Child = ShareCard.Compose(slice, w) };
+            page.Children.Add(preview);
             var code = new TextBox { Text = slice.Code, IsReadOnly = true, Background = Brushes.White, Padding = new Thickness(8,5,8,5),
                 Margin = new Thickness(0,10,0,0), Foreground = Art.Ink, TextWrapping = TextWrapping.Wrap,
                 BorderBrush = Art.Line, FontFamily = new FontFamily("Consolas"), FontSize = 13 };
             System.Windows.Automation.AutomationProperties.SetName(code, T("Replay code", "回放码"));
+            string explanation = T("Up to 9 events within 2 s either side. Text includes the replay code. Nothing is sent automatically.",
+                "最多展示前后各 2 秒内的 9 个事件。复制文字时附带回放码。不会自动发送。");
+            var status = Note(explanation);
+            if (slice.Rhythm != null)
+            {
+                var original = slice;
+                var include = new CheckBox { Content = T("Include gaps between captures (LB2)", "附上各次捕获之间的间隔（LB2）"),
+                    IsChecked = true, Padding = new Thickness(5,0,0,0), Foreground = Art.Ink,
+                    VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0,12,0,0) };
+                RoutedEventHandler change = delegate
+                {
+                    slice = include.IsChecked == true ? original : original.WithSpacing(null);
+                    preview.Child = ShareCard.Compose(slice, w);
+                    code.Text = slice.Code;
+                    status.Text = slice.Rhythm == null ? T("Single clip only. This LB1 code works with LastBlip v0.1.",
+                        "仅保留当前片段。这个 LB1 回放码也适用于 LastBlip v0.1。") : explanation;
+                    status.Foreground = Art.Muted;
+                };
+                include.Checked += change;
+                include.Unchecked += change;
+                page.Children.Add(include);
+            }
             page.Children.Add(code);
-            var status = Note(T("Up to 9 events within 2 s either side. Text includes the replay code. Nothing is sent automatically.",
-                "最多展示前后各 2 秒内的 9 个事件。复制文字时附带回放码。不会自动发送。"));
             status.MinHeight = 42;
             page.Children.Add(status);
             var actions = Actions();
@@ -121,13 +142,13 @@ namespace LastBlip
                 else
                 {
                     note.Foreground = Art.Dark[3];
-                    note.Text = T("Invalid code. Check the last line starts with LB1 and is complete.", "回放码无效，请检查最后一行是否以 LB1 开头且完整。");
+                    note.Text = T("Invalid code. Check the last line starts with LB1 or LB2 and is complete.", "回放码无效，请检查最后一行是否以 LB1 或 LB2 开头且完整。");
                 }
             }));
             actions.Children.Add(ButtonFor(T("Try a sample", "填入示例"), false, delegate
             {
-                var demo = Demo.Example();
-                input.Text = Slice.Create(demo, demo.Suggest(null), true).Code;
+                var group = Demo.Patterns().Ordered()[0];
+                input.Text = group.Export(group.Latest,true).Code;
             }));
             page.Children.Add(actions);
             dialog.Loaded += delegate { input.Focus(); };
@@ -142,6 +163,9 @@ namespace LastBlip
             page.Children.Add(Note(T("Catch the next interruption", "记录下一次异常"), true));
             page.Children.Add(Note(T("Start first, then hide to the tray. Ctrl + Shift + F8 silently pins up to 60 seconds. Press again to replace it. If the shortcut is busy, use the tray menu. Click the tray icon to review. Closing the window exits.",
                 "提前启动，收至系统托盘。按 Ctrl + Shift + F8 静默固定最近最多 60 秒，再按一次会替换。若快捷键被占用，可用托盘右键菜单。点托盘图标查看。关闭窗口即退出。")));
+            page.Children.Add(Note(T("Catch it without the shortcut", "来不及按快捷键时"), true));
+            page.Children.Add(Note(T("Repeats can keep event clips for a one-hour watch. Each may contain all four tracks within ±2 seconds. Up to 12 groups of 8 clips expire one hour after stopping. Sleep stops the watch. Clear or pause to remove the clips and your pin.",
+                "开启重复观察后，1 小时内自动保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。电脑睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
             page.Children.Add(Note(T("What the marks mean", "标记代表什么"), true));
             page.Children.Add(Note(T("Focus tracks changes between foreground processes. It cannot tell manual switching from focus theft. Sound samples playback meters on the default multimedia output. Quiet or brief sounds and other outputs can be missed. A meter reading does not prove audibility.",
                 "焦点表示前台进程变化，不能判断是否人为。声音来自默认多媒体输出的播放电平，可能漏掉短促、微弱或走其他输出的声音。读到电平不等于实际听到。")));

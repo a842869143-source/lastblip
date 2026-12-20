@@ -10,7 +10,12 @@ namespace LastBlip
     internal static class ShareCard
     {
         public const int Width = 552;
-        public static int Height(Slice slice) { return 183 + slice.View.Events.Length * 34; }
+        private const int LineLength = 64;
+        public static int Height(Slice slice)
+        {
+            return 234 + slice.View.Events.Length * 34 + (slice.Rhythm == null ? 0 : 87)
+                + (slice.Code.Length - 1) / LineLength * 18;
+        }
         private static TextBlock Text(string text, double size, Brush color, bool bold)
         {
             return new TextBlock { Text = text, FontSize = size, Foreground = color,
@@ -37,6 +42,20 @@ namespace LastBlip
             var heading = Text(w.Title(slice.View, slice.Center), 25, Brushes.White, true);
             heading.Margin = new Thickness(19,1,5,0);
             head.Children.Add(heading);
+            if (slice.Rhythm != null)
+            {
+                var info = new StackPanel { Background = Art.Brush("#E5F8F4"), Height = 87 };
+                var pattern = Text(w.Pattern(slice.Rhythm), 18, Art.Dark[1], true);
+                pattern.Margin = new Thickness(19,9,10,0);
+                info.Children.Add(pattern);
+                var gaps = Text(w.Intervals(slice.Rhythm), 15, Art.Ink, false);
+                gaps.Margin = new Thickness(19,1,10,0);
+                info.Children.Add(gaps);
+                var example = Text(w.Example(slice.Rhythm), 13, Art.Muted, false);
+                example.Margin = new Thickness(19,2,10,0);
+                info.Children.Add(example);
+                page.Children.Add(info);
+            }
             var rows = new StackPanel { Margin = new Thickness(10, 10, 10, 9) };
             page.Children.Add(rows);
             foreach (var row in slice.View.Events)
@@ -58,6 +77,21 @@ namespace LastBlip
                 line.Children.Add(Text(w.Flow(row, true), 16, Art.Ink, center));
                 rows.Children.Add(box);
             }
+            var codePanel = new StackPanel { Background = Art.Brush("#F2F6FB") };
+            var label = Text(w.T("Replay code", "回放码"), 13, Art.Muted, true);
+            label.Margin = new Thickness(11,6,10,0);
+            codePanel.Children.Add(label);
+            for (int start = 0; start < slice.Code.Length; start += LineLength)
+            {
+                int size = System.Math.Min(LineLength, slice.Code.Length - start);
+                var line = Text(slice.Code.Substring(start,size), 14, Art.Ink, false);
+                line.FontFamily = new FontFamily("Consolas");
+                line.Height = 18;
+                line.Margin = new Thickness(11,0,5,0);
+                codePanel.Children.Add(line);
+            }
+            page.Children.Add(new Border { Child = codePanel, Background = codePanel.Background,
+                Padding = new Thickness(0,0,0,6), Margin = new Thickness(8,0,8,0) });
             var foot = new StackPanel { Margin = new Thickness(19,7,10,0) };
             foot.Children.Add(Text((slice.View.Trimmed ? w.T("Partial. ", "节选。") : "") +
                 w.T("Relative times only. Timing cannot establish cause.", "仅含相对时间。时间接近不能证明因果。"),

@@ -1,0 +1,59 @@
+# What interrupted you?
+
+[简体中文](cases.zh-CN.md) &nbsp;·&nbsp; [Download the offline reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) &nbsp;·&nbsp; [Back to LastBlip](../README.md)
+
+These are **public reports from Windows users** paired with **fictional LastBlip examples**. The posts describe the original symptoms. The examples illustrate what you could look for on your own PC. None of the authors supplied telemetry or endorsed LastBlip.
+
+## A window flashes every ten minutes
+
+A [Windows Help user](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) saw a console flash too quickly to read. Another [Windows user](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/) described very short losses with inconsistent spacing.
+
+**Try the example.** Open **Every ten minutes** in the reader or paste this code.
+
+```text
+LB23:600.599.601:LB1DN1/-420FAB/0FBA
+```
+
+The gaps are close to ten minutes. The shared clip shows App A → App B → App A in 420 ms. You have one excerpt and three intervals. The names and contents of the other three clips remain on the original PC.
+
+**Check next.** Start **Repeats → Focus → Quick returns within 2 s**. Keep your usual app in front and avoid switching manually around the expected time. Compare the foreground names locally. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
+
+## A game stays minimized
+
+A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) describes a game returning to the desktop. The player needed the taskbar to get back.
+
+**Why the default can miss it.** The normal trigger waits for a quick return. A one-way departure never completes that pair.
+
+**Check next.** Open LastBlip normally. Switch to the game and back. In Repeats, open the **Focus** menu, pick [**Any switch away from** the game](images/target-en.png) and start the watch. Hide LastBlip, return to the game and see which process came forward. If the game isn't listed, try the manual hotkey. Protected windows and changes inside one process can be invisible.
+
+## The headset cuts out and audio moves to the speakers
+
+One [Microsoft Q&A user](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) reported that connecting a USB audio device changed the default output. In a [different case](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/), USBLogView helped the poster identify an unrelated joystick controller behind a disconnect sound.
+
+**Try the example.** Choose **Headset cut out** or paste the code.
+
+```text
+LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
+```
+
+In [this synthetic clip](images/disconnect-en.png), a USB interface disappears, the default output changes 360 ms later and a matching model reappears after 1.45 seconds. USB A and Output A use separate label sets.
+
+**Check next.** Look at the selected output in the app and in Windows. Compare several clips. Does the route change every time? If it doesn't, keep that observation. The sound could come from a different device. Avoid unplugging storage devices during transfers.
+
+## A chime has no visible notification
+
+One [poster](https://www.reddit.com/r/techsupport/comments/n15hsv) heard a sound at roughly five-minute intervals. In a [separate report](https://www.reddit.com/r/techsupport/comments/1vpaq4o/mysterious_notification_sound_on_windows/) the user traced a chime to Steam.
+
+**Try the example.** Choose **Mystery sound** or paste this code.
+
+```text
+LB23:38.82.144:LB1DN0/0P-A
+```
+
+The gaps vary from 38 to 144 seconds. Four captures alone don't establish a period.
+
+**Check next.** Opt in to **Playback level rises**. Check the named session in Volume mixer. If appropriate, temporarily mute one candidate inside its own settings, repeat the task and restore the setting. Record whether you still hear the sound. A meter may still move while muted. A missed peak or a stream on another output can leave this track empty.
+
+---
+
+[Contribute a case](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml) with one observation and one follow-up check. Include a replay only after reviewing the relative timing. Please omit personal information and unmasked screenshots.

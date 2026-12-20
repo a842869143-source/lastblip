@@ -1,66 +1,92 @@
-# LastBlip · 刚才发生了什么？
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.webp">
+    <img src="docs/images/cover-light.webp" width="100%" alt="LastBlip">
+  </picture>
+</p>
 
-**游戏突然切到桌面？电脑莫名响了一声？耳机断了，声音跑到外放？** 提前打开 LastBlip，出问题时按 **Ctrl + Shift + F8**，把最近一分钟固定下来。焦点、播放电平、默认输出、USB 插拔在同一条时间线上。
+<h3 align="center">刚才电脑怎么了？</h3>
+<p align="center">游戏突然切出、电脑莫名响了一声、耳机断开，都能在同一条 Windows 时间线上排查。</p>
 
-[**下载 Windows x64 便携包**](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip) · [只下载 EXE](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe) · [离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) · [English](README.md)
+<p align="center">
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/download-zh.png" alt="下载 Windows x64 便携压缩包" width="224"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html"><img src="docs/images/reader-zh.png" alt="下载离线回放和演示网页" width="224"></a>
+</p>
 
-![演示数据。游戏切出 420 毫秒又切回，附近还有耳机断开和输出变化，导出时应用与设备名称被替换。](docs/images/tour-zh.gif)
+<p align="center">
+  <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip.exe">单文件版</a> &nbsp;·&nbsp;
+  <a href="docs/cases.zh-CN.md">案例库</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a>
+</p>
 
-[主界面静图](docs/images/demo-zh.png) · [别人收到的分享卡](docs/images/share-zh.png) · [版本说明与 SHA-256 校验值](https://github.com/a842869143-source/lastblip/releases/latest)
+<p align="center">
+  <picture>
+    <source media="(max-width: 540px)" srcset="docs/images/timing-zh.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-zh.png">
+    <img src="docs/images/tour-zh.gif" width="100%" alt="演示里约每十分钟切窗一次，第四次持续 420 毫秒。分享时仅保留这一段和几次捕获的间隔。">
+  </picture>
+</p>
+<p align="center"><sub>示例数据 &nbsp;·&nbsp; <a href="docs/images/repeats-zh.png">查看原图</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
 
-## 第一次用
+## 下次再出现，怎么抓住它？
 
-1. **先打开。** 解压运行 `LastBlip.exe`，切到其他应用再回来，就能看见第一条记录。点“收至托盘”，继续用电脑。
-2. **出问题时按 Ctrl + Shift + F8。** 固定最近一分钟，不弹窗、不播放提示音。如果快捷键被占用，也可以右键托盘图标，选择“固定最近一分钟”。
-3. **有空再看。** 点托盘图标，选时间线上的标记或下方记录。发生短暂切窗时，可以看到切走多久、相同往返发生了几次，以及前后两秒内的其他变化。
-4. **想让别人帮忙看，点“脱敏分享”。** 先看预览，再复制文字、图片或回放码。程序不会替你发出去。
+**提前打开**解压后的 `LastBlip.exe`。切到另一个应用再回来，就能看见[时间线](docs/images/demo-zh.png)。选择“收至托盘”可以在后台观察，关闭主窗口会退出程序。
 
-无法追溯启动前的情况。“暂停并清空”会停止观察并清掉记录。关闭主窗口即退出。支持 Windows 10/11 x64，需 [.NET Framework 4.8 或更高版本](https://learn.microsoft.com/zh-cn/dotnet/framework/install/)。程序免安装，无需账号，不申请管理员权限。当前发行版没有代码签名，也可[自行构建](#自己构建)。
+**刚才发生了一次。** 按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>，静默固定最近一分钟。有空再点托盘图标查看。再按一次快捷键会替换之前固定的片段。
 
-## 不开观察也能试
+**反复发生，来不及按。** 打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。程序会按变化类型和涉及的应用或设备分组，显示每次相隔多久。手动固定的一分钟会单独保留。
 
-运行 `LastBlip.exe --demo`，或者只下载[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)，用浏览器打开。把下面这段虚构的回放码粘贴进去就能看。
+| 遇到的情况 | 先查哪里 |
+| --- | --- |
+| 游戏一闪，又切了回来 | 看“焦点”，查哪个应用来到前台、持续多久。手动切换也会留下相同记录。 |
+| 被切到桌面，得自己点回来 | 在“重复观察”的焦点下拉框选最近用过的游戏，切出后即使没立刻切回也会捕获。 |
+| 响了一声，没看到通知 | 看“声音”，也可以勾选“播放电平升高”自动捕捉。电平变化无法证明你实际听到了什么。 |
+| 耳机没声，声音跑到外放 | 对照 [USB 和输出变化](docs/images/disconnect-zh.png)。有的应用会单独指定输出设备。 |
+
+[按四类案例排查](docs/cases.zh-CN.md) &nbsp;·&nbsp; [观察范围](docs/observations.md) &nbsp;·&nbsp; [同类工具](docs/why.md)
+
+## 只把有用的那一段发给别人
+
+选中一次捕获，打开[分享预览](docs/images/timing-zh.png)。应用名和设备名会换成代号。可复制**文字、图片或回放码**，也可以保存 PNG。需要说明重复出现的规律时再附上间隔，其他片段留在自己电脑上。
+
+对方可以用浏览器打开[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)，也可以用程序里的“读取回放码”。试试这段虚构示例。
 
 ```text
-LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA
+LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-| 相对时刻 | 演示里观察到了什么 |
-| ---: | --- |
-| −1,320 毫秒 | USB A 断开。 |
-| −960 毫秒 | 默认输出从 A 变为 B。 |
-| −740 毫秒 | 系统声音的播放电平升高。 |
-| −420 毫秒 | 应用 B 来到前台。 |
-| 0 毫秒 | 切回应用 A。 |
+第四次切窗持续了 **420 毫秒**。三次间隔分别是 **10 分钟、9 分 59 秒、10 分 01 秒**。接近十分钟时，可以看看相同变化会不会再出现。仅凭这些时间还无法断定是谁发起了切窗。
 
-这里有两条值得分开验证的线索。一次切窗持续了 420 毫秒。USB 断开 360 毫秒后，默认输出变了。可以先看看不主动切窗时能否复现，再检查重新接入耳机时默认输出是否跟着变化。时间接近不能证明因果。
+<details>
+<summary><strong>本机保留什么，别人能看到什么？</strong></summary>
 
-## 哪条记录有用？
+- 本地窗口显示应用和设备名称，请使用分享预览，避免直接截图。内存里最多保留最近 60 秒、512 条事件，可另外手动固定一段。
+- 重复观察需要主动开启。内存里最多保留 12 组，每组 8 段。每段包含触发前后各 2 秒内最多 9 条事件，可能来自全部四条轨道。停止观察 1 小时后自动清除这些片段。“暂停并清空”会一起清除实时记录、手动固定和重复观察。
+- 不截屏、不录音、不记录按键、不自动上传。手动复制后，系统剪贴板历史与同步设置仍然适用。[回放码](docs/replay.md)保留相对时间，可被编辑。
+- 很短的变化、受保护窗口和部分播放会话可能漏记。USB 重置也可能显示为断开，同型号设备共用标识。
 
-| 遇到的问题 | 建议先看 | 需要留意 |
-| --- | --- | --- |
-| 游戏突然切出 | 筛选“焦点”，看同一组应用有没有反复切换。 | 手动切换也会有相同表现。同进程内部切窗会合并。 |
-| 不知道谁响了一声 | 在“声音”里找应用或系统声音会话。 | 短促、微弱的声音可能漏掉。电平升高不等于实际听到。 |
-| 耳机突然变成外放 | 对照“输出”和“USB”的时间。 | 只观察多媒体默认播放设备，应用可能单独指定了其他输出。 |
-| 反复听到拔插提示 | 在“USB”里查看型号及连接方向。 | 设备重置也可能表现为断开。同型号设备共用标识。 |
+</details>
 
-## 哪些内容会被看见？
+<details>
+<summary><strong>系统要求、备用操作和自行构建</strong></summary>
 
-- **本机界面**显示应用和设备名称。最近 60 秒的记录只放在内存里，最多 512 条。可额外固定一段。再次固定会替换旧片段，返回实时会释放它。
-- **导出片段**只取选中记录前后各两秒内最多 9 条事件。使用相对时间和临时代号，保留“系统声音”“共享会话”这类通用分类。回放码可被编辑，不能证明来源。
-- **不截屏、不录音、不记录按键、不自动上传、不自动写活动日志。** 手动复制后，Windows 剪贴板历史和同步设置仍然适用。保护本机名称时请使用分享预览，别直接截实时窗口。
+适用于 Windows 10 或 11 x64，需要 [.NET Framework 4.8 或更高版本](https://learn.microsoft.com/zh-cn/dotnet/framework/install/)。免安装，无需管理员权限或账号。发行版未做代码签名，附有 [SHA-256 校验值](https://github.com/a842869143-source/lastblip/releases/latest/download/SHA256SUMS.txt)。快捷键被占用时，右键托盘图标，选择“固定最近一分钟”。
 
-## 自己构建
-
-在 Windows PowerShell 中运行，无需 NuGet 依赖。
+用 Windows PowerShell 构建，无需安装 NuGet 包。加 `--demo` 只显示虚构事件，观察默认关闭。
 
 ```powershell
-.\build.ps1 -Test -Render
+.\build.ps1 -Render -Package
 .\build\LastBlip.exe --demo --zh
+node tests/reader.cjs
 ```
 
-`-Package` 生成便携包和校验文件。`-Probe` 会接入真实接口并短暂打开静音播放流。可在测试后执行 `node tests/reader.cjs` 核对网页和桌面端的回放结果。
+最后一行是可选的 Node.js 检查，用来对照 Windows 和浏览器的回放结果。[构建与验证说明](CONTRIBUTING.md)
 
-如果遇到漏记或误判，欢迎[用中文提交反馈](https://github.com/a842869143-source/lastblip/issues/new/choose)，说明现象和底部轨道状态，按需附上检查过的回放码即可。
+</details>
 
-[相关工具](docs/why.md) · [观察范围](docs/observations.md) · [回放码格式](docs/replay.md) · [MIT 许可证](LICENSE)
+## 抓到了吗？
+
+欢迎[用中文分享排查过程](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml)，写清现象、做过的一次验证和结果就好。没能复现也有参考价值。请勿附带隐私信息。
+
+[反馈漏记或误判](https://github.com/a842869143-source/lastblip/issues/new?template=bug.yml) &nbsp;·&nbsp; [参与贡献](CONTRIBUTING.md) &nbsp;·&nbsp; [安全反馈](SECURITY.md) &nbsp;·&nbsp; [MIT 许可证](LICENSE)

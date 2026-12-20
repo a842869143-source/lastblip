@@ -23,7 +23,8 @@ try {
     if ($LASTEXITCODE) { throw 'Icon compilation failed.' }
     & .\build\Icon.exe
     if ($LASTEXITCODE) { throw 'Could not render the icon.' }
-    $options += @('/resource:src\UI\Shell.xaml,Shell.xaml','/resource:build\LastBlip.ico,LastBlip.ico',
+    $options += @('/resource:src\UI\Shell.xaml,Shell.xaml','/resource:src\UI\Watch.xaml,Watch.xaml',
+                  '/resource:build\LastBlip.ico,LastBlip.ico',
                   '/win32icon:build\LastBlip.ico')
     $sources = @(Get-ChildItem -LiteralPath 'src' -Recurse -Filter '*.cs' | Sort-Object FullName | ForEach-Object FullName)
     & $csc @options /target:winexe /main:LastBlip.Program /win32manifest:src\app.manifest /out:build\LastBlip.exe @sources

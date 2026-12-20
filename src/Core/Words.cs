@@ -5,7 +5,7 @@ using System.Text;
 
 namespace LastBlip
 {
-    internal sealed class Words
+    internal sealed partial class Words
     {
         public readonly bool Zh;
         public Words(bool zh) { Zh = zh; }
@@ -121,6 +121,12 @@ namespace LastBlip
         {
             var result = new StringBuilder();
             result.AppendLine("LastBlip | " + ShareTitle(slice));
+            if (slice.Rhythm != null)
+            {
+                result.AppendLine(Pattern(slice.Rhythm));
+                result.AppendLine(Intervals(slice.Rhythm));
+                result.AppendLine(Example(slice.Rhythm));
+            }
             foreach (var e in slice.View.Events)
                 result.AppendLine((e == slice.Center ? "* " : "  ") + Offset(e.At - slice.Center.At) +
                     " | " + Lane(e.Lane) + " | " + Flow(e, true));

@@ -14,6 +14,7 @@ body:
         - Sound / 声音
         - Output / 输出
         - USB
+        - Repeats or interval detection / 重复观察与间隔判断
         - Replay or export / 回放与导出
         - Window, tray or shortcut / 界面与快捷键
         - Other / 其他
