@@ -12,8 +12,8 @@ using System.Windows.Threading;
 [assembly: AssemblyProduct("LastBlip")]
 [assembly: AssemblyCompany("LastBlip contributors")]
 [assembly: AssemblyCopyright("Copyright 2026 LastBlip contributors")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 [assembly: ComVisible(false)]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 

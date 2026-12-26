@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -23,17 +24,19 @@ namespace LastBlip
         public string Text { get; private set; }
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public LogRow(PointEvent e, Words w, bool masked)
+        public LogRow(PointEvent e, Words w, bool masked, Palette colors)
         {
             Source = e;
             Lane = w.Lane(e.Lane);
             Text = w.Flow(e, masked);
-            Color = Art.Dark[(int)e.Lane];
+            Color = colors.Lanes[(int)e.Lane];
             Shape = Art.Shapes[(int)e.Lane];
         }
         public void Tick(Words w, long origin, bool replay)
         {
-            Time = replay ? Words.Offset(Source.At - origin) : w.Stamp(Source.At - origin);
+            string t = replay ? Words.Offset(Source.At-origin) : w.Stamp(Source.At-origin);
+            if (Time == t) return;
+            Time = t;
             if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs("Time"));
         }
         public override string ToString() { return Time + " " + Lane + " " + Text; }
@@ -41,21 +44,38 @@ namespace LastBlip
 
     internal sealed class Dashboard
     {
-        public const int Width = 984, Height = 683;
+        public const int Width = 1144, Height = 724, MinWidth = 1016, MinHeight = 622;
+        internal static Size LayoutSize(double width,double height)
+        {
+            double scale=Math.Min(1,Math.Min(width/MinWidth,height/MinHeight));
+            return new Size(width/scale,height/scale);
+        }
         public readonly Grid Root;
         public readonly ListBox Log;
         public readonly WatchPanel Repeats;
         private readonly Plot plot = new Plot();
         private readonly string[] filters = { "All", "FocusFilter", "SoundFilter", "OutputFilter", "UsbFilter" };
         private List<LogRow> rows = new List<LogRow>();
-        private bool changing;
+        private bool changing, zoom, oldest, colored, masked, revealPending;
+        private PointEvent lastDetail;
+        private Mode current;
         private Words w;
+        private Palette colors;
+        public Palette Colors { get { return colors; } }
         public event Action<PointEvent> Choose;
         public event Action<Track?> Filter;
         private string T(string en, string zh) { return w.T(en, zh); }
         public TItem Get<TItem>(string id) where TItem : FrameworkElement { return (TItem)Root.FindName(id); }
         public Button B(string id) { return Get<Button>(id); }
         private TextBlock Text(string id) { return Get<TextBlock>(id); }
+        private void Visible(string id, bool on)
+        {
+            Get<FrameworkElement>(id).Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        }
+        private void Icon(string id, string icon, double size, Brush tint)
+        {
+            Get<ContentControl>(id).Content = Icons.Make(icon, size, tint);
+        }
 
         public Dashboard()
         {
@@ -63,21 +83,37 @@ namespace LastBlip
                 Root = (Grid)XamlReader.Load(stream);
             Get<ContentControl>("Brand").Content = new Image { Source = Art.Logo() };
             Get<Grid>("PlotHost").Children.Add(plot);
-            Repeats = new WatchPanel(Get<Grid>("WatchHost"));
+            Repeats = new WatchPanel(Get<Grid>("WatchHost"),Get<Grid>("WatchSide"),Get<Grid>("WatchActions"));
+            SetTheme(false);
+            Root.SizeChanged += delegate
+            {
+                var rail = (ColumnDefinition)Root.FindName("RailColumn");
+                rail.Width = new GridLength(Root.ActualWidth < 1080 ? 180 : 198);
+                var chart = (RowDefinition)Root.FindName("ChartRow");
+                chart.Height = new GridLength(Math.Max(186,Math.Min(286,Root.ActualHeight*.315)));
+            };
             plot.Click = Select;
             Log = Get<ListBox>("Log");
+            Log.SizeChanged += delegate { RevealSelected(); };
+            Log.IsVisibleChanged += delegate { if (Log.IsVisible) RevealSelected(); };
             Log.SelectionChanged += delegate
             {
                 var row = Log.SelectedItem as LogRow;
                 if (row != null && !changing) Select(row.Source);
             };
-            // An already highlighted live row should pin on a deliberate click too.
             Log.PreviewMouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
-                var item = ItemsControl.ContainerFromElement(Log, e.OriginalSource as DependencyObject) as ListBoxItem;
+                var item = Item(e);
                 if (item != null && item.IsSelected && item.Content is LogRow)
                     Select(((LogRow)item.Content).Source);
             };
+            Log.MouseMove += delegate(object s, MouseEventArgs e)
+            {
+                var item = Item(e);
+                var row = item == null ? null : item.Content as LogRow;
+                plot.FromRow(row == null ? null : row.Source);
+            };
+            Log.MouseLeave += delegate { plot.FromRow(null); };
             Log.PreviewKeyDown += delegate(object s, KeyEventArgs e)
             {
                 if (e.Key == Key.Enter && Log.SelectedItem is LogRow)
@@ -94,23 +130,66 @@ namespace LastBlip
                     if (Filter != null) Filter(n == 0 ? (Track?)null : (Track)(n - 1));
                 };
             }
+            B("Overview").Click += delegate { zoom=false; DrawScope(); };
+            B("Zoom").Click += delegate
+            {
+                var item = plot.Selected;
+                if (item==null || current==Mode.Replay) return;
+                // Selecting a live mark pins the exact same data as a row click.
+                if (current == Mode.Live) Select(item);
+                zoom=true;
+                DrawScope();
+            };
+            B("Order").Click += delegate
+            {
+                oldest = !oldest;
+                ShowList(plot.Frame,plot.Selected,plot.Filter,masked,false);
+            };
         }
-
+        private void RevealSelected()
+        {
+            if (revealPending || Log.SelectedItem==null || !Log.IsVisible) return;
+            // Wait for the virtualizing panel to learn its new viewport, then
+            // look up the current row. Never hold a stale private event here.
+            revealPending=true;
+            Log.Dispatcher.BeginInvoke(new Action(delegate
+            {
+                revealPending=false;
+                if (Log.IsVisible && Log.SelectedItem!=null) Log.ScrollIntoView(Log.SelectedItem);
+            }),System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+        private ListBoxItem Item(MouseEventArgs e)
+        {
+            return ItemsControl.ContainerFromElement(Log,e.OriginalSource as DependencyObject) as ListBoxItem;
+        }
         private void Select(PointEvent e) { if (Choose != null) Choose(e); }
-
+        public void SetTheme(bool night)
+        {
+            colors = new Palette(night);
+            colors.Install(Root.Resources);
+            colored = true;
+            Repeats.SetTheme(colors);
+            Icon("HealthIcon","shield",17,colors.Muted);
+            Icon("HintIcon","hint",17,colors.Muted);
+            Icon("EmptyIcon","capture",32,colors.Accent);
+        }
+        private void Tab(Button button, bool active)
+        {
+            button.Foreground = active ? colors.Accent : colors.Ink;
+            button.Background = active ? colors.Chosen : Brushes.Transparent;
+            button.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
+            AutomationProperties.SetItemStatus(button,active ? T("Selected","已选中") : "");
+        }
         public void Navigate(Watch watch, bool open, bool demo, bool running, long now)
         {
-            string suffix = watch == null || demo || !watch.HasSession ? "" :
-                (watch.Active ? "  ● " : "  ·  ") + watch.Count;
-            B("MinuteTab").Content = T("Last minute", "最近一分钟");
-            B("RepeatTab").Content = T("Repeats", "重复观察") + suffix;
-            B("MinuteTab").Foreground = open ? Art.Muted : Art.Blue;
-            B("MinuteTab").Background = open ? Brushes.Transparent : Art.SoftBlue;
-            B("RepeatTab").Foreground = open ? Art.Blue : Art.Muted;
-            B("RepeatTab").Background = open ? Art.SoftBlue : Brushes.Transparent;
-            foreach (var id in new [] { "Tracks", "TimelineFilters", "TimelineRows" })
-                Get<FrameworkElement>(id).Visibility = open ? Visibility.Collapsed : Visibility.Visible;
-            Get<Grid>("WatchHost").Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            string suffix = watch == null || demo || !watch.HasSession ? "" : "   " + watch.Count;
+            Icons.Label(B("MinuteTab"), T("Timeline","时间线"),"timeline",18);
+            Icons.Label(B("RepeatTab"), T("Repeats","重复观察")+suffix,"repeat",18);
+            Tab(B("MinuteTab"),!open); Tab(B("RepeatTab"),open);
+            Text("Heading").Text = open ? T("Repeats","重复观察") :
+                current==Mode.Replay ? T("Shared replay","片段回放") : T("Last minute","最近一分钟");
+            foreach (string id in new [] { "Tracks", "TimelineFilters", "TimelineRows", "PinArea" }) Visible(id,!open);
+            Visible("WatchHost",open); Visible("WatchSide",open); Visible("WatchActions",open);
             if (open) Repeats.Show(w, watch, demo, running, now);
             else Repeats.Forget();
         }
@@ -120,86 +199,156 @@ namespace LastBlip
                          Slice received = null, Watch watch = null, bool open = false, long now = 0)
         {
             bool langChange = w != words;
-            w = words;
-            Navigate(watch, open, mode == Mode.Demo, running, now);
             bool replay = mode == Mode.Replay;
             bool preview = mode == Mode.Demo || replay;
             bool paused = mode == Mode.Paused;
             bool live = mode == Mode.Live;
+            if (live || paused || open || replay || mode != current || selected == null) zoom=false;
+            w = words;
+            bool changed = current!=mode || langChange || colored;
+            current = mode;
+            Navigate(watch, open, mode == Mode.Demo, running, now);
             var modeText = Text("Mode");
             modeText.Text = live ? T("Live", "实时") : paused ? T("Paused", "已暂停") :
                 mode == Mode.Pinned ? T("Pinned", "已固定") : replay && !synthetic ? T("Replay", "回放") :
                 replay ? T("Demo replay", "演示回放") : T("Demo", "演示");
-            var tint = live ? "#006455" : preview ? "#7142A4" : paused ? "#475A6D" : "#2155C9";
-            modeText.Foreground = Art.Brush(tint);
+            modeText.Foreground = live ? colors.Lanes[1] : preview ? colors.Lanes[2] : paused ? colors.Muted : colors.Accent;
             Get<System.Windows.Shapes.Ellipse>("Dot").Fill = modeText.Foreground;
-            Get<Border>("StatusPill").Background = Art.Brush(live ? "#DAF5EC" : preview ? "#F1E8FC" :
-                paused ? "#E3EAF0" : "#E8F0FF");
-            B("DemoButton").Content = T("Try demo", "看演示");
-            B("DemoButton").Visibility = mode == Mode.Demo ? Visibility.Collapsed : Visibility.Visible;
-            B("ReadButton").Content = T("Read code", "读取回放码");
-            B("Language").Content = T("中文", "English");
-            B("TrayButton").Content = T("Hide to tray", "收至托盘");
-            B("Pin").Content = live ? T("Pin last minute", "固定最近一分钟") :
-                paused ? T("Start watching", "开始观察") :
-                preview ? T("Exit preview", "退出预览") : T("Back to live", "返回实时");
-            Text("KeyHint").Text = preview ? running ? T("Live in background", "后台仍在观察") :
-                T("Sensors off", "未开启观察") : !running ? "" :
+            Get<Border>("StatusPill").Background = live ? Art.Brush(colors.Night?"#163832":"#E3F7F0") :
+                preview ? Art.Brush(colors.Night?"#33264B":"#F2ECFC") : paused ? colors.Rail : colors.Chosen;
+            Icons.Label(B("DemoButton"), T("Try demo","看演示"),"demo",18);
+            Visible("DemoButton",mode!=Mode.Demo);
+            Icons.Label(B("ReadButton"),T("Read code","读取回放码"),"code",18);
+            Icons.Label(B("Language"),T("中文","English"),"globe",17);
+            Icons.Label(B("Theme"),colors.Night ? T("Light theme","浅色模式") : T("Dark theme","深色模式"),colors.Night ? "sun":"moon",18,true);
+            Icons.Label(B("TrayButton"),T("Hide to tray","收至托盘"),"tray",16);
+            if (changed)
+            {
+                B("Pin").Style=(Style)Root.FindResource(preview ? "outline" : "action");
+                B("Share").Style=(Style)Root.FindResource(preview ? "action" : "outline");
+            }
+            Icons.Label(B("Pin"),live ? T("Pin last minute","固定最近一分钟") :
+                paused ? T("Start watching","开始观察") :
+                preview ? T("Exit preview","退出预览") : T("Back to live","返回实时"),
+                live ? "pin" : paused ? "demo" : preview ? "leave" : "back",16);
+            Text("KeyHint").Text = preview ? running ? T("Live in background", "后台仍在观察") : "" : !running ? "" :
                 !bound ? T("Hotkey unavailable", "快捷键被占用") :
                 live ? "Ctrl + Shift + F8" : T("Ctrl + Shift + F8 to re-pin", "再按 Ctrl + Shift + F8 更新");
-            B("Share").Content = T("Share safely…", "脱敏分享…");
+            Icons.Label(B("Share"),T("Share safely","脱敏分享"),"share",15);
+            B("Share").ToolTip=T("Review with names replaced before copying.","先预览替换名称后的片段，再复制或保存。");
             B("Share").IsEnabled = selected != null;
-            B("Help").Content = T("How it works", "使用说明");
-            B("Clear").Content = T("Clear", "清空");
+            Icons.Label(B("Help"),T("How it works","使用说明"),"help",18);
+            Icons.Label(B("Clear"),T("Clear","清空"),"clear",15);
             B("Clear").ToolTip = T("Clear history, pinned minute and repeats.", "清空实时记录、固定片段和重复观察。");
             B("Clear").IsEnabled = running;
-            B("Pause").Content = running ? T("Pause & clear", "暂停并清空") : T("Start watching", "开始观察");
-            Text("Privacy").Text = T("Names hidden in exports", "导出会替换名称");
+            Icons.Label(B("Pause"),running ? T("Pause & clear","暂停并清空") : T("Start watching","开始观察"),
+                running ? "pause" : "demo",15);
             Text("Health").Text = (frame.Trimmed ? T("Some rows omitted   ·   ", "部分事件已省略   ·   ") : "") + health;
             Text("Health").ToolTip = Text("Health").Text;
             if (open)
             {
-                // Keep the hidden timeline empty while the watch is on screen.
                 frame = new Frame(0, new PointEvent[0]);
                 selected = null;
             }
             var spacing = received != null && received.Center == selected ? received.Rhythm : null;
-            Text("SpacingNote").Visibility = spacing == null ? Visibility.Collapsed : Visibility.Visible;
+            Visible("SpacingNote",spacing!=null);
             Text("SpacingNote").Text = spacing == null ? "" : w.Pattern(spacing) + "\n" + w.Intervals(spacing) + "\n" + w.Example(spacing);
-            for (int n = 0; n < filters.Length; n++)
-            {
-                var b = B(filters[n]);
-                b.Content = n == 0 ? T("All events", "全部事件") : w.Lane((Track)(n - 1));
-                bool active = n == 0 ? !filter.HasValue : (Track)(n - 1) == filter;
-                b.Foreground = active ? Art.Blue : Art.Muted;
-                b.Background = active ? Art.SoftBlue : Brushes.Transparent;
-            }
-            plot.Frame = frame;
-            plot.W = w;
-            plot.Small = replay;
-            plot.Filter = filter;
-            plot.Selected = selected;
-            plot.InvalidateVisual();
-
-            changing = true;
-            try
-            {
-                var entries = frame.Events.Reverse().Where(e => !filter.HasValue || e.Lane == filter.Value).ToArray();
-                bool replace = langChange || !entries.SequenceEqual(rows.Select(r => r.Source));
-                if (replace) rows = entries.Select(e => new LogRow(e, w, replay)).ToList();
-                foreach (var row in rows) row.Tick(w, replay ? Slice.Radius : frame.End, replay);
-                if (replace) Log.ItemsSource = rows;
-                var target = rows.FirstOrDefault(r => r.Source == selected);
-                bool moved = target != Log.SelectedItem;
-                Log.SelectedItem = target;
-                if (moved && target != null) Log.ScrollIntoView(target);
-            }
-            finally { changing = false; }
-            Get<StackPanel>("Empty").Visibility = selected != null ? Visibility.Collapsed : Visibility.Visible;
-            if (selected == null) Empty(paused, filter, live);
-            else Evidence(frame, selected, replay);
+            Text("FilterTitle").Text=T("Filter by track","筛选轨道");
+            Text("LogTitle").Text=T("Events","事件记录");
+            Text("Inspector").Text=selected==null ? T("Getting started","快速上手") : T("Details","事件详情");
+            Visible("Share",selected!=null);
+            Icons.Label(B("Overview"),T("60 s","60 秒"),null,0);
+            Icons.Label(B("Zoom"),T("±2 s","前后 2 秒"),"zoom",14);
+            B("Zoom").ToolTip=T("Inspect two seconds on each side. Live data will be pinned.","查看前后各两秒。实时状态下会先固定记录。");
+            for (int n=0; n<filters.Length; n++)
+                FilterButton(n,frame,filter);
+            bool eventsChanged = plot.Frame == null || !frame.Events.SequenceEqual(plot.Frame.Events);
+            DrawScope(frame,selected,filter);
+            ShowList(frame,selected,filter,replay,changed);
+            Visible("Empty",selected==null);
+            Visible("Order",rows.Count>1);
+            Visible("Log",rows.Count>0);
+            if (selected==null) Empty(paused,filter,live);
+            else if (selected!=lastDetail || changed || eventsChanged) Evidence(frame,selected,replay);
+            if (selected!=lastDetail || changed) Get<ScrollViewer>("DetailsScroller").ScrollToHome();
+            if (selected!=lastDetail || changed)
+                Icon("DetailIcon",selected==null ? "hint" : Icons.Tracks[(int)selected.Lane],18,
+                    selected==null ? colors.Muted : colors.Lanes[(int)selected.Lane]);
+            lastDetail=selected;
+            colored=false;
         }
 
+        private void DrawScope()
+        {
+            DrawScope(plot.Frame,plot.Selected,plot.Filter);
+        }
+        private void DrawScope(Frame frame,PointEvent e,Track? filter)
+        {
+            bool replay=current==Mode.Replay;
+            bool small=zoom && e!=null;
+            Visible("Range",!replay);
+            B("Zoom").IsEnabled=e!=null;
+            Tab(B("Overview"),!small); Tab(B("Zoom"),small);
+            B("Overview").Background = small ? Brushes.Transparent : colors.Canvas;
+            B("Zoom").Background = small ? colors.Canvas : Brushes.Transparent;
+            Text("ScopeLabel").Text = replay ? T("Shared events","分享片段") :
+                small ? T("Selection","选中事件") : T("Activity","事件分布");
+            Text("ScopeCount").Text = replay ? T("Relative to the shared event","相对分享时刻") :
+                small ? T("Centered at ","中心时刻 ") + w.Stamp(e.At-frame.End) :
+                e==null ? T("Last 60 seconds","最近 60 秒") : current==Mode.Live ? T("Select a mark to pin","选中标记即可固定") : T("Select a mark to inspect","点选标记查看详情");
+            plot.Set(colors,w,frame,e,filter,replay,replay||small,
+                replay ? Slice.Radius : small ? e.At : frame.End);
+        }
+
+        private void FilterButton(int n, Frame frame, Track? filter)
+        {
+            string title = n == 0 ? T("All events","全部事件") : w.Lane((Track)(n-1));
+            int count = n==0 ? frame.Events.Length : frame.Events.Count(e => (int)e.Lane==n-1);
+            bool active = n==0 ? !filter.HasValue : (Track)(n-1)==filter;
+            Button b=B(filters[n]);
+            string token=title+"|"+count+"|"+active+"|"+colors.Night;
+            if (token==(b.Tag as string)) return;
+            b.Tag=token;
+            AutomationProperties.SetName(b,title);
+            AutomationProperties.SetItemStatus(b,(active ? T("Selected, ","已选中，") : "")+count);
+            b.Foreground=active ? colors.Ink : colors.Muted;
+            b.Background=active ? colors.Canvas : Brushes.Transparent;
+            b.BorderBrush=active ? colors.Line : Brushes.Transparent;
+            var line=new DockPanel();
+            var number=new TextBlock { Text=count.ToString(),Foreground=active ? colors.Accent : colors.Muted,
+                VerticalAlignment=VerticalAlignment.Center,FontSize=12.5 };
+            DockPanel.SetDock(number,Dock.Right); line.Children.Add(number);
+            line.Children.Add(Icons.Make(n==0?"all":Icons.Tracks[n-1],17,n==0 ? b.Foreground : colors.Lanes[n-1]));
+            line.Children.Add(new TextBlock { Text=title,Margin=new Thickness(9,0,0,0),VerticalAlignment=VerticalAlignment.Center,
+                FontWeight=active?FontWeights.SemiBold:FontWeights.Normal });
+            b.Content=line;
+        }
+        private void ShowList(Frame frame,PointEvent selected,Track? filter,bool replay,bool force)
+        {
+            Icons.Label(B("Order"),oldest ? T("Oldest first","最早在前") : T("Newest first","最新在前"),
+                oldest ? "sortUp":"sortDown",15);
+            changing=true;
+            try
+            {
+                var entries = (oldest ? frame.Events.AsEnumerable() : frame.Events.Reverse())
+                    .Where(e => !filter.HasValue || e.Lane == filter.Value).ToArray();
+                bool replace = force || masked!=replay || !entries.SequenceEqual(rows.Select(r => r.Source));
+                masked=replay;
+                if (replace) rows = entries.Select(e => new LogRow(e,w,replay,colors)).ToList();
+                foreach (var row in rows) row.Tick(w,replay ? Slice.Radius : frame.End,replay);
+                if (replace) Log.ItemsSource=rows;
+                var target=rows.FirstOrDefault(r=>r.Source==selected);
+                bool moved=target!=Log.SelectedItem;
+                Log.SelectedItem=target;
+                if (moved && target!=null)
+                {
+                    Log.ScrollIntoView(target);
+                    if (replace) RevealSelected();
+                }
+                Text("LogCount").Text=rows.Count.ToString();
+            }
+            finally { changing=false; }
+        }
         private void Empty(bool paused, Track? filter, bool live)
         {
             Text("EmptyTitle").Text = paused ? T("Watching is off", "观察已暂停") :
@@ -209,17 +358,17 @@ namespace LastBlip
                 filter.HasValue ? T("Switch tracks to see other events.", "切换轨道查看其他事件。") :
                 live ? T("Switch to another app and come back. Its name will appear here.", "切换到另一个应用再回来，这里就会显示它的名字。") :
                 T("Go back to live to try again.", "返回实时界面后再试。");
-            B("EmptyAction").Content = filter.HasValue ? T("Show all", "查看全部") : T("See a 420 ms interruption", "看看 420 毫秒的切窗示例");
-            Text("Finding").Text = T("Catch a short interruption", "下次出问题时");
-            Text("Detail").Text = T("Start before the problem happens.", "提前打开 LastBlip，收至系统托盘。");
-            Text("Around").Text = T("When it happens", "刚才发生了什么？");
+            Icons.Label(B("EmptyAction"),filter.HasValue ? T("Show all", "查看全部") : T("See a 420 ms switch", "查看 420 毫秒切窗示例"),filter.HasValue ? "all" : "demo",16);
+            Text("Finding").Text = T("Catch a brief interruption", "如何留住一瞬间的异常");
+            Text("Detail").Text = T("Start watching before it happens, then hide LastBlip to the tray.", "提前开启观察，将 LastBlip 收至系统托盘。");
+            Text("Around").Text = T("When it happens", "异常发生时");
             var near = Get<StackPanel>("Near");
             near.Children.Clear();
             near.Children.Add(new TextBlock { Text = T("Pin the last minute with the button or hotkey. Open the tray icon later and choose a mark.",
                 "点固定按钮或使用快捷键，保留最近一分钟。稍后从托盘打开，选中时间线上的标记。"),
                 TextWrapping = TextWrapping.Wrap, LineHeight = 21 });
-            Text("Hint").Text = T("Only changes since launch are visible. No screen, keystrokes or audio are recorded.",
-                "只能看到启动后的变化。不截屏，不记录按键，不录制声音。");
+            Text("Hint").Text = T("Only events since watching started are available. No screenshots, keystrokes or audio.",
+                "只保留观察期间的变化。不截屏、不录音、不记录按键。");
         }
 
         private void Evidence(Frame frame, PointEvent selected, bool masked)
@@ -232,21 +381,33 @@ namespace LastBlip
             var trip = frame.ReturnAt(selected);
             var nearby = frame.Nearby(selected).Where(e => e != selected &&
                 (trip == null || (e != trip.Out && e != trip.Back))).ToArray();
-            Text("Around").Text = T("Nearby  ·  ±2 s", "附近的变化  ·  前后 2 秒") + (nearby.Length > 3 ?
+            Text("Around").Text = T("Nearby events  ·  ±2 s", "附近变化  ·  前后 2 秒") + (nearby.Length > 3 ?
                 T("  ·  nearest 3 of ", "  ·  最近 3 条，共 ") + nearby.Length + T("", " 条") : "");
             if (nearby.Length == 0)
-                box.Children.Add(new TextBlock { Text = T("No other changes observed.", "没有观察到其他变化。"), Foreground = Art.Muted });
+                box.Children.Add(new TextBlock { Text = T("No other changes observed.", "没有观察到其他变化。"), Foreground = colors.Muted });
             foreach (var e in nearby.OrderBy(x => Math.Abs(x.At - selected.At)).Take(3).OrderBy(x => x.At))
             {
-                var line = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
-                line.Children.Add(new TextBlock { Text = Words.Offset(e.At - selected.At), Width = 82, FontSize = 13, Foreground = Art.Muted });
-                line.Children.Add(new TextBlock { Text = w.Lane(e.Lane), Width = 64, FontSize = 13,
-                    FontWeight = FontWeights.SemiBold, Foreground = Art.Dark[(int)e.Lane] });
-                string text = w.Flow(e, masked);
-                line.Children.Add(new TextBlock { Text = text, ToolTip = text, FontSize = 13,
-                    TextTrimming = TextTrimming.CharacterEllipsis });
-                box.Children.Add(line);
+                box.Children.Add(EventLine(w,e,selected.At,masked,false,colors));
             }
+        }
+
+        internal static FrameworkElement EventLine(Words words, PointEvent e, long at, bool aliases, bool current, Palette palette)
+        {
+            var line=new DockPanel { Margin=new Thickness(0,4,0,4) };
+            var lane=(int)e.Lane;
+            var time=new TextBlock { Text=Words.Offset(e.At-at),Width=77,FontSize=13,
+                Foreground=current?palette.Accent:palette.Muted,VerticalAlignment=VerticalAlignment.Center };
+            time.Typography.NumeralAlignment=FontNumeralAlignment.Tabular;
+            line.Children.Add(time);
+            var shape=new System.Windows.Shapes.Path { Data=Geometry.Parse(Art.Shapes[lane]),Width=8,Height=8,Stretch=Stretch.Uniform,
+                Fill=palette.Lanes[lane],Margin=new Thickness(0,0,7,0),VerticalAlignment=VerticalAlignment.Center };
+            line.Children.Add(shape);
+            line.Children.Add(new TextBlock { Text=words.Lane(e.Lane),Width=words.Zh?46:57,FontSize=13,VerticalAlignment=VerticalAlignment.Center,
+                Foreground=palette.Lanes[lane],FontWeight=FontWeights.SemiBold });
+            string text=words.Flow(e,aliases);
+            line.Children.Add(new TextBlock { Text=text,ToolTip=text,FontSize=13.5,TextTrimming=TextTrimming.CharacterEllipsis,
+                FontWeight=current?FontWeights.SemiBold:FontWeights.Normal,Foreground=palette.Ink,VerticalAlignment=VerticalAlignment.Center });
+            return line;
         }
     }
 }

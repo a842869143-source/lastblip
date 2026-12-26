@@ -18,11 +18,11 @@ Use a 64-bit Windows 10 or 11 system with .NET Framework 4.8 or newer. The Power
 | --- | --- |
 | `.\build.ps1` | `build\LastBlip.exe` |
 | `.\build.ps1 -Test` | Synthetic edge cases, privacy checks, generated replay fixtures |
-| `.\build.ps1 -Render` | The above plus off-screen WPF rendering in both languages |
+| `.\build.ps1 -Render` | The above plus off-screen WPF layout and interaction checks in both languages and themes |
 | `node tests/reader.cjs` | Optional browser-codec parity checks after a test build, Node.js 20+ |
 | `.\build.ps1 -Probe` | Optional local check with live Windows interfaces and a three-second digital silence stream |
 | `.\build.ps1 -Package` | Allowlisted ZIP, individual EXE, offline HTML and SHA-256 checksums under `build\dist` |
-| `.\tools\media.ps1` | After `-Render`, recreate the demo GIFs and MP4 files with FFmpeg |
+| `.\tools\media.ps1` | After `-Render`, create light and dark demo GIFs plus two silent MP4 files with FFmpeg |
 | `blender -b --factory-startup -t 8 -P tools/cover.py -- light` | Optional Blender 5.2 render of the README cover. Use dark for the other theme. |
 
 The optional probe does not play a tone, toggle mute, change volume, switch devices or print local names. With no default playback device, its playback check is skipped. A pass confirms registration and meter reads where available. Physical USB changes, actual audible peaks and game-specific behavior need separate testing.
@@ -38,4 +38,4 @@ The optional probe does not play a tone, toggle mute, change volume, switch devi
 
 Run the synthetic tests and the web codec check. Add a regression case for behavior changes. For UI work, inspect both language renders. Keep shared examples fictional, preserve the sensor-off demo and describe where a change can miss or misinterpret events.
 
-For manual verification, start in demo mode, change tracks, open Repeats, compare captures 1 and 4, then share. Toggle the intervals and verify that the code switches between LB2 and LB1. Paste the code back, exit preview and confirm that observation is still off. In live mode, test the shortcut and tray, switch between two ordinary apps, select a recent app, stop the watch and verify that clearing clips keeps the manual pin. Pause and clear the rest. For hardware changes, note whether the display tracked a known operation and the relevant device class, without posting device IDs.
+For manual verification, start in demo mode. Open ±2 s and return to 60 s. Reverse the event order, resize the window, and check that the selected mark stays in view in both themes. Change tracks, open Repeats, compare captures 1 and 4, then share. Toggle the intervals and verify that the code switches between LB2 and LB1. Paste the code back, exit preview and confirm that observation is still off. In live mode, test the shortcut and tray, switch between two ordinary apps, select a recent app, stop the watch and verify that clearing clips keeps the manual pin. Pause and clear the rest. For hardware changes, note whether the display tracked a known operation and the relevant device class, without posting device IDs.

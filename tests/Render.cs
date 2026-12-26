@@ -19,6 +19,7 @@ namespace LastBlip
                 string suffix = zh ? "zh" : "en";
                 var selected = demo.Suggest(null);
                 var slice = Slice.Create(demo, selected, true);
+                NewViews(w,demo,selected,suffix);
                 File.WriteAllBytes("build/previews/share-" + suffix + ".png", Art.Encode(ShareCard.ImageOf(slice, w)));
                 var app = new Dashboard();
                 app.Show(w, demo, selected, null, Mode.Demo, false, false,
@@ -42,6 +43,7 @@ namespace LastBlip
                 app.Repeats.RecentApps = delegate { return new[] { "OrbitRacer.exe", "Other.exe" }; };
                 app.Navigate(watch, true, false, true, 0);
                 Save("watch-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
+                Save("watch-compact-" + suffix, app.Root, Dashboard.MinWidth, Dashboard.MinHeight);
                 var menu = FindCombo(app.Root);
                 app.Repeats.FillSources(true);
                 Check(menu != null && menu.Items.Count == 3, "two observed apps and quick mode");
@@ -75,6 +77,9 @@ namespace LastBlip
                 var widest = "LB27:512.512.512.512.512.512.512:LB1RT4/-2000K-A/-1700OAB/-1500P-S/-1100FAB/0FBA/1020OBA/1300J-A/1820P-X/2000FAE";
                 Slice dense;
                 Check(Slice.TryRead(widest, out dense), "read dense report");
+                DialogChecks(w,sample,dense,suffix);
+                app.Show(w, dense.View, dense.Center, null, Mode.Replay, false, false, "", false, dense);
+                Save("replay-dense-" + suffix, app.Root, Dashboard.MinWidth, Dashboard.MinHeight);
                 File.WriteAllBytes("build/previews/dense-" + suffix + ".png", Art.Encode(ShareCard.ImageOf(dense, w)));
                 app.Show(w, sample.View, sample.Center, null, Mode.Replay, false, false,
                     w.T("Sensors off   ·   Memory only", "未开启观察   ·   仅在内存中保留"), true, sample);
@@ -90,7 +95,7 @@ namespace LastBlip
             match.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             root.UpdateLayout();
         }
-        private static Button FindButton(DependencyObject parent, string name)
+        internal static Button FindButton(DependencyObject parent, string name)
         {
             for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
             {
@@ -113,7 +118,9 @@ namespace LastBlip
         }
         private static void Save(string name, FrameworkElement view, int width, int height)
         {
-            File.WriteAllBytes("build/previews/" + name + ".png", Art.Encode(Art.Render(view, width, height, 1)));
+            var shared = new [] {"demo", "night", "zoom", "watch", "target", "repeats", "repeat-night", "disconnect"};
+            int scale = Array.Exists(shared,part=>name==part+"-en" || name==part+"-zh") ? 2 : 1;
+            File.WriteAllBytes("build/previews/" + name + ".png", Art.Encode(Art.Render(view,width,height,scale)));
         }
     }
 }

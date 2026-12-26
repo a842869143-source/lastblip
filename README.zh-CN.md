@@ -23,17 +23,21 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-zh.png">
-    <img src="docs/images/tour-zh.gif" width="100%" alt="演示里约每十分钟切窗一次，第四次持续 420 毫秒。分享时仅保留这一段和几次捕获的间隔。">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/night-zh.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-zh.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tour-night-zh.gif">
+    <img src="docs/images/tour-zh.gif" width="100%" alt="先放大到 420 毫秒的切窗，再比较四次捕获，最后只分享选中的片段与间隔。">
   </picture>
 </p>
-<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a> 演示 · <a href="docs/images/repeats-zh.png">查看原图</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.3.0</a> 演示 · <a href="docs/images/demo-zh.png">浅色界面</a> · <a href="docs/images/night-zh.png">深色界面</a> · <a href="docs/images/repeats-zh.png">重复观察</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒视频</a></sub></p>
 
 ## 下次再出现，怎么抓住它？
 
 **提前打开**解压后的 `LastBlip.exe`。切到另一个应用再回来，就能看见[时间线](docs/images/demo-zh.png)。选择“收至托盘”可以在后台观察，关闭主窗口会退出程序。
 
 **刚才发生了一次。** 按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>，静默固定最近一分钟。有空再点托盘图标查看。再按一次快捷键会替换之前固定的片段。
+
+**想看清先后顺序。** 点选标记或事件，切到[前后 2 秒](docs/images/zoom-zh.png)。焦点轨道的色带连接两次相邻且匹配的前台切换。把鼠标移到记录上，可在图中对齐时刻。点“最新在前”能反转顺序。
 
 **反复发生，来不及按。** 打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。程序会按变化类型和涉及的应用或设备分组，显示每次相隔多久。手动固定的一分钟会单独保留。
 
@@ -43,6 +47,8 @@
 | 被切到桌面，得自己点回来 | 在“重复观察”的焦点下拉框选最近用过的游戏，切出后即使没立刻切回也会捕获。 |
 | 响了一声，没看到通知 | 看“声音”，也可以勾选“播放电平升高”自动捕捉。电平变化无法证明你实际听到了什么。 |
 | 耳机没声，声音跑到外放 | 对照 [USB 和输出变化](docs/images/disconnect-zh.png)。有的应用会单独指定输出设备。 |
+
+启动时跟随 Windows 的应用配色。点左下角的太阳或月亮，可以在当前窗口切换[浅色](docs/images/repeats-zh.png)和[深色](docs/images/repeat-night-zh.png)。
 
 [按四类案例排查](docs/cases.zh-CN.md) &nbsp;·&nbsp; [观察范围](docs/observations.md) &nbsp;·&nbsp; [同类工具](docs/why.md)
 

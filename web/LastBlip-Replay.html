@@ -8,88 +8,137 @@
 <title>LastBlip · Offline replay</title>
 <style>
 *{box-sizing:border-box}
-:root{font-family:"Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;color:#17324c;background:#f3f7fb;font-size:16px;line-height:1.48}
-html{scrollbar-gutter:stable}
-body{margin:0}
-main{max-width:1100px;margin:0 auto;padding:30px 34px 20px}
-header,.brand,footer,.between,.actions{display:flex;align-items:center}
-header,footer,.between{justify-content:space-between;gap:12px}
-.brand{gap:10px;letter-spacing:-.6px;font-size:24px;font-weight:750}
-svg{display:block}
-small{color:#506981;font-size:14px}
-button,a,textarea{font:inherit}
-button,a{cursor:pointer}
-button{color:#234768;font-weight:600;font-size:14px;border:1px solid #ccdae7;background:white;padding:9px 14px;border-radius:7px}
-button:hover{background:#eaf2fb}
-:focus-visible{outline:3px solid #457eee;outline-offset:3px}
-a{color:#174fbf;text-underline-offset:4px}
-.layout{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(0,1.8fr);gap:35px;margin:32px 0 25px;align-items:start}
-aside{padding:10px 0}
-h1{font-size:clamp(26px,2.8vw,34px);line-height:1.2;letter-spacing:-.65px;margin:0 0 12px;font-weight:700}
-aside p{font-size:15px;color:#47617a;margin:0 0 23px}
-label{font-size:14px;font-weight:650}
-textarea{display:block;width:100%;border:1px solid #bbcddd;border-radius:8px;resize:vertical;line-height:1.5;min-height:106px;color:#17324c;padding:11px 12px;word-break:break-all;font-size:15px;margin:7px 0 10px}
-.actions{gap:9px}
-.primary{background:#2155c9;color:white;border-color:#2155c9}
-.primary:hover{background:#163f9f}
-#status{color:#9a3d00;margin:9px 0 0;font-size:14px}
-#status:empty{display:none}
-#samples{margin-top:24px;display:grid;gap:5px}
-#samples button{text-align:left;background:transparent;border-color:transparent;padding:6px 9px}
-#samples button:hover,#samples button[aria-pressed=true]{background:#dfeaff;color:#104da5}
-#samples strong{font-size:14px;margin:0 0 3px 9px}
-article{background:white;border-radius:15px;box-shadow:0 6px 22px #22415c0c;overflow:hidden;min-width:0}
-.reel{background:#122e49;color:white;padding:22px 25px 18px}
-h2{font-size:clamp(20px,2.1vw,26px);letter-spacing:-.42px;margin:6px 0 16px;line-height:1.25}
-#kind{font-size:14px;color:#70edd4;font-weight:650}
-#clock{font-size:14px;color:#bad2e9}
-#chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 8px;align-items:center;padding-right:8px;margin-top:20px;font-size:13px;font-weight:550}
-.ticks,.strip{height:28px;position:relative}
-.tick{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#bcd4ec;font-variant-numeric:tabular-nums}
-.strip{height:32px;background:linear-gradient(#36536d,#36536d) center/100% 1px no-repeat}
-.tickline{position:absolute;height:100%;width:1px;background:#36536d;top:0}
-.tickline.zero{background:#82a6c4}
-.dot{width:11px;height:11px;display:inline-block;background:var(--tint);flex-shrink:0}
-.dot.s{border-radius:100%}
-.dot.o{transform:rotate(45deg) scale(.88)}
-.dot.u{clip-path:polygon(50% 0,100% 100%,0 100%)}
-.key{display:flex;align-items:center;gap:8px}
-.mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:23px;width:23px;display:grid;place-items:center;border-radius:50%}
-.mark.selected{outline:2px solid #fff;background:#122e49;z-index:2}
-#timing{padding:14px 25px 15px;background:#e5f8f4;color:#174438}
-#pattern{font-size:18px;color:#006355}
-#example{display:block;margin-top:5px;font-size:13px;color:#355a56}
-#gaps{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:5px;font-variant-numeric:tabular-nums;font-size:15px}
-#gaps span{white-space:nowrap}
-#restore{margin:12px 20px 0;color:#174fbf}
-#rows{padding:14px 13px 2px}
-.row{font-size:15px;font-weight:500;display:grid;align-items:center;grid-template-columns:94px 110px 1fr;gap:8px;padding:11px 13px;width:100%;text-align:left;color:#17324c;border:1px solid transparent}
-.row[aria-pressed=true]{background:#e9f1ff;border-color:#d4e4ff;font-weight:650}
-.row .key{font-size:14px;font-weight:650;color:var(--tint)}
-.time{color:#506981;font-variant-numeric:tabular-nums}
-#details{margin:12px 25px 20px;padding-top:14px;border-top:1px solid #dae6f1}
-#details strong{font-size:16px}
-#tip,#untrusted{font-size:14px;color:#47617a;margin:6px 0 0}
-#untrusted{font-size:13px}
-footer{border-top:1px solid #cfdeeb;padding-top:18px;font-size:14px;flex-wrap:wrap}
-#blank{padding:40px 24px;min-height:220px}
-[hidden]{display:none!important}
-@media(max-width:830px){
-main{padding:18px 19px;max-width:680px}
-.layout{grid-template-columns:1fr;gap:19px;margin-top:23px}
-aside{padding:0}aside p{margin-bottom:12px}
-#samples{margin:13px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#samples strong{margin:0}#samples button{padding:5px 6px}
-textarea{min-height:76px;height:82px}
+:root {
+  color-scheme:light;
+  --ink:#181f30;--muted:#566279;--canvas:#fff;--rail:#f5f6fa;--line:#dfe4ee;--rule:#b7c2d8;
+  --accent:#2459da;--on:#fff;--chosen:#e6eeff;--hover:#edf1f9;
+  --focus:#255cc7;--sound:#047566;--output:#7942bd;--usb:#9e500f;
+  font:15px/1.5 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
+  background:var(--canvas);color:var(--ink);scrollbar-gutter:stable;
 }
-@media(max-width:510px){
-main{padding:13px 12px}h1{font-size:25px}
-.brand{font-size:22px}#samples strong{width:100%}
-#timing{padding:12px 15px}#gaps{gap:4px 9px}
-.reel{padding:16px 14px}#chart{grid-template-columns:63px 1fr;font-size:12px;padding-right:6px}
-#rows{padding:8px 7px}.row{padding:9px 7px;grid-template-columns:71px 1fr;gap:1px 8px}
-.time{grid-row:span 2;font-size:13px}.row .key{font-size:12px}.row .key .dot{width:9px;height:9px}
-#details{margin:0 15px 17px}footer{padding:12px 2px}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --ink:#f2f4fc;--muted:#afb8cb;--canvas:#1b1d24;--rail:#15171d;--line:#353b48;--rule:#545e71;
+  --accent:#97b5ff;--on:#0e1c39;--chosen:#24375b;--hover:#252933;
+  --focus:#84b7ff;--sound:#56dfcf;--output:#c1a3ff;--usb:#ffb874;
+}
+body,h1,h2,p{margin:0}
+main{max-width:1140px;margin:0 auto;padding:0 clamp(22px,4vw,54px)}
+header,.brand,footer,.between,.actions,.tools,.key{display:flex;align-items:center}
+header,footer,.between{justify-content:space-between;gap:12px}
+header{min-height:85px;border-bottom:1px solid var(--line)}
+.brand{gap:10px;font-size:22px;font-weight:700;letter-spacing:-.6px}
+.tools{gap:6px}
+svg{display:block;flex:none}
+small,#clock,#tip,#untrusted,aside p,.time{color:var(--muted)}
+small,#clock,#untrusted{font-size:13px}
+button,a,textarea{font:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
+button{color:var(--ink);font-weight:600;font-size:14px;border:1px solid var(--line);
+  background:var(--canvas);padding:8px 14px;border-radius:8px;min-height:38px}
+button:hover{background:var(--hover)}
+button:active{filter:brightness(.92)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:4px}
+#theme{padding:9px;border-color:transparent}
+#lang{min-width:84px}
+.layout{display:grid;grid-template-columns:minmax(240px,29%) minmax(0,1fr);gap:clamp(28px,4vw,52px);margin:32px 0 35px;align-items:start}
+h1{font-size:26px;line-height:1.3;letter-spacing:-.6px;font-weight:650}
+aside p{font-size:14px;line-height:1.65;margin:9px 0 24px}
+label,#samples strong{font-size:14px;font-weight:600}
+textarea{display:block;width:100%;border:1px solid var(--rule);border-radius:9px;resize:vertical;
+  min-height:102px;padding:12px;word-break:break-all;margin:9px 0 12px;
+  color:var(--ink);background:var(--rail);font:14px/1.55 Consolas,"Microsoft YaHei UI",monospace}
+textarea::placeholder{color:var(--muted)}
+.actions{gap:9px}
+.primary{background:var(--accent);color:var(--on);border:1px solid transparent;flex:1}
+.primary:hover{background:var(--accent);filter:brightness(.94)}
+#status{color:var(--usb);margin-top:10px;font-size:14px}
+#status:empty{display:none}
+#samples{margin-top:26px;border-top:1px solid var(--line);padding-top:21px;display:grid;gap:5px}
+#samples strong{margin-bottom:5px}
+#samples button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border-color:transparent;
+  padding:9px 10px;font-weight:450}
+#samples button:hover{background:var(--hover)}
+#samples button[aria-pressed=true]{background:var(--chosen);color:var(--accent);font-weight:600}
+article{min-width:0}
+h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margin:11px 0 20px;line-height:1.3}
+#kind{display:flex;align-items:center;gap:7px;line-height:1;font-size:13px;color:var(--output);font-weight:600}
+#kind:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 12px;align-items:center;
+  padding:17px 27px 15px 18px;font-size:13px;font-weight:550;border:1px solid var(--line);border-radius:13px}
+.ticks,.strip{position:relative;height:27px}
+.tick{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:12px;
+  font-variant-numeric:tabular-nums;font-weight:400}
+.strip{height:34px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.tickline{position:absolute;height:100%;width:1px;background:var(--line);top:0}
+.tickline.zero{background:var(--rule)}
+.guide{position:absolute;inset-block:0;width:1px;background:var(--accent)}
+.band{position:absolute;height:20px;top:7px;background:var(--chosen);border-radius:4px}
+.dot{width:10px;height:10px;display:inline-block;background:var(--tint);flex-shrink:0}
+.dot.f{border-radius:2.5px}
+.dot.s{border-radius:50%}
+.dot.o{transform:rotate(45deg) scale(.86)}
+.dot.u{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.key{gap:9px}
+.mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:18px;width:18px;display:grid;
+  place-items:center;border-radius:50%;background:var(--canvas);cursor:pointer;z-index:1}
+.mark.selected{outline:1.5px solid var(--tint);z-index:2}
+.mark:hover{box-shadow:0 0 0 5px var(--chosen)}
+.annotation{font:normal 12px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;position:absolute;top:50%;
+  transform:translateY(-50%);color:var(--tint);white-space:nowrap;background:var(--canvas);padding:0 4px}
+.annotation.before{right:calc(100% + 4px)}
+.annotation.after{left:calc(100% + 4px)}
+#timing{margin-top:15px;padding:16px 20px;background:var(--rail);border-radius:11px}
+#pattern,#chain{font-size:16px;font-weight:620}
+#example{display:block;margin-top:9px}
+#gaps{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-top:13px;
+  font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+#gaps span{white-space:nowrap}
+.node{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--canvas);
+  border:1px solid var(--rule);font-weight:600}
+.node.current{color:var(--on);background:var(--accent);border-color:var(--accent)}
+.gap{display:flex;align-items:center;flex:1;gap:5px;padding:0 3px}
+.gap:after,.gap:before{content:"";flex:1;height:1px;background:var(--rule)}
+#gaps.dense{gap:5px 12px}
+#restore{margin:15px 0 0;color:var(--accent)}
+#rows{padding:16px 0 0}
+.row{font-size:14px;font-weight:450;display:grid;align-items:center;grid-template-columns:90px 98px 1fr;gap:8px;
+  padding:10px 12px;width:100%;text-align:left;color:var(--ink);border:1px solid transparent}
+.row[aria-pressed=true]{background:var(--chosen);font-weight:600}
+.row .key{font-size:13px;font-weight:600;color:var(--tint)}
+.row .dot{width:8px;height:8px}
+.time{font-size:13px;font-variant-numeric:tabular-nums}
+.row[aria-pressed=true] .time{color:var(--accent)}
+#details{margin-top:17px;padding:18px 0 0;border-top:1px solid var(--line)}
+#tip{font-size:14px;margin:6px 0}
+footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-wrap:wrap}
+#blank{padding:62px 24px;min-height:220px;border:1px dashed var(--rule);border-radius:14px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:835px){
+  main{padding:0 21px;max-width:700px}
+  header{min-height:69px}
+  .layout{grid-template-columns:1fr;gap:27px;margin-top:23px}
+  aside p{margin-bottom:14px}
+  #samples{margin:15px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-top:none;padding-top:0}
+  #samples strong{margin:0}#samples button{padding:6px 8px;gap:6px}
+  textarea{min-height:76px;height:82px}
+}
+@media(max-width:520px){
+  html{scrollbar-gutter:auto}
+  main{padding:0 16px}h1{font-size:23px}
+  .brand{font-size:20px}.brand svg{width:30px}
+  #samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #samples strong{grid-column:span 2}
+  #samples button{font-size:13px;line-height:1.3}
+  #timing{padding:13px}#gaps{font-size:12px}
+  .gap{gap:2px;padding:0 1px}
+  .node{width:21px;height:21px}
+  #chart{grid-template-columns:57px 1fr;gap:0 8px;font-size:12px;padding:12px 19px 12px 10px}
+  .key{gap:6px}.tick{font-size:11px}
+  #rows{padding:12px 0 0}.row{padding:9px 7px;grid-template-columns:70px 1fr;gap:1px 7px}
+  .time{grid-row:span 2}.row .key{font-size:12px}
+  footer{padding-top:13px}
 }
 </style>
 </head>
@@ -97,9 +146,12 @@ main{padding:13px 12px}h1{font-size:25px}
 <main>
 <header>
 <div class="brand">
-<svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2155c9"/><path d="M10 34H20L27 16 35 48 42 28 46 34H53" fill="none" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="34" r="6.2" fill="#69f3d2" stroke="#2155c9" stroke-width="2"/></svg>
+<svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="blue" x1=".4" x2=".6" y2="1"><stop stop-color="#5385fc"/><stop offset="1" stop-color="#1643d4"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#blue)"/><path d="M10 34H20L27 16 35 48 42 28 46 34H53" fill="none" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="34" r="6.2" fill="#69f3d2" stroke="#2155c9" stroke-width="2"/></svg>
 LastBlip</div>
-<button type="button" id="lang">中文</button>
+<div class="tools">
+  <button type="button" id="theme"><svg width="18" height="18" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="sunMoon"/></svg></button>
+  <button type="button" id="lang">中文</button>
+</div>
 </header>
 <noscript>Enable JavaScript to read a code locally. 请在本地浏览器中启用 JavaScript。</noscript>
 <div class="layout">
@@ -198,10 +250,18 @@ const buttons=['repeat','first','second','third'];
 let zh=(navigator.language||'').toLowerCase().startsWith('zh');
 let page=null, chosen=0, example=-1, bad=false;
 const t=(en,cn)=>zh?cn:en;
-const dark=['#2459be','#006f61','#7541b2','#9c4d0a'];
-const light=['#83b9ff','#54e5cc','#d7b4ff','#ffbb72'];
+let dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+const colors=['var(--focus)','var(--sound)','var(--output)','var(--usb)'];
+function theme(){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const label=dark?t('Light theme','浅色模式'):t('Dark theme','深色模式');
+  get('theme').title=label;get('theme').setAttribute('aria-label',label);
+  get('sunMoon').setAttribute('d',dark?
+    'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12 M2 12H4 M20 12H22 M12 2V4 M12 20V22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5':
+    'M21 14A9.3 9.3 0 0 1 10 3A9.1 9.1 0 1 0 21 14Z');
+}
 const glyph=i=>el('span','dot '+'fsou'[i]);
-function key(i, colors) {
+function key(i) {
   const k=el('span','key');
   k.style.setProperty('--tint',colors[i]);
   k.append(glyph(i),t(['Focus','Sound','Output','USB'],['焦点','声音','输出','USB'])[i]);
@@ -234,16 +294,49 @@ function displayTiming(r) {
   else if(n===3)note=t('two gaps','两个间隔');
   else note=Math.max(...r.gaps)<10?t('closely spaced','短时重复'):t('varying gaps','间隔不一');
   set('pattern',n+t(' captures',' 次记录')+' · '+note);
-  get('gaps').append(el('span','',t('Gaps (m:ss)','间隔（分:秒）')));
-  for(const gap of r.gaps)get('gaps').append(el('span','',Math.floor(gap/60)+':'+String(gap%60).padStart(2,'0')));
+  const gaps=get('gaps'), dense=n>4;
+  gaps.classList.toggle('dense',dense);
+  const title=t('Gaps in minutes and seconds','以分秒显示的间隔');
+  gaps.title=title;
+  if(dense)gaps.append(el('span','',t('Gaps (m:ss)','间隔（分:秒）')));
+  else gaps.append(el('span','node'+(i===1?' current':''),'1'));
+  r.gaps.forEach((value,j)=>{
+    gaps.append(el('span',dense?'':'gap',Math.floor(value/60)+':'+String(value%60).padStart(2,'0')));
+    if(!dense)gaps.append(el('span','node'+(i===j+2?' current':''),String(j+2)));
+  });
   set('example',t('Only capture '+i+' of '+n+' included.','仅附第 '+i+' 次片段，共 '+n+' 次。'));
 }
+function fitLabels(){
+  // The event buttons always retain full text. Add a label beside a mark only
+  // when the chart can accommodate it without obscuring the next event.
+  for(const track of get('chart').querySelectorAll('.strip')){
+    const bounds=track.getBoundingClientRect();
+    const marks=[...track.querySelectorAll('.mark')];
+    const taken=marks.map(mark=>mark.getBoundingClientRect());
+    taken.push(track.querySelector('.guide').getBoundingClientRect());
+    for(const mark of marks){
+      const note=mark.querySelector('.annotation');
+      note.hidden=false;
+      for(const side of ['after','before']){
+        note.className='annotation '+side;
+        const box=note.getBoundingClientRect();
+        if(box.left>=bounds.left && box.right<=bounds.right &&
+           !taken.some(r=>box.left<r.right+2 && box.right>r.left-2)){
+          taken.push(box);
+          break;
+        }
+        if(side==='before')note.hidden=true;
+      }
+    }
+  }
+}
 function render() {
+  theme();
   document.documentElement.lang=zh?'zh-CN':'en';
   document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
   set('lang',t('中文','English'));
-  set('intro',t('What just happened?', '刚才发生了什么？'));
-  set('introText',t('Read a shared moment without installing the Windows app. Select an event to see what changed.', '不用安装 Windows 程序，就能查看别人分享的片段。点选一条事件，看当时发生了什么。'));
+  set('intro',t('Offline replay','离线回放'));
+  set('introText',t('Paste a LastBlip code to review the four seconds around an event. Names are replaced with aliases.', '粘贴 LastBlip 回放码，查看事发前后各两秒。应用和设备名称都已替换为代号。'));
   set('lbl',t('Paste a code or text summary','粘贴回放码或文字摘要'));
   set('read',t('Open replay','查看回放'));
   set('clear',t('Clear','清空'));
@@ -255,7 +348,11 @@ function render() {
   set('blank',t('Choose a sample or paste a LastBlip code.','选择一个示例，或粘贴 LastBlip 回放码。'));
   set('privacy',t('Offline reader. No uploads, sensors or saved history.','离线读取。不上传，不观察本机，不保存历史。'));
   set('status',bad?t('Invalid code. Paste a complete LB1 or LB2 line.','回放码无效。请粘贴完整的 LB1 或 LB2 行。'):'');
-  for (let i=0;i<buttons.length;i++)get(buttons[i]).setAttribute('aria-pressed',i===example);
+  buttons.forEach((id,i)=>{
+    const lane=[0,0,3,1][i],btn=get(id);
+    btn.setAttribute('aria-pressed',i===example);
+    btn.style.setProperty('--tint',colors[lane]);btn.prepend(glyph(lane));
+  });
   get('result').hidden=!page;
   get('blank').hidden=!!page;
   const chart=get('chart'),rows=get('rows');
@@ -289,20 +386,32 @@ function render() {
       const line=el('span','tickline'+(j===2?' zero':''));
       line.style.left=j*25+'%';track.append(line);
     }
+    if(i===0 && trip && delta>0 && !page.trimmed){
+      const band=el('span','band');
+      band.style.left=(trip[0].ms+2000)/40+'%';
+      band.style.width=delta/40+'%';track.append(band);
+    }
+    const guide=el('span','guide');guide.style.left=(target.ms+2000)/40+'%';
+    track.append(guide);
     events.forEach((e,index)=>{
       if(e.lane!==i)return;
       const mark=el('span','mark'+(index===chosen?' selected':''));
-      mark.style.left=(e.ms+2000)/40+'%';mark.style.setProperty('--tint',light[i]);mark.append(glyph(i));track.append(mark);
+      mark.style.left=(e.ms+2000)/40+'%';mark.style.setProperty('--tint',colors[i]);
+      mark.title=(e.ms>0?'+':'')+e.ms+' ms · '+flow(e);
+      mark.append(glyph(i),el('span','annotation',flow(e)));
+      mark.onclick=()=>{chosen=index;render();};
+      track.append(mark);
     });
-    chart.append(key(i,light),track);
+    chart.append(key(i),track);
   }
   events.forEach((e,i)=>{
     const row=el('button','row');row.type='button';
     row.setAttribute('aria-pressed',i===chosen);
-    row.append(el('span','time',(e.ms>0?'+':'')+e.ms+' ms'),key(e.lane,dark),el('span','',flow(e)));
+    row.append(el('span','time',(e.ms>0?'+':'')+e.ms+' ms'),key(e.lane),el('span','',flow(e)));
     row.onclick=()=>{chosen=i;render();get('rows').children[i].focus({preventScroll:true});};
     rows.append(row);
   });
+  fitLabels();
 }
 function openCode(index) {
   example=index;
@@ -312,6 +421,11 @@ function openCode(index) {
   if(page)chosen=page.index;
   render();
 }
+get('theme').onclick=()=>{dark=!dark;theme();};
+window.addEventListener('resize',fitLabels);
+get('input').addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey) && e.key==='Enter'){e.preventDefault();openCode(-1);}
+});
 get('lang').onclick=()=>{zh=!zh;render();};
 get('read').onclick=()=>openCode(-1);
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};

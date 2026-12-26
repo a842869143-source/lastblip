@@ -42,7 +42,8 @@ namespace LastBlip
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("LastBlip.ico"))
                 icon = new System.Drawing.Icon(stream, 32, 32);
             FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI");
-            Background = Brushes.White;
+            if (UseDarkApps()) dash.SetTheme(true);
+            Background = dash.Colors.Canvas;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             var work = SystemParameters.WorkArea;
             Width = Math.Min(Dashboard.Width + 16, work.Width);
@@ -51,20 +52,25 @@ namespace LastBlip
             MinHeight = Math.Min(500, work.Height);
             dash.Root.Width = Dashboard.Width;
             dash.Root.Height = Dashboard.Height;
-            Content = viewport;
+            // Measure the available window, not the Viewbox's letterboxed child.
+            // A very wide or short resize must reflow the layout before it scales.
+            var surface = new Grid { ClipToBounds=true };
+            Content = surface;
+            surface.Children.Add(viewport);
             viewport.Child = dash.Root;
-            viewport.SizeChanged += delegate
+            surface.SizeChanged += delegate
             {
-                double width = viewport.ActualWidth, height = viewport.ActualHeight;
+                double width = surface.ActualWidth, height = surface.ActualHeight;
                 if (width < 1 || height < 1) return;
-                double scale = Math.Min(1, Math.Min(width / Dashboard.Width, height / Dashboard.Height));
-                dash.Root.Width = width / scale;
-                dash.Root.Height = height / scale;
+                Size layout = Dashboard.LayoutSize(width,height);
+                dash.Root.Width = layout.Width;
+                dash.Root.Height = layout.Height;
             };
             Wire();
             SourceInitialized += delegate
             {
                 hwnd = new WindowInteropHelper(this).Handle;
+                ApplyCaption(this,dash.Colors.Night);
                 HwndSource.FromHwnd(hwnd).AddHook(HandleMessage);
                 tray.Icon = icon;
                 tray.MouseClick += delegate(object s, Forms.MouseEventArgs e)
@@ -97,6 +103,21 @@ namespace LastBlip
             };
         }
 
+        // Respect the Windows app mode on launch. Manual changes are in memory only.
+        private static bool UseDarkApps()
+        {
+            try
+            {
+                var value = Microsoft.Win32.Registry.GetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                    "AppsUseLightTheme",1);
+                return value is int && (int)value==0;
+            }
+            catch (System.Security.SecurityException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            catch (IOException) { return false; }
+        }
+
         private void Wire()
         {
             dash.B("MinuteTab").Click += delegate { repeatOpen = false; Refresh(); };
@@ -127,6 +148,13 @@ namespace LastBlip
             dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
             dash.Filter += delegate(Track? filter) { session.FilterBy(filter); Refresh(); };
             dash.B("Language").Click += delegate { w = new Words(!w.Zh); Refresh(); };
+            dash.B("Theme").Click += delegate
+            {
+                dash.SetTheme(!dash.Colors.Night);
+                Background = dash.Colors.Canvas;
+                ApplyCaption(this,dash.Colors.Night);
+                Refresh();
+            };
             dash.B("TrayButton").Click += delegate { Stash(); };
             dash.B("Pin").Click += delegate
             {
@@ -158,6 +186,16 @@ namespace LastBlip
             dash.B("Clear").Click += delegate { Reset(session.Running); };
             dash.B("Pause").Click += delegate { Reset(!session.Running); };
             dash.B("Help").Click += delegate { Popup.Help(Health()); };
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int bytes);
+        internal static void ApplyCaption(Window window, bool dark)
+        {
+            // Unsupported Windows builds keep the OS caption style.
+            const int immersiveDarkMode = 20;
+            int useDark = dark ? 1 : 0;
+            DwmSetWindowAttribute(new WindowInteropHelper(window).Handle,immersiveDarkMode,ref useDark,sizeof(int));
         }
 
         private void Reset(bool start)

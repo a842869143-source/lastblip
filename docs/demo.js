@@ -53,6 +53,7 @@ const labels = {
   duration:['4-second replay','四秒回放'], eventTitle:['Event log','事件记录'],
   tip:['Select an event to jump to it.','点选事件，跳到对应时刻。'],
   linkText:['Copy link','复制链接'], testTitle:['What to check next','接下来怎么查'],
+  desktop:['Windows preview','查看桌面版界面'],
   installTitle:['Catch it on your PC','在自己的电脑上捕捉异常'],
   before:['Unzip LastBlip and start it before the next interruption. Press','提前解压并运行 LastBlip。异常出现后按'],
   after:['to pin the last minute. Windows 10/11 x64, .NET Framework 4.8+. The portable app is unsigned.',
@@ -131,6 +132,9 @@ function labelsAndButtons() {
   $('lang').lang = zh ? 'en' : 'zh-CN';
   $('lang').setAttribute('aria-label',zh ? 'English' : '中文');
   $('github').href = zh ? repo + '/blob/main/README.zh-CN.md' : repo + '#readme';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const preview = scene.id === 'repeat' ? (dark ? 'repeat-night' : 'repeats') : dark ? 'night' : 'demo';
+  $('desktop').href = 'images/' + preview + '-' + lang + '.png';
   $('cases').href = repo + (zh ? '/blob/main/docs/cases.zh-CN.md' : '/blob/main/docs/cases.md');
   $('download').setAttribute('aria-label',tr(['Download Windows x64 portable ZIP','下载 Windows x64 便携压缩包']));
   $('scenarios').setAttribute('aria-label',tr(['Choose an example','选择示例']));

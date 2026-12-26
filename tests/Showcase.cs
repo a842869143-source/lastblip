@@ -43,17 +43,7 @@ namespace LastBlip
             }
         }
 
-        private const int Width = 1048, Height = 748;
-        private static BitmapImage FileImage(string part, string lang)
-        {
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.UriSource = new Uri(Path.GetFullPath("build/previews/" + part + "-" + lang + ".png"));
-            image.EndInit();
-            image.Freeze();
-            return image;
-        }
+        private const int Inset = 32, Width = Dashboard.Width+2*Inset, Height = Dashboard.Height+2*Inset;
         private static void Picture(DrawingContext dc, BitmapSource image, Rect bounds)
         {
             for (int i = 13; i > 0; i--)
@@ -66,19 +56,19 @@ namespace LastBlip
             dc.DrawImage(image,bounds);
             dc.Pop();
         }
-        private static BitmapSource Scene(BitmapSource view, BitmapSource report)
+        private static BitmapSource Scene(BitmapSource view, bool dark, BitmapSource report = null)
         {
             var dv = new DrawingVisual();
             RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
             using (var dc = dv.RenderOpen())
             {
-                var bg = new LinearGradientBrush(Art.Brush("#C9DEF9").Color,Art.Brush("#A1BEEB").Color,25);
+                var bg = new LinearGradientBrush(Art.Brush(dark?"#34436A":"#DFE9FF").Color,Art.Brush(dark?"#252840":"#BCCEF2").Color,25);
                 dc.DrawRectangle(bg,null,new Rect(0,0,Width,Height));
-                Picture(dc,view,new Rect(32,32,Dashboard.Width,Dashboard.Height));
+                Picture(dc,view,new Rect(Inset,Inset,Dashboard.Width,Dashboard.Height));
                 if (report != null)
                 {
                     dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(204,9,27,54)),null,new Rect(0,0,Width,Height));
-                    double size = 742;
+                    double size = Math.Min(760,Dashboard.Height*report.PixelWidth/(double)report.PixelHeight);
                     double height = report.PixelHeight * size / report.PixelWidth;
                     Picture(dc,report,new Rect((Width-size)/2,(Height-height)/2,size,height));
                 }
@@ -107,38 +97,75 @@ namespace LastBlip
             dc.DrawGeometry(Art.Brush("#0B1626"),outline,Geometry.Parse("M0,0 L2,27 8,21 13,31 19,28 14,18 23,17 Z"));
             dc.Pop();
         }
+        private static Point Location(Grid root,Button b)
+        {
+            if (b==null || b.ActualWidth<1 || b.ActualHeight<1) throw new InvalidOperationException("Missing demo target.");
+            Point local=new Point(b.ActualWidth*.51,Math.Min(b.ActualHeight/2,18));
+            return b.TranslatePoint(local,root)+new Vector(Inset,Inset);
+        }
+        private static BitmapSource Screen(Dashboard app)
+        {
+            return Art.Render(app.Root,Dashboard.Width,Dashboard.Height,2);
+        }
+
+        // Drive the same controls as the application. Measure the targets after
+        // layout so the pointer follows both language versions as the UI evolves.
+        private static void Film(string lang,bool night)
+        {
+            var w = new Words(lang=="zh");
+            var demo=Demo.Example();
+            var watch=Demo.Patterns();
+            var app=new Dashboard();
+            app.SetTheme(night);
+            Action<bool> show = repeat => app.Show(w,demo,demo.Suggest(null),null,Mode.Demo,false,false,
+                w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,watch,repeat);
+            show(false);
+            var overview=Scene(Screen(app),night);
+            var zoom=Location(app.Root,app.B("Zoom"));
+            app.B("Zoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var closeup=Scene(Screen(app),night);
+            var tab=Location(app.Root,app.B("RepeatTab"));
+            show(true);
+            var fourth=Screen(app);
+            var regular=Scene(fourth,night);
+            var firstButton=Checks.FindButton(app.Root,w.T("Capture 1","片段 1"));
+            var first=Location(app.Root,firstButton);
+            firstButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var earlier=Scene(Screen(app),night);
+            var fourthButton=Checks.FindButton(app.Root,w.T("Capture 4","片段 4"));
+            var last=Location(app.Root,fourthButton);
+            fourthButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            app.Root.UpdateLayout();
+            var share=Location(app.Root,app.Repeats.B("ExportClip"));
+            var summary=Scene(fourth,night,ShareCard.ImageOf(app.Repeats.Selected(),w));
+            var points=new [] {new Point(Width*.75,Height*.42),zoom,tab,first,last,share};
+            var cuts=new [] {20,46,66,86,106};
+            var scenes=new [] {overview,closeup,regular,earlier,regular,summary};
+            string name=lang+(night ? "-night" : "");
+            for (int frame=0;frame<144;++frame)
+            {
+                int step=Array.FindIndex(cuts,n=>n>frame);
+                if (step<0) step=cuts.Length;
+                var dv=new DrawingVisual();
+                using (var dc=dv.RenderOpen())
+                {
+                    dc.DrawImage(scenes[step],new Rect(0,0,Width,Height));
+                    if (step<cuts.Length)
+                        Pointer(dc,Move(points[step],points[step+1],frame,cuts[step]),
+                            step==0 ? -1 : frame-cuts[step-1]);
+                }
+                var bmp=new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);
+                bmp.Render(dv);
+                File.WriteAllBytes("build/tour/"+name+"-"+frame.ToString("000")+".png",Art.Encode(bmp));
+            }
+        }
         public static void Tour()
         {
             Directory.CreateDirectory("build/tour");
-            foreach (string lang in new[] { "en", "zh" })
+            foreach (string lang in new[] {"en","zh"})
             {
-                var fourth = FileImage("repeats",lang);
-                var regular = Scene(fourth,null);
-                var earlier = Scene(FileImage("earlier",lang),null);
-                var summary = Scene(fourth,FileImage("timing",lang));
-                var first = new Point(472,264);
-                var last = new Point(908,264);
-                var share = new Point(933,621);
-                var start = new Point(858,404);
-                // Twelve frames a second. Hold each state so the data can be read.
-                for(int frame=0; frame<144; ++frame)
-                {
-                    var screen = frame >= 100 ? summary : frame >= 30 && frame < 63 ? earlier : regular;
-                    var dv = new DrawingVisual();
-                    using (var dc = dv.RenderOpen())
-                    {
-                        dc.DrawImage(screen,new Rect(0,0,Width,Height));
-                        if (frame < 100)
-                        {
-                            var p = frame <= 30 ? Move(start,first,frame,30) : frame <= 63 ?
-                                Move(first,last,frame,63) : Move(last,share,frame,96);
-                            Pointer(dc,p,frame >= 96 ? frame-96 : frame >= 63 ? frame-63 : frame-30);
-                        }
-                    }
-                    var bmp = new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);
-                    bmp.Render(dv);
-                    File.WriteAllBytes("build/tour/" + lang + "-" + frame.ToString("000") + ".png",Art.Encode(bmp));
-                }
+                Film(lang,false);
+                Film(lang,true);
             }
         }
     }

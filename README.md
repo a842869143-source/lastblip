@@ -23,17 +23,21 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/repeats-en.png">
-    <img src="docs/images/tour-en.gif" width="100%" alt="Demo showing four interruptions about ten minutes apart. The fourth focus switch lasted 420 ms. Only that clip and the gaps are shared.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/night-en.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-en.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tour-night-en.gif">
+    <img src="docs/images/tour-en.gif" width="100%" alt="Zoom in on a 420 ms focus switch, compare four captures and share only the chosen clip and its gaps.">
   </picture>
 </p>
-<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.2.0</a> demo · <a href="docs/images/repeats-en.png">Screenshot</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/latest">v0.3.0</a> demo · <a href="docs/images/demo-en.png">Light</a> · <a href="docs/images/night-en.png">Dark</a> · <a href="docs/images/repeats-en.png">Repeats</a> · <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Catch the next interruption
 
 Unzip the download and open `LastBlip.exe` **before** the problem happens. Switch to another app and back to see the [timeline](docs/images/demo-en.png). Choose **Hide to tray**. Closing the main window exits.
 
 **It just happened.** Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> to keep the last minute without opening a window. Click the tray icon when you're ready. Pressing the shortcut again replaces the pin.
+
+**Check the order.** Select a mark or row, then switch to [±2 s](docs/images/zoom-en.png). The bars on the Focus track link consecutive, matching foreground changes. Hover over a row to locate it on the chart. Select **Newest first** to reverse the order.
 
 **It keeps happening.** Open [**Repeats**](docs/images/watch-en.png), choose what to catch and start a one-hour watch. LastBlip groups short event clips and shows the gaps between them. Your pinned minute stays separate.
 
@@ -43,6 +47,8 @@ Unzip the download and open `LastBlip.exe` **before** the problem happens. Switc
 | The game stays minimized | In **Repeats → Focus**, pick the game from the recent list to catch switches away from it, even without a quick return. |
 | A sound with no notification | Check **Sound** or opt in to playback triggers. A meter reading alone cannot prove what you heard. |
 | Headset audio moves to the speakers | Compare [USB and output changes](docs/images/disconnect-en.png). An app may use its own audio route. |
+
+LastBlip starts in your Windows app theme. The sun or moon in the lower left switches between [light](docs/images/repeats-en.png) and [dark](docs/images/repeat-night-en.png) for this session.
 
 [Work through four cases](docs/cases.md) &nbsp;·&nbsp; [How the sensors work](docs/observations.md) &nbsp;·&nbsp; [Related tools](docs/why.md)
 

@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using System.Linq;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -9,96 +9,268 @@ namespace LastBlip
 {
     internal sealed class Plot : FrameworkElement
     {
-        private static readonly Brush Ruler = Art.Brush("#AEC8E1"), Rule = Art.Brush("#385570"),
-            Strong = Art.Brush("#D3E3F8"), Band = Art.Brush("#1C1F98FF"), CursorColor = Art.Brush("#87BAD8");
         private static readonly Typeface Face = new Typeface(new FontFamily("Segoe UI, Microsoft YaHei UI"),
+            FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        private static readonly Typeface Strong = new Typeface(Face.FontFamily,
             FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        private static readonly Brush Wash = Art.Brush("#142C6AFF"), DarkWash = Art.Brush("#2289AEFF"),
+            Shade = Art.Brush("#0D58709A"), DarkShade = Art.Brush("#14BACDF9");
+        public Palette Colors;
         public Frame Frame;
         public PointEvent Selected;
         public Words W;
         public bool Small;
+        public long Origin;
         public Track? Filter;
         public Action<PointEvent> Click;
-        private const double Left = 110, RowY = 47;
-        private double Right { get { return ActualWidth - 23; } }
-        private double Gap { get { return (ActualHeight - RowY - 19) / 3; } }
-        private double Y(Track lane) { return RowY + Gap * (int)lane; }
-        private int WidthMs { get { return Small ? 2 * Slice.Radius : Trail.Window; } }
-        private double X(long at)
+        public bool Masked;
+        private PointEvent hovered, rowOver;
+        private readonly List<KeyValuePair<Rect,PointEvent>> labels = new List<KeyValuePair<Rect,PointEvent>>();
+        private const double Left = 111, Axis = 28;
+        private double Right { get { return ActualWidth - 27; } }
+        private double Gap { get { return (ActualHeight - Axis - 1) / 4; } }
+        private double Y(Track lane) { return Math.Floor(Axis + Gap * ((int)lane + .5)) + .5; }
+        private int Radius { get { return Small ? Slice.Radius : 0; } }
+        private int Span { get { return Small ? 2 * Slice.Radius : Trail.Window; } }
+        internal double X(long at)
         {
-            return Right - (Right - Left) * (Frame.End - at) / WidthMs;
+            return Left + (Right - Left) * (1 + (at - Origin - Radius) / (double)Span);
         }
-
+        public void Set(Palette colors, Words words, Frame frame, PointEvent selected, Track? filter,
+                        bool masked, bool small, long origin)
+        {
+            if (Frame != frame || W != words || Small != small || selected != Selected || Origin != origin || masked != Masked || Filter != filter)
+            {
+                ToolTip = null;
+                labels.Clear();
+                hovered = rowOver = null;
+            }
+            Colors = colors; Frame = frame; Selected = selected; W = words; Filter = filter;
+            Small = small; Origin = origin; Masked = masked;
+            InvalidateVisual();
+        }
+        public void FromRow(PointEvent item)
+        {
+            if (item == rowOver) return;
+            rowOver = item;
+            InvalidateVisual();
+        }
+        private FormattedText Format(string text, double size, Brush brush, bool strong)
+        {
+            return new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                strong ? Strong : Face, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        }
         private void Label(DrawingContext dc, string value, double x, double y, double size, Brush brush, bool center)
         {
-            var fmt = new FormattedText(value, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                Face, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-            dc.DrawText(fmt, new Point(center ? x - fmt.Width / 2 : x, y - fmt.Height / 2));
+            var fmt = Format(value, size, brush, !center);
+            dc.DrawText(fmt, new Point(Math.Round(center ? x - fmt.Width/2 : x), Math.Round(y - fmt.Height/2)));
+        }
+        private bool InRange(PointEvent e)
+        {
+            return e != null && e.At >= Origin + Radius - Span && e.At <= Origin + Radius;
+        }
+        private void Guide(DrawingContext dc, PointEvent mark, bool withTime)
+        {
+            double x = X(mark.At);
+            var color = Colors.Accent;
+            dc.DrawLine(new Pen(color, 1.25), new Point(x, Axis-3), new Point(x, ActualHeight-2));
+            if (!withTime) return;
+            string when = Small ? Words.Offset(mark.At - Origin) : W.Stamp(mark.At - Origin);
+            var value = Format(when, 12, Colors.OnFill, true);
+            double width = Math.Ceiling(value.Width)+15;
+            double start = Math.Round(Math.Min(ActualWidth - width - 2, Math.Max(0,x - width/2)));
+            dc.DrawRoundedRectangle(Colors.Fill, null, new Rect(start,2,width,21), 5,5);
+            dc.DrawText(value,new Point(start+7,Math.Round(12.5-value.Height/2)));
+            var pointer = new StreamGeometry();
+            using (var g = pointer.Open())
+            {
+                g.BeginFigure(new Point(x-4,22),true,true);
+                g.LineTo(new Point(x+4,22),true,false);
+                g.LineTo(new Point(x,27),true,false);
+            }
+            dc.DrawGeometry(Colors.Fill,null,pointer);
+        }
+
+        // Keep annotations in data coordinates. A band requires both observed
+        // boundaries and matching foreground subjects. Don't extend it to "now".
+        private void Notes(DrawingContext dc, Track lane)
+        {
+            var marks = new List<PointEvent>();
+            foreach (var e in Frame.Events)
+            {
+                if (e.Lane != lane || !InRange(e)) continue;
+                marks.Add(e);
+                if (marks.Count > 26) return;
+            }
+            if (marks.Count==0 || Gap < 22) return;
+            double y=Y(lane);
+            int index=(int)lane;
+            var spans = new bool[marks.Count];
+            double guide=InRange(Selected) ? X(Selected.At) : -100;
+            if (lane==Track.Focus && !Frame.Trimmed)
+            {
+                for (int i=0; i+1<marks.Count; ++i)
+                {
+                    PointEvent a=marks[i], b=marks[i+1];
+                    double x=X(a.At), width=X(b.At)-x;
+                    if (width<12 || !Subject.Same(a.To,b.From)) continue;
+                    bool back=b.At-a.At<=2000 && Subject.Same(a.From,b.To) && !Subject.Same(a.From,a.To);
+                    string name=back ? (b.At-a.At)+" ms" : W.Actor(a.To,lane,Masked);
+                    var text=Format(name,12.5,Colors.Lanes[0],true);
+                    var band=new Rect(x,y-10,width,20);
+                    dc.DrawRoundedRectangle(Colors.Bands[0],null,band,3,3);
+                    spans[i]=true;
+                    double middle=x+width/2;
+                    if (text.Width+23 < width && Math.Abs(guide-middle)>text.Width/2+2)
+                    {
+                        dc.DrawText(text,new Point(Math.Round(middle-text.Width/2),Math.Round(y-text.Height/2)));
+                    }
+                    labels.Add(new KeyValuePair<Rect,PointEvent>(band,a));
+                }
+            }
+            // Leave enough space for the neighbouring symbol and the selection
+            // cursor. When there isn't room, the mark and its tooltip remain.
+            double used=Left;
+            for (int i=0;i<marks.Count;i++)
+            {
+                if (spans[i] && i>0 && spans[i-1]) continue;
+                var e=marks[i];
+                double x=X(e.At);
+                double min=Math.Max(used,i==0 ? Left : X(marks[i-1].At)+14);
+                double max=i==marks.Count-1 ? Right : X(marks[i+1].At)-14;
+                if (i>0 && spans[i-1]) min=x;
+                if (spans[i]) max=x;
+                if (guide<x-1) min=Math.Max(min,guide+5);
+                if (guide>x+1) max=Math.Min(max,guide-5);
+                if (!Small && lane==Track.Focus && marks.Count>1 && i+1<marks.Count) continue;
+                if (lane==Track.Sound && !Small && marks.Count>4) continue;
+                var caption=Small || lane==Track.Usb || lane==Track.Output ? W.Flow(e,Masked) : W.Actor(e.To,lane,Masked);
+                var fmt=Format(caption,12.5,Colors.Lanes[index],false);
+                double width=Math.Ceiling(fmt.Width)+14;
+                bool right=x+12+width<=max;
+                if (!right && x-12-width<min) continue;
+                double start=right ? x+11 : x-11-width;
+                var box=new Rect(Math.Round(start),y-10,width,20);
+                dc.DrawRoundedRectangle(Colors.Canvas,null,box,4,4);
+                dc.DrawRoundedRectangle(Colors.Bands[index],null,box,4,4);
+                dc.DrawText(fmt,new Point(box.Left+7,Math.Round(y-fmt.Height/2)));
+                labels.Add(new KeyValuePair<Rect,PointEvent>(box,e));
+                used=box.Right+5;
+            }
         }
 
         protected override void OnRender(DrawingContext dc)
         {
             base.OnRender(dc);
+            labels.Clear();
             if (Frame == null || W == null || Right < Left + 120 || Gap <= 0) return;
             dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
-            int ticks = Small ? 4 : 6;
-            var grid = new Pen(Rule, 1);
-            for (int i = 0; i <= ticks; i++)
+            var rule = new Pen(Colors.Line,1);
+            var ticks = Small ? 4 : 6;
+            var active = InRange(hovered) ? hovered : InRange(rowOver) ? rowOver : Selected;
+            if (!Small && InRange(Selected))
             {
-                double x = Left + (Right - Left) * i / ticks;
-                string text = Small ? (i > 2 ? "+" : "") + (i - 2) + " s" :
-                    i == ticks ? "0 s" : "−" + (ticks - i) * 10 + " s";
-                Label(dc, text, x, 15, 12.5, Ruler, true);
-                dc.DrawLine(grid, new Point(x, 30), new Point(x, ActualHeight - 6));
+                double start = Math.Max(Left,X(Selected.At-Slice.Radius));
+                double end = Math.Min(Right,X(Selected.At+Slice.Radius));
+                dc.DrawRoundedRectangle(Colors.Night ? DarkWash : Wash,null,
+                    new Rect(start,Axis,end-start,ActualHeight-Axis-2),4,4);
             }
-            if (Selected != null)
+            // A zoom near an edge must not imply that missing time was observed.
+            if (Small && !Masked)
             {
-                double start = Math.Max(Left, X(Selected.At - Slice.Radius));
-                double end = Math.Min(Right, X(Selected.At + Slice.Radius));
-                if (!Small) dc.DrawRoundedRectangle(Band, null, new Rect(start, 30, Math.Max(0, end - start),
-                    ActualHeight - 36), 5, 5);
-                double cx = X(Selected.At);
-                dc.DrawLine(new Pen(CursorColor, 1.25), new Point(cx, 30), new Point(cx, ActualHeight - 6));
-                dc.DrawGeometry(Strong, null, Geometry.Parse(string.Format(CultureInfo.InvariantCulture,
-                    "M{0},27 l4,0 -4,6 -4,-6 Z", cx)));
+                double before = X(Frame.End - Trail.Window);
+                double after = X(Frame.End);
+                Brush missing = Colors.Night ? DarkShade : Shade;
+                if (before > Left) dc.DrawRectangle(missing,null,new Rect(Left,Axis,Math.Min(before,Right)-Left,ActualHeight-Axis));
+                if (after < Right) dc.DrawRectangle(missing,null,new Rect(Math.Max(Left,after),Axis,Right-Math.Max(Left,after),ActualHeight-Axis));
             }
-            for (int i = 0; i < 4; i++)
+            for (int i=0; i<=ticks*10; ++i)
             {
-                double y = Y((Track)i);
-                dc.DrawLine(grid, new Point(Left, y), new Point(Right, y));
-                Art.Glyph(dc, i, 16, y, 11, Art.Light[i]);
-                Label(dc, W.Lane((Track)i), 31, y, 14, Brushes.White, false);
+                double x = Left + (Right-Left)*i/(ticks*10);
+                bool major = i%10 == 0;
+                double snapped = Math.Floor(x)+.5;
+                if (major)
+                {
+                    int n=i/10;
+                    string text=Small ? (n>2?"+":"")+(n-2)+" s" : n==ticks ? "0 s" : "−"+(ticks-n)*10+" s";
+                    if (!InRange(active) || Math.Abs(x-X(active.At))>61)
+                        Label(dc,text,x,12,12,Colors.Muted,true);
+                }
+                dc.DrawLine(rule, new Point(snapped,Axis),new Point(snapped,major ? ActualHeight-2 : Axis+(i%5==0?6:3)));
             }
-            foreach (var e in Frame.Events)
+            for (int i=0;i<4;i++)
             {
-                int i = (int)e.Lane;
-                bool dim = Filter.HasValue && Filter.Value != e.Lane;
-                if (dim) dc.PushOpacity(0.35);
-                Art.Glyph(dc, i, X(e.At), Y(e.Lane), 11, Art.Light[i]);
+                var lane=(Track)i;
+                double y=Y(lane);
+                bool muted=Filter.HasValue && Filter.Value!=lane;
+                if (muted) dc.PushOpacity(.42);
+                dc.DrawLine(rule,new Point(Left,y),new Point(Right,y));
+                Icons.Draw(dc,Icons.Tracks[i],new Point(20,y-.5),18,Colors.Lanes[i]);
+                Label(dc,W.Lane(lane),37,y,13.5,Colors.Ink,false);
+                if (muted) dc.Pop();
+                else Notes(dc,lane);
+            }
+            if (InRange(active)) Guide(dc,active,true);
+            foreach (PointEvent e in Frame.Events)
+            {
+                if (!InRange(e)) continue;
+                bool dim=Filter.HasValue && Filter.Value!=e.Lane;
+                if (dim) dc.PushOpacity(.32);
+                double x=X(e.At), y=Y(e.Lane);
+                int i=(int)e.Lane;
+                Brush tint=Colors.Lanes[i];
+                Art.Glyph(dc,i,x,y,13,Colors.Canvas);
+                Art.Glyph(dc,i,x,y,i==2 ? 12 : 10,tint);
                 if (dim) dc.Pop();
             }
-            if (Selected != null)
-            {
-                var p = new Point(X(Selected.At), Y(Selected.Lane));
-                dc.DrawEllipse(Art.Brush("#122E49"), new Pen(Brushes.White, 1.6), p, 10.5, 10.5);
-                Art.Glyph(dc, (int)Selected.Lane, p.X, p.Y, 10, Art.Light[(int)Selected.Lane]);
-            }
+            if (InRange(Selected)) Ring(dc,Selected);
+            if (active!=Selected && InRange(active)) Ring(dc,active);
+        }
+        private void Ring(DrawingContext dc, PointEvent e)
+        {
+            int lane=(int)e.Lane;
+            var point = new Point(X(e.At),Y(e.Lane));
+            dc.DrawEllipse(Colors.Canvas,new Pen(Colors.Lanes[lane],1.7),point,9,9);
+            Art.Glyph(dc,lane,point.X,point.Y,10,Colors.Lanes[lane]);
         }
 
-        private PointEvent Hit(Point mouse)
+        internal PointEvent Hit(Point mouse)
         {
-            if (Frame == null) return null;
-            return Frame.Events.Where(e => Math.Abs(Y(e.Lane) - mouse.Y) < 15 && Math.Abs(X(e.At) - mouse.X) < 14)
-                .OrderBy(e => Math.Abs(X(e.At) - mouse.X)).FirstOrDefault();
+            if (Frame==null || Gap<=0) return null;
+            PointEvent result=null;
+            double best=13;
+            foreach (var e in Frame.Events)
+            {
+                if (!InRange(e) || Math.Abs(Y(e.Lane)-mouse.Y)>Math.Min(15,Gap*.49)) continue;
+                double dx=Math.Abs(X(e.At)-mouse.X);
+                if (dx<best) { result=e; best=dx; }
+            }
+            if (result==null)
+            {
+                foreach (var label in labels)
+                    if (label.Key.Contains(mouse)) return label.Value;
+            }
+            return result;
         }
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            Cursor = Hit(e.GetPosition(this)) == null ? Cursors.Arrow : Cursors.Hand;
+            var item=Hit(e.GetPosition(this));
+            Cursor = item==null || Click==null ? Cursors.Arrow : Cursors.Hand;
+            if (hovered==item) return;
+            hovered=item;
+            ToolTip = item==null ? null : W.Flow(item,Masked);
+            InvalidateVisual();
+        }
+        protected override void OnMouseLeave(MouseEventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hovered=null; ToolTip=null;
+            InvalidateVisual();
         }
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
-            var row = Hit(e.GetPosition(this));
-            if (row != null && Click != null) Click(row);
+            var row=Hit(e.GetPosition(this));
+            if (row!=null && Click!=null) Click(row);
         }
     }
 }

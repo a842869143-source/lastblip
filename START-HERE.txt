@@ -1,9 +1,13 @@
-LastBlip 0.2.0     Windows x64     English / 简体中文
+LastBlip 0.3.0     Windows x64     English / 简体中文
 
 Open LastBlip.exe before the next interruption. No installation or admin rights.
 Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
+
+Select a mark, then choose ±2 s to compare nearby events. Use 60 s to zoom out.
+Select Newest first to reverse the event order. The sun or moon switches
+the theme for this session. On launch, the app uses the Windows app theme.
 
 Too fast to pin? Open Repeats. Choose triggers for a one-hour watch.
 If the app stays minimized, select it from the Focus drop-down after
@@ -22,6 +26,10 @@ screenshots of the live view when you want to keep local names private.
 LastBlip.exe --demo 在关闭观察的状态下试用。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
+
+点选时间线标记，再点“前后 2 秒”查看细节。点“60 秒”回到总览。
+点击“最新在前”可切换顺序。启动时跟随 Windows 应用配色，左下角
+的太阳或月亮可单独切换本次使用的主题。
 
 来不及按快捷键？在“重复观察”中选择触发条件，观察一小时。如果切走后不会
 自动切回，先切到目标应用再回来，从焦点下拉框中选择它。每段可能包含触发

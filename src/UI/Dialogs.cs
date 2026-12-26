@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -13,172 +14,229 @@ namespace LastBlip
         private readonly Window owner;
         private readonly Dashboard app;
         private readonly Words w;
+        private Palette Colors { get { return app.Colors; } }
         private string T(string en, string zh) { return w.T(en, zh); }
         public Dialogs(Window owner, Dashboard app, Words words)
         {
             this.owner = owner; this.app = app; w = words;
         }
 
-        private static TextBlock Note(string text, bool strong = false)
+        private TextBlock Note(string text, bool strong = false)
         {
-            return new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = strong ? 16 : 14,
-                Foreground = strong ? Art.Ink : Art.Muted, FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal,
-                LineHeight = strong ? 24 : 21, Margin = new Thickness(0, strong ? 12 : 5, 0, 0) };
+            return new TextBlock { Text=text, TextWrapping=TextWrapping.Wrap, FontSize=strong ? 16 : 14,
+                Foreground=strong ? Colors.Ink : Colors.Muted, FontWeight=strong ? FontWeights.SemiBold : FontWeights.Normal,
+                LineHeight=strong ? 24 : 21, Margin=new Thickness(0,strong ? 16 : 6,0,0) };
         }
-
-        private Window Panel(string title, StackPanel content)
+        private DockPanel Heading(string text,string icon)
         {
-            var host = new Border { Child = content, Padding = new Thickness(22,14,22,22),
-                Background = Art.Brush("#F4F8FC") };
-            var view = new Viewbox { Child = host, StretchDirection = StretchDirection.DownOnly,
-                MaxHeight = Math.Max(280, SystemParameters.WorkArea.Height - 65),
-                MaxWidth = Math.Max(300, SystemParameters.WorkArea.Width - 36) };
-            var dialog = new Window { Title = title + "  ·  LastBlip", Owner = owner, Content = view,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                ShowInTaskbar = false, SizeToContent = SizeToContent.WidthAndHeight,
-                ResizeMode = ResizeMode.NoResize, FontSize = 14, FontFamily = owner.FontFamily, Icon = owner.Icon };
-            dialog.Resources.MergedDictionaries.Add(app.Root.Resources);
+            var heading=new DockPanel {Margin=new Thickness(0,0,0,5)};
+            var mark=Icons.Make(icon,23,Colors.Accent);
+            mark.Margin=new Thickness(0,0,10,0);
+            heading.Children.Add(mark);
+            heading.Children.Add(new TextBlock { Text=text,FontWeight=FontWeights.SemiBold,
+                FontSize=21,VerticalAlignment=VerticalAlignment.Center,Foreground=Colors.Ink });
+            return heading;
+        }
+        private Border Body(StackPanel page,bool dim = false)
+        {
+            var host=new Border {Child=page,Padding=new Thickness(24),Background=dim ? Colors.Rail : Colors.Canvas,
+                UseLayoutRounding=true,SnapsToDevicePixels=true};
+            host.Resources.MergedDictionaries.Add(app.Root.Resources);
+            System.Windows.Documents.TextElement.SetFontFamily(host,new FontFamily("Segoe UI, Microsoft YaHei UI"));
+            System.Windows.Documents.TextElement.SetForeground(host,Colors.Ink);
+            TextOptions.SetTextFormattingMode(host,TextFormattingMode.Display);
+            return host;
+        }
+        private void Present(string title,Border body)
+        {
+            var view = new Viewbox { Child=body,StretchDirection=StretchDirection.DownOnly,
+                MaxHeight=Math.Max(280,SystemParameters.WorkArea.Height-70),
+                MaxWidth=Math.Max(300,SystemParameters.WorkArea.Width-36) };
+            var dialog=new Window { Title=title+"  ·  LastBlip",Owner=owner,Content=view,Background=body.Background,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,
+                ShowInTaskbar=false,SizeToContent=SizeToContent.WidthAndHeight,
+                ResizeMode=ResizeMode.NoResize,FontSize=14,FontFamily=owner.FontFamily,Icon=owner.Icon };
+            dialog.SourceInitialized += delegate { DesktopWindow.ApplyCaption(dialog,Colors.Night); };
             dialog.PreviewKeyDown += delegate(object o, KeyEventArgs e)
             {
-                if (e.Key == Key.Escape) { dialog.Close(); e.Handled = true; }
+                if (e.Key==Key.Escape) { dialog.Close(); e.Handled=true; }
             };
-            return dialog;
+            dialog.ShowDialog();
         }
-
-        private Button ButtonFor(string label, bool primary, Action action)
+        private Button ButtonFor(string label,string icon,bool primary,Action action)
         {
-            var b = new Button { Content = label, Style = (Style)app.Root.FindResource(primary ? "action" : "outline"),
-                Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(13, 8, 13, 8) };
+            var b = new Button { Style=(Style)app.Root.FindResource(primary ? "action" : "outline"),
+                Margin=new Thickness(0,0,8,0),Padding=new Thickness(14,9,14,9) };
+            Icons.Label(b,label,icon,16);
             b.Click += delegate { action(); };
             return b;
         }
         private static StackPanel Actions()
         {
-            return new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,14,0,0) };
+            return new StackPanel { Orientation=Orientation.Horizontal,Margin=new Thickness(0,15,0,0) };
         }
 
         public void Share(Slice slice)
         {
-            var page = new StackPanel { Width = ShareCard.Width };
-            var dialog = Panel(T("Preview before sharing", "分享前预览"), page);
-            var preview = new Border { Child = ShareCard.Compose(slice, w) };
-            page.Children.Add(preview);
-            var code = new TextBox { Text = slice.Code, IsReadOnly = true, Background = Brushes.White, Padding = new Thickness(8,5,8,5),
-                Margin = new Thickness(0,10,0,0), Foreground = Art.Ink, TextWrapping = TextWrapping.Wrap,
-                BorderBrush = Art.Line, FontFamily = new FontFamily("Consolas"), FontSize = 13 };
-            System.Windows.Automation.AutomationProperties.SetName(code, T("Replay code", "回放码"));
-            string explanation = T("Up to 9 events within 2 s either side. Text includes the replay code. Nothing is sent automatically.",
-                "最多展示前后各 2 秒内的 9 个事件。复制文字时附带回放码。不会自动发送。");
-            var status = Note(explanation);
-            if (slice.Rhythm != null)
+            Present(T("Preview before sharing","分享前预览"),ShareView(slice));
+        }
+        internal Border ShareView(Slice slice)
+        {
+            var page = new StackPanel {Width=ShareCard.Width+2};
+            var preview = new Border {Child=ShareCard.Compose(slice,w,true),BorderBrush=Colors.Line,BorderThickness=new Thickness(1)};
+            var scroller = new ScrollViewer {Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
+                MaxHeight=Math.Max(260,SystemParameters.WorkArea.Height-295),Focusable=false};
+            // Keep the complete preview at a readable size with the actions in reach.
+            if (ShareCard.Height(slice)+2>scroller.MaxHeight)
+                page.Width+=SystemParameters.VerticalScrollBarWidth;
+            preview.HorizontalAlignment=HorizontalAlignment.Left;
+            page.Children.Add(scroller);
+            string explanation=T("Up to 9 events within ±2 s. Copied text includes the code. Nothing is sent automatically.",
+                "仅分享前后各 2 秒内的最多 9 条事件。文字包含回放码，不会自动发送。");
+            var status=Note(explanation);
+            if (slice.Rhythm!=null)
             {
-                var original = slice;
-                var include = new CheckBox { Content = T("Include gaps between captures (LB2)", "附上各次捕获之间的间隔（LB2）"),
-                    IsChecked = true, Padding = new Thickness(5,0,0,0), Foreground = Art.Ink,
-                    VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0,12,0,0) };
-                RoutedEventHandler change = delegate
+                var original=slice;
+                var include=new CheckBox {Content=T("Include gaps between captures (LB2)","附上各次捕获之间的间隔（LB2）"),
+                    IsChecked=true,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(0,15,0,3)};
+                RoutedEventHandler change=delegate
                 {
-                    slice = include.IsChecked == true ? original : original.WithSpacing(null);
-                    preview.Child = ShareCard.Compose(slice, w);
-                    code.Text = slice.Code;
-                    status.Text = slice.Rhythm == null ? T("Single clip only. This LB1 code works with LastBlip v0.1.",
-                        "仅保留当前片段。这个 LB1 回放码也适用于 LastBlip v0.1。") : explanation;
-                    status.Foreground = Art.Muted;
+                    slice=include.IsChecked==true ? original : original.WithSpacing(null);
+                    preview.Child=ShareCard.Compose(slice,w,true);
+                    status.Text=slice.Rhythm==null ? T("Single clip only. This LB1 code works with LastBlip v0.1.",
+                        "仅保留选中的片段。此 LB1 回放码可用于 LastBlip v0.1。") : explanation;
+                    status.Foreground=Colors.Muted;
                 };
-                include.Checked += change;
-                include.Unchecked += change;
+                include.Checked+=change;
+                include.Unchecked+=change;
                 page.Children.Add(include);
             }
-            page.Children.Add(code);
-            status.MinHeight = 42;
             page.Children.Add(status);
-            var actions = Actions();
+            var actions=Actions();
             page.Children.Add(actions);
-            Action<Action,string> perform = (task, message) =>
+            Action<Action,string> perform=(task,message) =>
             {
-                try { task(); status.Text = message; status.Foreground = Art.Dark[1]; }
+                try { task(); status.Text=message; status.Foreground=Colors.Lanes[1]; }
                 catch (Exception)
                 {
-                    status.Text = T("Could not copy or save. Check the destination and try again.", "复制或保存失败，请检查目标后重试。");
-                    status.Foreground = Art.Dark[3];
+                    status.Text=T("Could not copy or save. Check the destination and try again.","复制或保存失败，请检查目标后重试。");
+                    status.Foreground=Colors.Lanes[3];
                 }
             };
-            actions.Children.Add(ButtonFor(T("Copy text", "复制文字"), true, () =>
-                perform(() => Clipboard.SetText(w.Summary(slice)), T("Summary and code copied.", "已复制摘要和回放码。"))));
-            actions.Children.Add(ButtonFor(T("Copy code", "复制回放码"), false, () =>
-                perform(() => Clipboard.SetText(slice.Code), T("Code copied.", "已复制回放码。"))));
-            actions.Children.Add(ButtonFor(T("Copy image", "复制图片"), false, () =>
-                perform(() => Clipboard.SetImage(ShareCard.ImageOf(slice, w)), T("Image copied.", "已复制图片。"))));
-            actions.Children.Add(ButtonFor(T("Save PNG", "保存 PNG"), false, delegate
+            actions.Children.Add(ButtonFor(T("Copy text","复制文字"),"document",true,() =>
+                perform(() => Clipboard.SetText(w.Summary(slice)),T("Summary and code copied.","已复制摘要和回放码。"))));
+            actions.Children.Add(ButtonFor(T("Copy code","复制回放码"),"copy",false,() =>
+                perform(() => Clipboard.SetText(slice.Code),T("Code copied.","已复制回放码。"))));
+            actions.Children.Add(ButtonFor(T("Copy image","复制图片"),"photo",false,() =>
+                perform(() => Clipboard.SetImage(ShareCard.ImageOf(slice,w)),T("Image copied.","已复制图片。"))));
+            actions.Children.Add(ButtonFor(T("Save PNG","保存 PNG"),"save",false,delegate
             {
-                var save = new SaveFileDialog { FileName = "LastBlip" + (slice.Demo ? "-demo" : "") + ".png",
-                    Filter = "PNG (*.png)|*.png", AddExtension = true, DefaultExt = ".png", OverwritePrompt = true };
-                if (save.ShowDialog(dialog) == true)
-                    perform(() => File.WriteAllBytes(save.FileName, Art.Encode(ShareCard.ImageOf(slice,w))),
-                        T("PNG saved.", "已保存 PNG。"));
+                var save=new SaveFileDialog {FileName="LastBlip"+(slice.Demo ? "-demo" : "")+".png",
+                    Filter="PNG (*.png)|*.png",AddExtension=true,DefaultExt=".png",OverwritePrompt=true};
+                if (save.ShowDialog(Window.GetWindow(page))==true)
+                    perform(() => File.WriteAllBytes(save.FileName,Art.Encode(ShareCard.ImageOf(slice,w))),
+                        T("PNG saved.","已保存 PNG。"));
             }));
-            dialog.ShowDialog();
+            return Body(page,true);
         }
 
         public Slice Read()
         {
-            Slice result = null;
-            var page = new StackPanel { Width = 480 };
-            var dialog = Panel(T("Read a replay code", "读取回放码"), page);
-            page.Children.Add(Note(T("Paste a LastBlip code", "粘贴 LastBlip 回放码"), true));
-            page.Children.Add(Note(T("Only relative times, event types and aliases can be shown. This is a report from someone else, not verified evidence.",
-                "只会显示相对时间、事件类型和代号。回放内容来自分享者，不能验证其真实性。")));
-            var input = new TextBox { Height = 96, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 2048,
-                Padding = new Thickness(8), BorderBrush = Art.Line, Margin = new Thickness(0,12,0,0),
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Foreground = Art.Ink };
-            System.Windows.Automation.AutomationProperties.SetName(input, T("Replay code", "回放码"));
-            page.Children.Add(input);
-            var note = Note(T("You can also paste the whole text summary.", "也可以粘贴完整的文字摘要。"));
+            Slice result=null;
+            var view=ReaderView(s=>result=s);
+            Present(T("Read a replay code","读取回放码"),view);
+            return result;
+        }
+        internal Border ReaderView(Action<Slice> open)
+        {
+            var page=new StackPanel {Width=482};
+            page.Children.Add(Heading(T("Paste a replay code","粘贴回放码"),"code"));
+            page.Children.Add(Note(T("Open an LB1 or LB2 code, or paste the full text summary. Only relative times, event types and aliases are shown.",
+                "支持 LB1 和 LB2，也可以粘贴完整的文字摘要。回放只显示相对时间、事件类型和代号。")));
+            var input=new TextBox {Height=110,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MaxLength=2048,
+                Padding=new Thickness(10),BorderThickness=new Thickness(0),Background=Brushes.Transparent,
+                FontFamily=new FontFamily("Consolas, Microsoft YaHei UI"),FontSize=14,CaretBrush=Colors.Accent,
+                VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Foreground=Colors.Ink};
+            AutomationProperties.SetName(input,T("Replay code","回放码"));
+            var field=new Border {Margin=new Thickness(0,15,0,3),BorderBrush=Colors.Scroll,BorderThickness=new Thickness(1.5),
+                Background=Colors.Panel,CornerRadius=new CornerRadius(8),Child=input};
+            input.IsKeyboardFocusedChanged+=delegate { field.BorderBrush=input.IsKeyboardFocused ? Colors.Accent : Colors.Scroll; };
+            page.Children.Add(field);
+            string warning=T("The sender supplied this data. Its accuracy cannot be verified.",
+                "数据由分享者提供，无法验证其真实性。");
+            var note=Note(warning);
             page.Children.Add(note);
-            var actions = Actions();
-            actions.Children.Add(ButtonFor(T("Open replay", "查看回放"), true, delegate
+            input.TextChanged+=delegate { note.Text=warning; note.Foreground=Colors.Muted; };
+            Action submit=delegate
             {
-                if (Slice.TryPaste(input.Text, out result)) dialog.Close();
+                Slice result;
+                if (Slice.TryPaste(input.Text,out result))
+                {
+                    open(result);
+                    var dialog=Window.GetWindow(page);
+                    if (dialog!=null) dialog.Close();
+                }
                 else
                 {
-                    note.Foreground = Art.Dark[3];
-                    note.Text = T("Invalid code. Check the last line starts with LB1 or LB2 and is complete.", "回放码无效，请检查最后一行是否以 LB1 或 LB2 开头且完整。");
+                    note.Foreground=Colors.Lanes[3];
+                    note.Text=T("Check the last line. It must start with LB1 or LB2 and be complete.",
+                        "最后一行应是以 LB1 或 LB2 开头的完整回放码。");
+                    input.Focus();
                 }
-            }));
-            actions.Children.Add(ButtonFor(T("Try a sample", "填入示例"), false, delegate
+            };
+            input.PreviewKeyDown+=delegate(object sender,KeyEventArgs e) {
+                if (e.Key==Key.Enter && Keyboard.Modifiers==ModifierKeys.Control) { e.Handled=true; submit(); }
+            };
+            var actions=Actions();
+            var read=ButtonFor(T("Open replay","查看回放"),"demo",true,submit);
+            read.ToolTip="Ctrl + Enter";
+            actions.Children.Add(read);
+            actions.Children.Add(ButtonFor(T("Try a sample","填入示例"),"repeat",false,delegate
             {
-                var group = Demo.Patterns().Ordered()[0];
-                input.Text = group.Export(group.Latest,true).Code;
+                var group=Demo.Patterns().Ordered()[0];
+                input.Text=group.Export(group.Latest,true).Code;
+                input.Focus(); input.SelectAll();
             }));
             page.Children.Add(actions);
-            dialog.Loaded += delegate { input.Focus(); };
-            dialog.ShowDialog();
-            return result;
+            page.Loaded+=delegate { input.Focus(); };
+            return Body(page);
         }
 
         public void Help(string sensorStatus)
         {
-            var page = new StackPanel { Width = 525 };
-            var dialog = Panel(T("How it works", "使用说明"), page);
-            page.Children.Add(Note(T("Catch the next interruption", "记录下一次异常"), true));
-            page.Children.Add(Note(T("Start first, then hide to the tray. Ctrl + Shift + F8 silently pins up to 60 seconds. Press again to replace it. If the shortcut is busy, use the tray menu. Click the tray icon to review. Closing the window exits.",
+            Present(T("How it works","使用说明"),HelpView(sensorStatus));
+        }
+        internal Border HelpView(string sensorStatus)
+        {
+            var page=new StackPanel {Width=545};
+            page.Children.Add(Heading(T("Review the last minute","回看最近一分钟"),"timeline"));
+            var text=new StackPanel {Margin=new Thickness(0,0,10,0)};
+            page.Children.Add(new ScrollViewer {Content=text,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
+                VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Max(250,SystemParameters.WorkArea.Height-265)});
+            text.Children.Add(Note(T("Start first, then hide to the tray. Ctrl + Shift + F8 silently pins up to 60 seconds. Press again to replace it. The tray menu also works. Click the tray icon to review. Closing the window exits.",
                 "提前启动，收至系统托盘。按 Ctrl + Shift + F8 静默固定最近最多 60 秒，再按一次会替换。若快捷键被占用，可用托盘右键菜单。点托盘图标查看。关闭窗口即退出。")));
-            page.Children.Add(Note(T("Catch it without the shortcut", "来不及按快捷键时"), true));
-            page.Children.Add(Note(T("Repeats can keep event clips for a one-hour watch. Each may contain all four tracks within ±2 seconds. Up to 12 groups of 8 clips expire one hour after stopping. Sleep stops the watch. Clear or pause to remove the clips and your pin.",
-                "开启重复观察后，1 小时内自动保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。电脑睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
-            page.Children.Add(Note(T("What the marks mean", "标记代表什么"), true));
-            page.Children.Add(Note(T("Focus tracks changes between foreground processes. It cannot tell manual switching from focus theft. Sound samples playback meters on the default multimedia output. Quiet or brief sounds and other outputs can be missed. A meter reading does not prove audibility.",
+            text.Children.Add(Note(T("Select a mark or event to pin it. Zoom to ±2 s for the fine timing. The shaded bands connect matching foreground changes. Return to live to release the pin.",
+                "点选标记或记录即可固定片段，切到「前后 2 秒」可看清时间差。焦点轨道的色带连接相邻且匹配的切换。返回实时会释放固定片段。")));
+            text.Children.Add(Note(T("Catch repeats","来不及按快捷键时"),true));
+            text.Children.Add(Note(T("Repeats can save clips from all four tracks within ±2 seconds of a trigger for an hour. Up to 12 groups of 8 clips expire one hour after stopping. Sleep stops the watch. Clear or pause to remove the clips and your pin.",
+                "重复观察会在一小时内保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
+            text.Children.Add(Note(T("Read the four tracks","如何读懂四条轨道"),true));
+            text.Children.Add(Note(T("Focus records foreground process changes. It cannot tell a manual switch from focus theft. Sound measures playback levels on the default multimedia output. Quiet or brief sounds and other outputs may be missed. A reading cannot prove audibility.",
                 "焦点表示前台进程变化，不能判断是否人为。声音来自默认多媒体输出的播放电平，可能漏掉短促、微弱或走其他输出的声音。读到电平不等于实际听到。")));
-            page.Children.Add(Note(T("Output checks the default playback device about every 400 ms. USB tracks interface arrivals and removals by model. Same-model devices can look identical. Timing is approximate and cannot establish cause.",
+            text.Children.Add(Note(T("Output checks the default playback device about every 400 ms. USB tracks interface arrivals and removals by model. Identical models can look alike. Timing is approximate and cannot establish cause.",
                 "约每 400 毫秒检查默认播放设备。USB 按型号记录设备接口的出现与消失，同型号无法区分。时间是近似值，不能据此断定原因。")));
-            page.Children.Add(Note(T("What stays on this PC", "本机保留什么"), true));
-            page.Children.Add(Note(T("Up to 512 recent events and one pinned minute stay in memory. Selecting a live row pins it. Back to live drops the pin. Pause & clear stops watching. No screenshots, recordings, key logging or uploads. Preview exports before sharing. Clipboard sync depends on your Windows settings.",
-                "内存中最多保留最近 512 条变化和一个固定片段。点实时记录会固定，返回实时会释放片段。暂停并清空会停止观察。不截屏、不录音、不记录按键、不上传。请先预览再分享，剪贴板同步取决于 Windows 设置。")));
-            page.Children.Add(Note(sensorStatus));
-            var buttons = Actions();
-            buttons.Children.Add(ButtonFor(T("Got it", "知道了"), true, dialog.Close));
-            page.Children.Add(buttons);
-            dialog.ShowDialog();
+            text.Children.Add(Note(T("What stays on this PC","本机保留什么"),true));
+            text.Children.Add(Note(T("Up to 512 recent events and one pinned minute stay in memory. Pause & clear stops watching. No screenshots, recordings, key logging or uploads. Check the preview before sharing. Windows settings control clipboard sync.",
+                "内存中最多保留最近 512 条变化和一个固定片段。暂停并清空会停止观察。不截屏、不录音、不记录按键、不上传。请先预览再分享，剪贴板同步取决于 Windows 设置。")));
+            var actions=new DockPanel {Margin=new Thickness(0,18,0,0)};
+            var done=ButtonFor(T("Got it","知道了"),null,true,delegate {Window.GetWindow(page).Close();});
+            DockPanel.SetDock(done,Dock.Right); actions.Children.Add(done);
+            var state=Note(sensorStatus);
+            state.FontSize=13; state.VerticalAlignment=VerticalAlignment.Center; state.Margin=new Thickness(0,0,14,0);
+            actions.Children.Add(state);
+            page.Children.Add(actions);
+            return Body(page);
         }
     }
 }

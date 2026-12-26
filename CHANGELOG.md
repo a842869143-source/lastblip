@@ -1,5 +1,15 @@
 # Releases
 
+## 0.3.0
+
+- Switch between a [one-minute timeline](docs/images/demo-en.png) and [two seconds on each side of a selection](docs/images/zoom-en.png). Choosing a live mark pins the minute. Inspect nearby changes without losing the surrounding event list.
+- Filter four tracks in the sidebar. Hover over a row to locate it on the timeline, or reverse the order while keeping the selection.
+- Compare the time away and the gaps between [repeated focus changes](docs/images/repeat-night-en.png) in one view.
+- Use a [dark](docs/images/night-en.png) or light window. On launch LastBlip reads the Windows app theme. A manual switch lasts until exit. No settings are written.
+- Preview a new masked PNG with the selected capture highlighted. The offline reader supports both themes, clickable marks and Ctrl + Enter. Existing LB1 and LB2 codes still work.
+
+The portable executable remains unsigned. Capture rules, retention limits and the replay format are unchanged.
+
 ## 0.2.0
 
 - Choose **Repeats** to retain short clips for a one-hour watch. Trigger on a quick focus return, a switch away from a selected app, a USB disconnect, a default output change or an optional playback level rise.
