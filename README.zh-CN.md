@@ -1,9 +1,9 @@
 <p align="center">
   <picture>
-    <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/keys-mobile-dark.webp">
-    <source media="(max-width: 640px)" srcset="docs/images/keys-mobile-light.webp">
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/keys-dark.webp">
-    <img src="docs/images/keys-light.webp" width="100%" alt="LastBlip · Ctrl + Shift + F8">
+    <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/keys-mobile-dark.webp">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/keys-mobile-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/keys-dark.webp">
+    <img src="https://a842869143-source.github.io/lastblip/images/keys-light.webp" width="100%" alt="LastBlip · Ctrl + Shift + F8">
   </picture>
 </p>
 
@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420"><img src="docs/images/play-zh.svg" alt="在线回放 420 毫秒的切窗示例" width="192"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420"><img src="https://a842869143-source.github.io/lastblip/images/play-zh.svg" alt="在线回放 420 毫秒的切窗示例" width="192"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
 </p>
 
 <p align="center">
@@ -26,8 +26,8 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420">
     <picture>
-      <source media="(max-width: 640px)" srcset="docs/images/trace-mobile-zh.svg">
-      <img src="docs/images/trace-zh.svg" width="100%" alt="虚构示例。耳机断开，输出转到扬声器，系统声音电平升高，Overlay 切到前台 420 毫秒后回到游戏。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/trace-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/trace-zh.svg" width="100%" alt="虚构示例。耳机断开，输出转到扬声器，系统声音电平升高，Overlay 切到前台 420 毫秒后回到游戏。">
     </picture>
   </a>
 </p>
@@ -44,11 +44,11 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行，不截屏、不录音、不
 
 <p align="center">
   <picture>
-    <source media="(max-width: 640px)" srcset="docs/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/night-zh.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-zh.png">
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tour-night-zh.gif">
-    <img src="docs/images/tour-zh.gif" width="100%" alt="Windows 版演示。放大到切窗前后两秒，比较四次捕获，再分享选中的片段和间隔。">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif" width="100%" alt="Windows 版演示。放大到切窗前后两秒，比较四次捕获，再分享选中的片段和间隔。">
   </picture>
 </p>
 <p align="center"><sub>Windows v0.3.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
@@ -68,8 +68,8 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行，不截屏、不录音、不
 <p align="center">
   <a href="docs/images/timing-zh.png">
     <picture>
-      <source media="(max-width: 640px)" srcset="docs/images/aliases-mobile-zh.svg">
-      <img src="docs/images/aliases-zh.svg" width="100%" alt="本机显示 OrbitRacer 和 Overlay，分享后分别显示应用 A 和应用 B。切换仍相隔 420 毫秒。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/aliases-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/aliases-zh.svg" width="100%" alt="本机显示 OrbitRacer 和 Overlay，分享后分别显示应用 A 和应用 B。切换仍相隔 420 毫秒。">
     </picture>
   </a>
 </p>

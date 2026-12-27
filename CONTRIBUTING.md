@@ -8,6 +8,8 @@ The [casebook](docs/cases.md) separates public symptom reports, fictional replay
 
 Open [docs/index.html](docs/index.html) in a browser to preview the four fictional cases. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout.
 
+The README images use this repository's Pages URLs so GitHub can cache them through its image proxy. Keep the files in `docs/images/` and link to the published URL, never to a generated proxy URL. The Node.js checks resolve each image back to its source, including filename case.
+
 Keep this page limited to demo cases. Private codes belong in the offline reader. Run the Node.js checks below after changing either set of samples. Check narrow screens, keyboard navigation, playback, language switching and the manual copy fallback in a browser.
 
 ## Local build

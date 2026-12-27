@@ -62,12 +62,18 @@ console.log('PASS: 300 LB1 clips and 400 LB2 series matched Windows exports. 4 d
 
 // GitHub serves case-sensitive paths even when the local Windows checkout does not.
 const path = require('node:path').posix;
+const site = fs.readFileSync('docs/index.html','utf8');
+const demoUrl = new URL(site.match(/<meta property="og:url" content="([^"]+)"/)[1]);
+const artwork = new URL('images/', demoUrl).href;
 function checkGuide(file) {
     const guide = fs.readFileSync(file, 'utf8');
     const links = guide.matchAll(/(?:\b(?:href|src|srcset)="|\]\()([^"()\s]+)/g);
     for (const [, link] of links) {
-        if (/^(https?:|#)/.test(link)) continue;
-        const target = path.join(path.dirname(file), link.split('#')[0]);
+        const hosted = link.startsWith(artwork);
+        if (!hosted && /^(https?:|#)/.test(link)) continue;
+        const target = hosted
+            ? path.join('docs/images', link.slice(artwork.length))
+            : path.join(path.dirname(file), link.split('#')[0]);
         let dir = '.';
         for (const entry of target.split('/')) {
             assert.ok(entry !== '..' && fs.readdirSync(dir).includes(entry), file + ' -> ' + link);
@@ -87,7 +93,6 @@ for (const [en, zh] of [['README.md','README.zh-CN.md'], ['docs/cases.md','docs/
 console.log('PASS: links, image variants and bilingual replay codes in both READMEs and case guides.');
 
 // The public demo offers only named samples. The offline reader accepts user input.
-const site = fs.readFileSync('docs/index.html','utf8');
 const demo = fs.readFileSync('docs/demo.js','utf8');
 const samples = [...demo.matchAll(/id: '([a-z]+)', code: '([^']+)'/g)];
 assert.deepEqual(samples.map(([,id])=>id), ['switch','repeat','usb','sound']);
@@ -108,13 +113,14 @@ for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
     assert.ok(fs.statSync('docs/' + src[1]).isFile(),src[1]);
 }
 console.log('PASS: all four public examples match the offline reader.');
+
 // A renamed example or a stale timestamp would silently open the wrong moment.
-const demoUrl = new URL(site.match(/<meta property="og:url" content="([^"]+)"/)[1]);
 const sceneEvents = new Map(samples.map(([,id,code]) => [id, api.parseSlice(code).events]));
 for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
     const guide = fs.readFileSync(file,'utf8');
     const linked = new Set();
     for (const [href] of guide.matchAll(/https:\/\/[^\s"<>)]*github\.io\/[^\s"<>)]*/g)) {
+        if (href.startsWith(artwork)) continue; // Checked against the local Pages source above.
         const url = new URL(href);
         assert.equal(url.origin + url.pathname, demoUrl.href, href);
         const [lang, id, ms, ...extra] = url.hash.slice(1).split('/');
@@ -130,7 +136,7 @@ for (const [,asset] of css.matchAll(/url\("(images\/[^"]+)"\)/g)) {
     assert.ok(fs.statSync('docs/' + asset).isFile(),asset);
 }
 const share = new URL(site.match(/<meta property="og:image" content="([^"]+)"/)[1]);
-assert.ok(share.href.startsWith(demoUrl.href + 'images/'));
+assert.ok(share.href.startsWith(artwork));
 const card = fs.readFileSync('docs/' + share.href.slice(demoUrl.href.length));
 assert.ok(card.length < 1000000);
 assert.equal(card.toString('ascii',1,4),'PNG');

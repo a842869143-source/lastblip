@@ -1,9 +1,9 @@
 <p align="center">
   <picture>
-    <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/keys-mobile-dark.webp">
-    <source media="(max-width: 640px)" srcset="docs/images/keys-mobile-light.webp">
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/keys-dark.webp">
-    <img src="docs/images/keys-light.webp" width="100%" alt="LastBlip · Ctrl + Shift + F8">
+    <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/keys-mobile-dark.webp">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/keys-mobile-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/keys-dark.webp">
+    <img src="https://a842869143-source.github.io/lastblip/images/keys-light.webp" width="100%" alt="LastBlip · Ctrl + Shift + F8">
   </picture>
 </p>
 
@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420"><img src="docs/images/play-en.svg" alt="Replay a fictional 420 ms focus switch in your browser" width="192"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420"><img src="https://a842869143-source.github.io/lastblip/images/play-en.svg" alt="Replay a fictional 420 ms focus switch in your browser" width="192"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
 </p>
 
 <p align="center">
@@ -26,8 +26,8 @@
 <p align="center">
   <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420">
     <picture>
-      <source media="(max-width: 640px)" srcset="docs/images/trace-mobile-en.svg">
-      <img src="docs/images/trace-en.svg" width="100%" alt="Fictional demo. A headset disconnects, output moves to speakers, the system sound level rises, and Overlay takes focus for 420 ms.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/trace-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/trace-en.svg" width="100%" alt="Fictional demo. A headset disconnects, output moves to speakers, the system sound level rises, and Overlay takes focus for 420 ms.">
     </picture>
   </a>
 </p>
@@ -44,11 +44,11 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 
 <p align="center">
   <picture>
-    <source media="(max-width: 640px)" srcset="docs/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/night-en.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-en.png">
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tour-night-en.gif">
-    <img src="docs/images/tour-en.gif" width="100%" alt="Windows demo. Zoom in on a switch, compare four captures and share one clip with its intervals.">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif" width="100%" alt="Windows demo. Zoom in on a switch, compare four captures and share one clip with its intervals.">
   </picture>
 </p>
 <p align="center"><sub>Windows v0.3.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
@@ -68,8 +68,8 @@ Choose **Share safely** and [check the preview](docs/images/timing-en.png). App 
 <p align="center">
   <a href="docs/images/timing-en.png">
     <picture>
-      <source media="(max-width: 640px)" srcset="docs/images/aliases-mobile-en.svg">
-      <img src="docs/images/aliases-en.svg" width="100%" alt="OrbitRacer and Overlay become App A and App B. The time between switches stays at 420 ms.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/aliases-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/aliases-en.svg" width="100%" alt="OrbitRacer and Overlay become App A and App B. The time between switches stays at 420 ms.">
     </picture>
   </a>
 </p>
