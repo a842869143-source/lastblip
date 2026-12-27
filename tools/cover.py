@@ -1,15 +1,38 @@
-# Original LastBlip cover. Build the four event rails and the raised pulse from geometry.
-# Blender 5.2, project root. Repeat with dark for the night version.
-# blender -b --factory-startup -t 8 -P tools/cover.py -- light
-import bpy as b, math, sys, re
-from mathutils import Vector
-from math import cos,sin,pi
+"""Render LastBlip's shortcut and the measured interval from the example replay.
+
+blender -b --factory-startup -t 8 -P tools/cover.py -- light [mobile] [preview]
+Use dark for the second palette. Add pad for the demo page or use dark social for Open Graph. Preview writes to build/ only.
+"""
+import math
+import re
+import sys
+from math import cos, pi, radians, sin
 from pathlib import Path
-args=sys.argv[sys.argv.index('--')+1:]
-if not b.app.background or args not in (['light'], ['dark']):
+
+import bpy as b
+from mathutils import Vector
+
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+if not b.app.background or not args or args[0] not in ('light', 'dark'):
     raise SystemExit('Run in Blender background mode with light or dark.')
-dark=args[0]=='dark'
-width,spp=1848,36
+dark = args[0] == 'dark'
+mobile = 'mobile' in args
+preview = 'preview' in args
+social = 'social' in args
+standalone = 'pad' in args
+if sum((standalone, mobile, social)) > 1 or set(args[1:]) - {'mobile', 'social', 'pad', 'preview'}:
+    raise SystemExit('Choose one of mobile, social, pad or the default desktop layout.')
+root = Path(__file__).resolve().parent.parent
+stem = ('keys-mobile-' if mobile else 'keys-') + args[0]
+width = (540 if preview else 1080) if mobile else (1000 if preview else 2160)
+if social:
+    width = 800 if preview else 1280
+    stem = 'lastblip'
+if standalone:
+    width = 528 if preview else 1056
+    stem = 'pad-' + args[0]
+ratio = 1.76 if standalone else (2 if social else (1.48 if mobile else 3))
+spp = 10 if preview else 56
 b.ops.wm.read_factory_settings(use_empty=True)
 scene=b.context.scene
 scene.render.engine='CYCLES'
@@ -20,17 +43,17 @@ scene.cycles.transmission_bounces=5
 scene.cycles.diffuse_bounces=3
 scene.cycles.sample_clamp_indirect=3.8
 scene.render.resolution_x=width
-scene.render.resolution_y=round(width/3.08)
+scene.render.resolution_y=round(width/ratio)
 scene.render.resolution_percentage=100
-scene.render.film_transparent=False
-scene.render.image_settings.file_format='WEBP'
-scene.render.image_settings.color_mode='RGB'
+scene.render.film_transparent=not social
+scene.render.image_settings.file_format='PNG' if social else 'WEBP'
+scene.render.image_settings.color_mode='RGB' if social else 'RGBA'
 scene.render.image_settings.color_depth='8'
 scene.render.image_settings.quality=95
-scene.render.filepath=str(Path(__file__).resolve().parent.parent/'docs'/'images'/('cover-'+args[0]+'.webp'))
+scene.render.filepath = str((root / ('build' if preview else 'docs/images')) / (stem + ('.png' if social else '.webp')))
 scene.view_settings.view_transform='Standard'
 scene.view_settings.look='None'
-scene.view_settings.exposure=-.85 if dark else -1.0
+scene.view_settings.exposure = -1.15
 def col(rgb):
     f=lambda a: ((a/255+.055)/1.055)**2.4 if a>10 else a/255/12.92
     return tuple(f(int(rgb[i:i+2],16)) for i in range(0,6,2))
@@ -73,12 +96,6 @@ def rnd(name,x,y,z,w,h,d,r,m,bevel=.018,rot=(0,0,0)):
             t=a+pi/2*j/11
             pts.append((cx+r*cos(t),cy+r*sin(t)))
     return poly(name,pts,d,(x,y,z),rot,m,bevel)
-def bead(name,x,y,z,r,m):
-    b.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=28,radius=r,location=(x,y,z))
-    o=b.context.object
-    o.name=name
-    b.ops.object.shade_smooth()
-    return paint(o,m)
 def light(loc,dim,power,rgb,target=(2,0,0),sy=None):
     d=b.data.lights.new('Softbox','AREA')
     d.energy=power
@@ -97,62 +114,17 @@ def attach(o,parent):
 world=b.data.worlds.new("Blue hour" if dark else "Day")
 scene.world=world
 bg=world.node_tree.nodes.get('Background')
-bg.inputs[0].default_value=(*col('616FDA' if dark else 'DDEFFF'),1)
-bg.inputs[1].default_value=.22 if dark else .65
+bg.inputs[0].default_value=(*col('859CC5' if dark else 'EBF2FF'),1)
+bg.inputs[1].default_value=.38 if dark else .84
 cam=b.data.cameras.new("Orthographic")
 cam.type='ORTHO'
-cam.ortho_scale=16
+cam.ortho_scale=10.8 if mobile else 16
 cam.clip_end=120
 camera=b.data.objects.new('Camera',cam)
 camera.location=(0,0,20)
 b.context.collection.objects.link(camera)
 scene.camera=camera
-# A porcelain base with the four sensor lanes swept beneath the switch.
-base=material('Desk','101E47' if dark else 'DAE8FA',.06,.54,0,.025)
-b.ops.mesh.primitive_plane_add(size=100,location=(0,0,-1.19))
-paint(b.context.object,base)
-tints=['459CFF','1CEDBF','C19BFF','FFA34A']
-keys=[material('color '+str(i),h,.19,.20,.06,.28,.54 if dark else .035) for i,h in enumerate(tints)]
-wire=material('Inset','244674' if dark else 'A6C3EC',.42,.26,0,.13)
-stroke=material('inlay','678BCD' if dark else 'F7FFFF',.4,.26,0,.18)
-body=material('Housing','133AAA',.28,.22,0,.3)
-face=material('Enamel','215BEA',.22,.225,0,.4,.05)
-edge=material('Edge','7FABFF',.55,.155,0,.28)
-glass=material('Acrylic','638CFF' if dark else '9ABBFF',.14,.17,.51,.42)
-ivory=material('Pulse','F8FCFF',.08,.17,0,.24,1.05 if dark else .55)
-mint=material('Time','45FFCE',.05,.155,.11,.4,.6 if dark else .3)
-def lanept(u,v):
-    return (3.9+u*cos(theta)-v*sin(theta), -.32+u*sin(theta)+v*cos(theta))
-theta=math.radians(22)
-for i,offset in enumerate([1.32,.44,-.44,-1.32]):
-    px,py=lanept(0,offset)
-    # cut rails on the diagonal
-    rnd('rail',px,py,-1.15,35,.104,.076,.042,wire,.015,(0,0,theta))
-    rnd('glint',px,py,-1.102,35,.018,.019,.008,stroke,.005,(0,0,theta))
-    for t in [[-3.45,-4.36,-3.1,-5.4][i], [2.59,3.59,2.6,3.03][i]]:
-        x,y=lanept(t,offset)
-        if i==1:
-            bead('Peak',x,y,-.83,.33,keys[i])
-        elif i==3:
-            verts=[(.46*cos(a),.46*sin(a)) for a in [pi/2,7*pi/6,11*pi/6]]
-            poly('USB',verts,.23,(x,y,-1.047),(0,0,theta-.14),keys[i],.064)
-        else:
-            rnd('Output' if i==2 else 'Focus',x,y,-.99,.55,.55,.32,.098,keys[i],.056,(0,0,theta+(pi/4 if i==2 else 0)))
-    for j in range(-14,8):
-        x,y=lanept(j*.74,offset)
-        rnd('Interval',x,y,-1.085,.026,.19,.025,.009,stroke,.003,(0,0,theta))
-# Tablet with the actual LastBlip pulse.
-pivot=b.data.objects.new('LastBlip',None)
-b.context.collection.objects.link(pivot)
-pivot.location=(3.53,.01,.32)
-pivot.rotation_euler=tuple(math.radians(x) for x in (23,-23,-11))
-def tile(z,size,h,r,m,bv):
-    return attach(rnd('Tile',0,0,z,size,size,h,r,m,bv),pivot)
-tile(-.32,3.44,.16,.84,glass,.065)
-tile(-.105,3.32,.24,.84,body,.08)
-tile(.064,3.33,.124,.84,edge,.043)
-tile(.21,3.32,.28,.83,face,.118)
-# Extruded pulse stroke, with rounded bevel and joins.
+
 wave=[(-1.15,0),(-.66,0),(-.29,.878),(.16,-.83),(.536,.29),(.78,0),(1.103,0)]
 def outline(line,half):
     points=[Vector(v) for v in line]
@@ -171,19 +143,7 @@ def outline(line,half):
         if angle>0:arc(points[i],previous,angle)
         else:side.append(points[i]+(previous+nxt)*half/(1+previous.dot(nxt)))
     return side
-wave_pts=outline(wave,.144)+outline(wave[::-1],.144)
-attach(poly('Pulse',wave_pts,.165,(0,0,.442),(0,0,0),ivory,.033),pivot)
-attach(bead('Time dot',1.08,0,.529,.318,mint),pivot)
-if dark:
-    light((-2,3,9),5.5,950,'AEC7FF',(3,1,0))
-    light((8,3,6),4.5,1300,'6DA5FF',(4,0,0),1.8)
-    light((3,-5,3),5,430,'427EFF',(4,0,0),1.0)
-    light((.3,1,2.4),3,120,'64E5FF',(3,1,0),.6)
-else:
-    light((-2,4,10),6.2,1510,'FEFFFF')
-    light((10,2,7),5.5,1040,'BCDFFF',(5,0,0),1.8)
-    light((3,-6,5),6,410,'90ADFF',(4,0,0),1.0)
-    light((-7,0,5),9,490,'FFFFFF',(-6,0,0))
+
 def ink(hex):
     v=b.data.materials.new('Letterpress')
     g=v.node_tree
@@ -240,7 +200,190 @@ M436 27 L456 27 L456 36 C461 29 469 25 479 25 C499 25 513 41 513 64 C513 86 499 
 M456 63 C456 75 463 83 474 83 C485 83 492 75 492 63 C492 52 484 44 474 44 C463 44 456 52 456 63 Z
 """
 dot="M399 5 C399 -2 404 -7 411.5 -7 C419 -7 424 -2 424 5 C424 12 419 17 411.5 17 C404 17 399 12 399 5 Z"
-x,y,scale=-6.92,.80,.01135
-facepath(lettering,ink('F7FCFF' if dark else '112849'),scale,x,y)
-facepath(dot,ink('54EAC3' if dark else '1260E8'),scale,x,y)
+
+
+# A low-profile, three-key macro pad. Rounded rings form the change in
+# section between its support skirt, chamfered sides and crown.
+def ring_mesh(name, rings, mat, parent, center=(0,0,0)):
+    vertices, faces = [], []
+    segments = 16
+    n = segments * 4
+    for level, (w, h, r, z) in enumerate(rings):
+        for corner in range(4):
+            cx = (w/2-r) * (1 if corner in (0,3) else -1)
+            cy = (h/2-r) * (1 if corner < 2 else -1)
+            for k in range(segments):
+                a = (corner + k/(segments-1)) * pi/2
+                vertices.append((cx+r*cos(a), cy+r*sin(a), z))
+        if level == 0:
+            faces.append(tuple(reversed(range(n))))
+        else:
+            base = (level - 1) * n
+            for k in range(n):
+                i, j = base+k, base+(k+1)%n
+                faces.append((i, j, j+n, i+n))
+    faces.append(tuple(range(len(vertices)-n,len(vertices))))
+    mesh = b.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    for f in mesh.polygons:
+        f.use_smooth = f.index not in (0, len(faces)-1)
+    obj = b.data.objects.new(name, mesh)
+    b.context.collection.objects.link(obj)
+    obj.location = center
+    return attach(paint(obj, mat), parent)
+
+
+def texture(m, scale, strength, distance):
+    g = m.node_tree
+    noise = g.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = scale
+    noise.inputs['Detail'].default_value = 2
+    coord = g.nodes.new('ShaderNodeTexCoord')
+    bump = g.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = strength
+    bump.inputs['Distance'].default_value = distance
+    g.links.new(coord.outputs['Object'], noise.inputs['Vector'])
+    g.links.new(noise.outputs['Fac'], bump.inputs['Height'])
+    g.links.new(bump.outputs['Normal'], g.nodes['Principled BSDF'].inputs['Normal'])
+    return m
+
+
+def font(name):
+    f = Path('C:/Windows/Fonts', name + '.ttf')
+    if not f.is_file():
+        raise FileNotFoundError(f'Render on Windows with {f.name} installed.')
+    return b.data.fonts.load(str(f))
+
+
+def legend(text, x, y, z, height, face, m, parent=None):
+    c = b.data.curves.new(text,'FONT')
+    c.font = face
+    c.body = text
+    c.resolution_u = 24
+    o = b.data.objects.new(text,c)
+    b.context.collection.objects.link(o)
+    b.context.view_layer.update()
+    bounds = [Vector(v) for v in o.bound_box]
+    factor = height / o.dimensions.y
+    dx, dy, _ = sum(bounds,Vector()) * (factor/8)
+    o.scale = (factor,)*3
+    o.location = (x-dx, y-dy, z)
+    paint(o,m)
+    if not parent:
+        o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    return attach(o,parent)
+
+
+def graphic(o):
+    o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    return o
+
+
+def pad(x,y,z,w,h,d,r,m,bevel):
+    return attach(rnd('Plate',x,y,z,w,h,d,r,m,bevel),pivot)
+
+
+def cap(x, width, mat, label, pigment, level=0):
+    w, h = width, 2.13
+    crown = 1.23 + level
+    rings = [(w-2*cut, h-2*cut, r, height+level) for cut,r,height in [
+        (.085,.22,.38),(.037,.227,.393),(.009,.23,.419),(0,.232,.451),
+        (.008,.23,.518),(.128,.266,1.10),(.143,.282,1.15),(.16,.288,1.18),
+        (.183,.284,1.201),(.216,.27,1.218),(.252,.24,1.228),(.287,.218,1.23),
+        (.31,.20,1.23)]]
+    pad(x,0,.35,w-.28,h-.28,.36,.19,switch,.048)
+    ring_mesh(label,rings,mat,pivot,(x,0,0))
+    if label == 'F8':
+        legend(label,x,-.411,crown+.002,.433,regular,pigment,pivot)
+        stroke = [(a*.37, b*.37) for a,b in wave]
+        path = outline(stroke,.055) + outline(stroke[::-1],.055)
+        attach(poly('LastBlip',path,.012,(x,.297,crown+.001),(0,0,0),pigment,.002),pivot)
+        pad(x+.409,.297,crown+.012,.237,.237,.016,.118,mint,.004)
+    else:
+        legend(label,x,0,crown+.002,.517,regular,pigment,pivot)
+
+regular = font('seguisb')
+mono = font('consolab')
+desk = texture(material('Powder coat','111826' if dark else 'F8FAFF',.06,.62,coat=0),69,.22,.01)
+shell = texture(material('Bead blasted aluminum','8296AE' if dark else '63738A',.64,.36,coat=.05),120,.19,.01)
+chrome = material('Diamond cut edge','78859B' if dark else 'EFF5FF',.73,.21)
+switch = material('Stem','0A0F1A',.04,.54,coat=.03)
+gasket = material('Gasket','101421' if dark else '425068',.19,.42)
+polymer = texture(material('Double shot PBT','384258' if dark else 'F9F8F7',.035,.37,coat=.04),90,.16,.02)
+blue = texture(material('Ultramarine','164AEC' if dark else '1440EB',.09,.32,coat=.07,emit=.15),85,.14,.018)
+ivory = material('Legends','F6FAFF',.03,.45,coat=.02,emit=.9 if dark else .43)
+graphite = material('Type','152037',.01,.5,coat=0)
+mint = material('Photoluminescent resin','42F3C4',0,.22,emit=1.1)
+
+pivot=b.data.objects.new('Shortcut',None)
+b.context.collection.objects.link(pivot)
+pivot.rotation_euler = tuple(map(radians,(-31,12,23 if social else 13)))
+pivot.location = (-.016,-1.041,-.22) if mobile else (3.51,-.022,-.08)
+pivot.scale = (.983,)*3 if mobile else (.895,)*3
+if social:
+    pivot.scale = (.886,)*3
+    pivot.location = (3.34,.05,.29)
+if standalone:
+    cam.ortho_scale = 8.48
+    camera.location.x = 3.51
+span = cam.ortho_scale
+height = span * scene.render.resolution_y / width
+ground = rnd('Backdrop',0,0,-1.91,span+.02,height+.02,.02,.009 if social else .343,desk,0)
+ground.visible_camera = not standalone
+pad(0,0,-.272,7.86,2.66,.658,.42,shell,.129)
+# The four indicators follow the track colors in the native viewer.
+for i, color in enumerate(('2372FF','21F8CC','B282FE','FF962F')):
+    x = 2.245 + .232*i
+    lightpipe = material('Track indicator',color,rough=.29,emit=1.46)
+    attach(rnd('Inset',x,-1.33,-.29,.158,.158,.026,.078,gasket,.008,(pi/2,0,0)),pivot)
+    attach(rnd('Indicator',x,-1.346,-.29,.124,.124,.018,.061,lightpipe,.005,(pi/2,0,0)),pivot)
+pad(0,0,.021,7.864,2.66,.06,.415,gasket,.018)
+pad(0,0,.105,7.875,2.673,.12,.42,shell,.048)
+pad(0,0,.156,7.80,2.61,.033,.387,chrome,.012)
+pad(0,0,.186,7.754,2.56,.058,.37,shell,.022)
+pad(0,0,.217,7.44,2.288,.055,.303,switch,.022)
+cap(-2.452,2.355,polymer,'Ctrl',ivory if dark else graphite)
+cap(.232,2.82,polymer,'Shift',ivory if dark else graphite)
+cap(2.68,1.90,blue,'F8',ivory)
+if dark:
+    light((-1,5,8),5,750,'D6E5FF',(2,1,0))
+    light((7.5,4.5,3.5),4,820,'779CFF',(4.5,0,0),.82)
+    light((6,-4,4),6,204,'97B3FF',(5,0,0),2.45)
+    light((-.5,-1,1.7),2.5,20,'B2DEFF',(2,-1,0),.44)
+else:
+    light((-3,5,9),3.8,1360,'FFFCF6',(1,1,0))
+    light((9,3,6),6,690,'CADCFF',(5,0,0),1.8)
+    light((2,-6,6),6,325,'D0DEFF',(3,0,0),2.8)
+
+# The pulse timing under the wordmark is a ruler. The marks are 420 ms
+# apart, matching the two focus events encoded in the README.
+headline = ink('F4F8FF' if dark else '10192B')
+accent = ink('5DF4CE' if dark else '204EEE')
+if social:
+    x, y, scale = -6.72, 1.24, .0112
+elif mobile:
+    x, y, scale = -2.924, 2.992, .0114
+else:
+    x, y, scale = -7.036, 1.224, .0116
+if not standalone:
+    facepath(lettering,headline,scale,x,y)
+    facepath(dot,accent,scale,x,y)
+if social:
+    legend('Pin the last minute on Windows',-3.865,-.972,4.02,.301,regular,headline)
+elif not mobile and not standalone:
+    center = x + 252*scale
+    track = ink('A0B2D5' if dark else '657895')
+    def bar(px,py,w,h,m):
+        graphic(rnd('Tick',center+px,py,4,w,h,.001,min(w,h)*.49,m,0))
+    for k in range(-25,26):
+        if abs(k) < 10:
+            continue
+        t = k * .12
+        major = k%5==0
+        bar(t,-.805,.022,.149 if major else .075,track)
+    for sign in (-1,1):
+        bar(sign*1.74,-.885,.042,.395,accent)
+        bar(sign*1.425,-1.063,.672,.035,accent)
+    legend('420 ms',center,-.918,4.02,.325,mono,accent)
 b.ops.render.render(write_still=True)

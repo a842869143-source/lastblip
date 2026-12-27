@@ -108,3 +108,32 @@ for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
     assert.ok(fs.statSync('docs/' + src[1]).isFile(),src[1]);
 }
 console.log('PASS: all four public examples match the offline reader.');
+// A renamed example or a stale timestamp would silently open the wrong moment.
+const demoUrl = new URL(site.match(/<meta property="og:url" content="([^"]+)"/)[1]);
+const sceneEvents = new Map(samples.map(([,id,code]) => [id, api.parseSlice(code).events]));
+for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
+    const guide = fs.readFileSync(file,'utf8');
+    const linked = new Set();
+    for (const [href] of guide.matchAll(/https:\/\/[^\s"<>)]*github\.io\/[^\s"<>)]*/g)) {
+        const url = new URL(href);
+        assert.equal(url.origin + url.pathname, demoUrl.href, href);
+        const [lang, id, ms, ...extra] = url.hash.slice(1).split('/');
+        assert.equal(lang, locale, href);
+        assert.ok(sceneEvents.has(id) && !extra.length, href);
+        if (ms !== undefined) assert.ok(sceneEvents.get(id).some(e => String(e.ms) === ms), href);
+        linked.add(id);
+    }
+    assert.deepEqual(linked, new Set(sceneEvents.keys()), file);
+}
+const css = fs.readFileSync('docs/demo.css','utf8');
+for (const [,asset] of css.matchAll(/url\("(images\/[^"]+)"\)/g)) {
+    assert.ok(fs.statSync('docs/' + asset).isFile(),asset);
+}
+const share = new URL(site.match(/<meta property="og:image" content="([^"]+)"/)[1]);
+assert.ok(share.href.startsWith(demoUrl.href + 'images/'));
+const card = fs.readFileSync('docs/' + share.href.slice(demoUrl.href.length));
+assert.ok(card.length < 1000000);
+assert.equal(card.toString('ascii',1,4),'PNG');
+assert.equal(card.readUInt32BE(16),1280);
+assert.equal(card.readUInt32BE(20),640);
+console.log('PASS: both READMEs point to valid demo events. The site artwork is present.');

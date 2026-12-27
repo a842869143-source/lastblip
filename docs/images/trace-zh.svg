@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 296" width="864" height="296" role="img" aria-labelledby="title desc">
+  <title id="title">一次持续 420 毫秒的切窗</title>
+  <desc id="desc">虚构示例。USB 耳机断开，默认输出切到扬声器，系统声音电平升高。Overlay 从游戏切到前台，420 毫秒后游戏恢复。</desc>
+  <style>
+    text { font: 500 17px "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#eff4ff }
+    .key text { font-weight:600 }
+    .axis text { font: 15px "SFMono-Regular",Consolas,monospace; text-anchor:middle; fill:#acbbd3 }
+    .duration { font: bold 19px "SFMono-Regular",Consolas,monospace; text-anchor:middle; fill:#8fbaff }
+    .marker { stroke:#131d2e; stroke-width:4 }
+    .sweep { opacity:0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .sweep { animation: read 4s linear .45s }
+      @keyframes read {
+        0% { opacity:0; transform:translateX(148px) }
+        6% { opacity:.86 }
+        92% { opacity:.86; transform:translateX(661px) }
+        100% { opacity:0; transform:translateX(661px) }
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2=".55">
+      <stop stop-color="#111824"/><stop offset="1" stop-color="#182640"/>
+    </linearGradient>
+    <linearGradient id="interval" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#508dff" stop-opacity=".4"/><stop offset="1" stop-color="#508dff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="864" height="296" rx="18" fill="url(#surface)"/>
+  <!-- The two-second span runs from -1500 ms to +500 ms at .342 units per millisecond. -->
+  <g fill="none">
+    <path d="M148 38V249M319 38V249M490 38V249M661 38V249M832 38V249" stroke="#35445c"/>
+    <path d="M148 249H832M148 134H832M148 180H832M148 226H832" stroke="#3f506b"/>
+    <path d="M148 246H832" stroke="#647592" stroke-width="6" stroke-dasharray="1 16.1"/>
+    <path d="M148 82H517.36V45H661V82H832" stroke="#85afff" stroke-linejoin="round" stroke-width="2.5"/>
+    <path d="M517.36 83V45H661V83Z" fill="url(#interval)"/>
+  </g>
+  <g class="key">
+    <g transform="translate(28 58)" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M5 14H1V1H17V4M6 6H22V19H6ZM6 10H22" stroke="#80adff"/>
+      <path d="M1 77V81M6 73V85M11 69V89M16 72V86M21 76V82" stroke="#57dec1"/>
+      <path d="M2 126V122a9 9 0 1 1 18 0v4M2 122h5v9H4a2 2 0 0 1-2-2ZM20 122H15v9h3a2 2 0 0 0 2-2Z" stroke="#c1a3ff"/>
+      <path d="M6 165v-7h10v7m-13 0h16v6q0 4-4 4H7q-4 0-4-4ZM11 175v4" stroke="#ffb663"/>
+    </g>
+    <text x="63" y="75">焦点</text>
+    <text x="63" y="139">声音</text>
+    <text x="63" y="185">输出</text>
+    <text x="63" y="231">USB</text>
+  </g>
+  <text class="duration" x="589.18" y="33">420 ms</text>
+  <text x="176" y="69">OrbitRacer</text>
+  <text x="589.18" y="70" text-anchor="middle">Overlay</text>
+  <text x="688" y="69">OrbitRacer</text>
+  <g class="marker">
+    <rect x="509.36" y="74" width="16" height="16" rx="4" fill="#8cbbff"/>
+    <rect x="653" y="74" width="16" height="16" rx="4" fill="#8cbbff"/>
+    <circle cx="407.92" cy="134" r="8.7" fill="#54eac3"/>
+    <path d="M332.68 168.5 344.18 180 332.68 191.5 321.18 180Z" fill="#c7a9ff"/>
+    <path d="M209.56 213.5 220.56 234H198.56Z" fill="#ffb364" stroke-linejoin="round"/>
+  </g>
+  <g style="paint-order:stroke;stroke:#162138;stroke-width:9;stroke-linejoin:round">
+    <text x="428" y="140" style="fill:#85efda">系统声音电平升高</text>
+    <text x="354" y="186" style="fill:#d6c6ff">耳机 → 扬声器</text>
+    <text x="230" y="232" style="fill:#ffce99">USB 耳机断开</text>
+  </g>
+  <g class="axis">
+    <text x="148" y="273">−1.5 s</text><text x="319" y="273">−1 s</text>
+    <text x="490" y="273">−0.5 s</text><text x="661" y="273">0 ms</text>
+    <text x="818" y="273">+0.5 s</text>
+  </g>
+  <g class="sweep" fill="#b6d6ff"><path d="M-5 37H5L0 44Z"/><path d="M0 42V249" stroke="#b6d6ff" stroke-width="1.5"/></g>
+</svg>

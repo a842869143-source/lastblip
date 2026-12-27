@@ -6,6 +6,9 @@ const examples = [
   {
     id: 'switch', code: 'LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA',
     name: ['Lost focus','游戏切出'],
+    headline: ['Which app took focus?','谁切到了前台？'],
+    intro: ['Step through four seconds on Windows. Watch the blue track as App B comes forward and App A returns.',
+      '回放这四秒，看蓝色轨道上的应用 A 和应用 B 何时切换。'],
     icon: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6',
     title: ['Focus returned in 420 ms','切窗只持续了 420 毫秒'],
     observation: ['USB A disconnected first. The default audio output changed 360 ms later. App B came forward after the sound meter rose. Those times alone cannot tell you what caused the switch.',
@@ -15,7 +18,10 @@ const examples = [
   },
   {
     id: 'repeat', code: 'LB23:600.599.601:LB1DN1/-420FAB/0FBA',
-    name: ['Repeated switches','反复切窗'],
+    name: ['Focus returns','反复切窗'],
+    headline: ['Every ten minutes?','每十分钟闪一次？'],
+    intro: ['Compare the gaps between four switches. Play the last one to see how long App B stayed in front.',
+      '对照四次切窗的间隔，再回放最后一次，看看应用 B 在前台停留了多久。'],
     icon: 'M4 10V8a3 3 0 0 1 3-3h13l-3-3M20 5l-3 3M20 14v2a3 3 0 0 1-3 3H4l3 3M4 19l3-3',
     title: ['A window flashes about every ten minutes','大约每十分钟，窗口就闪一下'],
     observation: ['The three gaps differ by at most two seconds. In the fourth capture, App B took focus for 420 ms before App A returned. Only this clip and the gaps were shared.',
@@ -26,6 +32,9 @@ const examples = [
   {
     id: 'usb', code: 'LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A',
     name: ['Headset cut out','耳机断连'],
+    headline: ['Why did audio switch?','怎么突然外放了？'],
+    intro: ['Select the USB disconnect, then the output change. How far apart were they?',
+      '先点 USB 断开的记录，再点默认输出改变的记录，看看两个时刻相隔多久。'],
     icon: 'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v8H5a2 2 0 0 1-2-2Zm18 0h-4v8h2a2 2 0 0 0 2-2Z',
     title: ['The output switched 360 ms later','USB 断开 360 毫秒后，默认输出从 A 切到 B'],
     observation: ['USB A reappeared 1.45 seconds after it vanished. A device reset can look like a disconnect. USB and audio outputs use separate aliases.',
@@ -36,6 +45,9 @@ const examples = [
   {
     id: 'sound', code: 'LB23:38.82.144:LB1DN0/0P-A',
     name: ['Mystery sound','莫名提示音'],
+    headline: ['What made that sound?','刚才哪里响了一声？'],
+    intro: ['Check which playback meter rose and compare the gaps. This demo uses level changes and plays no sound.',
+      '看看哪个应用的播放电平升高了，再对照四次记录的间隔。演示只显示电平变化，不会播放声音。'],
     icon: 'M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4',
     title: ['A playback meter rose, with no clear rhythm','四次播放电平升高，间隔并不固定'],
     observation: ['The gaps were 38, 82 and 144 seconds. The last clip shows a rise in App A. A moving meter alone cannot tell you whether a sound was audible.',
@@ -46,9 +58,6 @@ const examples = [
 ];
 
 const labels = {
-  headline:['What just happened?','刚才电脑怎么了？'],
-  intro:['Replay four seconds of Windows activity. Trace focus switches, mystery sounds and USB disconnects on one timeline.',
-    '回放四秒，看清 Windows 切窗、提示音和 USB 断连的先后顺序。'],
   fiction:['Fictional events · No sensors','虚构示例 · 不读取本机活动'],
   duration:['4-second replay','四秒回放'], eventTitle:['Event log','事件记录'],
   tip:['Select an event to jump to it.','点选事件，跳到对应时刻。'],
@@ -98,6 +107,17 @@ function describe(type) {
   }[type]);
 }
 
+// Short labels fit beside the events. The log and accessible names keep full descriptions.
+function markLabel(ev) {
+  const text = tr({
+    FAB:['A → B','A → B'], FBA:['B → A','B → A'], OAB:['A → B','A → B'],
+    'P-S':['System level rose','系统电平升高'], 'P-A':['App A level rose','应用 A 电平升高'],
+    'K-A':['A disconnected','A 断开'], 'J-A':['A returned','A 接入']
+  }[ev.type]);
+  const before = ev.type === 'FAB' || ev.ms > 0 || (ev.ms === 0 && ev.type === 'K-A');
+  return element('span',before ? 'note before' : 'note',text);
+}
+
 // Internal fixture layout only. Read untrusted codes with the offline reader.
 function unpack(code) {
   const parts = code.split(':');
@@ -140,6 +160,8 @@ function labelsAndButtons() {
   $('scenarios').setAttribute('aria-label',tr(['Choose an example','选择示例']));
   $('player').setAttribute('aria-label',tr(['Interactive timeline','交互式时间线']));
   $('scrub').setAttribute('aria-label',tr(['Time relative to the selected example','相对时间']));
+  put('headline',tr(scene.headline));
+  put('intro',tr(scene.intro));
   put('finding',tr(scene.title));
   put('observed',tr(scene.observation));
   put('probe',tr(scene.test));
@@ -206,7 +228,7 @@ function draw() {
     }
     const mark = element('button','pin');
     mark.type = 'button';
-    mark.append(element('i','blip'));
+    mark.append(element('i','blip'),markLabel(ev));
     mark.style.left = percent(ev.ms);
     mark.setAttribute('aria-label',a11y);
     mark.title = a11y;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="50" viewBox="0 0 202 50" role="img" aria-label="Get for Windows">
+  <style>
+    .base { fill: #f6f8fb; stroke: #c3cfdf }
+    .ink { color: #16243c }
+    @media (prefers-color-scheme: dark) {
+      .base { fill: #192334; stroke: #46546b }
+      .ink { color: #f2f6ff }
+    }
+  </style>
+  <rect class="base" x="3.5" y="1.5" width="195" height="45" rx="9.5"/>
+  <g class="ink">
+    <path transform="translate(33 24)" d="M0-9V3m-5-5 5 5 5-5M-8 3v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 8 7V3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="116" y="29.5" fill="currentColor" font-size="16" font-weight="600" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">Get for Windows</text>
+  </g>
+</svg>

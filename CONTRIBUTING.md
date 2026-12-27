@@ -23,7 +23,9 @@ Use a 64-bit Windows 10 or 11 system with .NET Framework 4.8 or newer. The Power
 | `.\build.ps1 -Probe` | Optional local check with live Windows interfaces and a three-second digital silence stream |
 | `.\build.ps1 -Package` | Allowlisted ZIP, individual EXE, offline HTML and SHA-256 checksums under `build\dist` |
 | `.\tools\media.ps1` | After `-Render`, create light and dark demo GIFs plus two silent MP4 files with FFmpeg |
-| `blender -b --factory-startup -t 8 -P tools/cover.py -- light` | Optional Blender 5.2 render of the README cover. Use dark for the other theme. |
+| `blender -b --factory-startup -t 8 -P tools/cover.py -- light` | Optional Blender 5.2 render of the README cover. Use `dark` for the other theme. Append `mobile` for the narrow layout or `pad` for the transparent Pages artwork. |
+
+The cover script uses Segoe UI Semibold and Consolas Bold from Windows. Use `dark social` for the 1280 × 640 link preview. Add `preview` to any of these commands to write a quick draft to `build/` without replacing a published image. The small timeline diagrams in `docs/images/trace*.svg` show the focus example in `docs/demo.js`. Keep the times, labels and README links in sync with the sample.
 
 The optional probe does not play a tone, toggle mute, change volume, switch devices or print local names. With no default playback device, its playback check is skipped. A pass confirms registration and meter reads where available. Physical USB changes, actual audible peaks and game-specific behavior need separate testing.
 

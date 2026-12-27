@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 250" width="344" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">切窗前后</title>
+  <desc id="desc">虚构示例。耳机断开，输出切换，声音电平升高，游戏切出 420 毫秒。</desc>
+  <style>
+    text { font: 500 15px "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#f3f6ff }
+    .time { font: 14px "SFMono-Regular",Consolas,monospace; fill:#b9c9e6; text-anchor:end }
+    .duration { font: bold 18px "SFMono-Regular",Consolas,monospace; fill:#99c3ff; text-anchor:middle }
+    .title { font-weight:600; font-size:16px }
+  </style>
+  <rect width="344" height="250" rx="15" fill="#151f33"/>
+  <g transform="translate(18 0)">
+    <text class="title" y="29">切到前台的应用</text>
+    <text class="duration" x="269" y="29">420 ms</text>
+    <path d="M0 92H106V48H202V92H308" stroke="#8db9ff" stroke-width="2" fill="none" stroke-linejoin="round"/>
+    <path d="M106 49H202V93H106Z" fill="#4486ff" opacity=".22"/>
+    <g text-anchor="middle"><text x="49" y="76">OrbitRacer</text><text x="154" y="76">Overlay</text><text x="259" y="76">OrbitRacer</text></g>
+    <g fill="#8db9ff"><rect x="101" y="87" width="10" height="10" rx="2"/><rect x="197" y="87" width="10" height="10" rx="2"/></g>
+    <text class="time" x="119" y="116">−420 ms</text><text class="time" x="232" y="116">0 ms</text>
+    <path d="M0 133H308" stroke="#42516c"/>
+    <path d="M7 149 14 162H0Z" fill="#ffb364"/>
+    <text class="time" x="99" y="162">−1320 ms</text>
+    <text x="115" y="162">USB 耳机断开</text>
+    <path d="M7 181 15 189 7 197 -1 189Z" fill="#c7a9ff"/>
+    <text class="time" x="99" y="194">−960 ms</text>
+    <text x="115" y="194">耳机 → 扬声器</text>
+    <circle cx="7" cy="221" r="6.5" fill="#54eac3"/>
+    <text class="time" x="99" y="226">−740 ms</text>
+    <text x="115" y="226">系统声音电平升高</text>
+  </g>
+</svg>
