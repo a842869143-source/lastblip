@@ -9,12 +9,12 @@
 
 <p align="center">
   <strong>刚才是哪个窗口闪了一下？</strong><br>
-  在 Windows 上回看最近一分钟的切窗、声音和 USB 变化。
+  回看 Windows 最近一分钟的切窗、声音和 USB 变化。
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420"><img src="docs/images/play-zh.svg" alt="在线回放 420 毫秒的切窗示例" width="202"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="202"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420"><img src="docs/images/play-zh.svg" alt="在线回放 420 毫秒的切窗示例" width="192"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
 </p>
 
 <p align="center">
@@ -64,6 +64,15 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行，不截屏、不录音、不
 ## 只分享选中的一段
 
 选中一次捕获，点“脱敏分享”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
+
+<p align="center">
+  <a href="docs/images/timing-zh.png">
+    <picture>
+      <source media="(max-width: 640px)" srcset="docs/images/aliases-mobile-zh.svg">
+      <img src="docs/images/aliases-zh.svg" width="100%" alt="本机显示 OrbitRacer 和 Overlay，分享后分别显示应用 A 和应用 B。切换仍相隔 420 毫秒。">
+    </picture>
+  </a>
+</p>
 
 把下面的示例粘贴到“读取回放码”或[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)，就能看到对方收到的内容。
 

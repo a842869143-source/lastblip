@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 152" width="834" height="152" role="img" aria-labelledby="title desc">
+  <title id="title">Before and after sharing</title>
+  <desc id="desc">OrbitRacer becomes App A and Overlay becomes App B. The 420 ms interval stays the same.</desc>
+  <style>
+    svg { --paper:#f5f7fb; --line:#d5dfec; --label:#455874; --ink:#182940; --accent:#1848c1; --arrow:#5b74a2; --tint:#eaf0fc }
+    text { font:600 19px "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; fill:var(--ink) }
+    .role { font-size:17px; fill:var(--label) }
+    .ms { font:600 18px "SFMono-Regular",Consolas,monospace }
+    .shared text { fill:var(--accent) }
+    @media(prefers-color-scheme:dark) {
+      svg { --paper:#141b26; --line:#28374b; --label:#bdcce1; --ink:#ebf0fc; --accent:#96bfff; --arrow:#789bd3; --tint:#192844 }
+    }
+    @media(max-width:610px) {
+      text { font-size:23px }
+      .role { font-size:20px }
+      .ms { font-size:22px }
+    }
+  </style>
+  <defs>
+    <g id="route" fill="none" stroke="var(--arrow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M321 0H355M349-6 355 0 349 6M494 0H528M522-6 528 0 522 6"/>
+    </g>
+  </defs>
+  <rect width="834" height="152" rx="15" fill="var(--paper)"/>
+  <path d="M0 76H834V137Q834 152 819 152H15Q0 152 0 137Z" fill="var(--tint)"/>
+  <path d="M0 76H834M161 17V135M687 17V135" stroke="var(--line)"/>
+  <g transform="translate(0 38)">
+    <path d="M26-9H49Q51-9 51-7V5Q51 7 49 7H26Q24 7 24 5V-7Q24-9 26-9ZM38 7V12M31 12H45" fill="none" stroke="var(--label)" stroke-width="2" stroke-linecap="round"/>
+    <text x="65" y="6" class="role">Your PC</text>
+    <g text-anchor="middle">
+      <text x="250" y="6">OrbitRacer</text><text x="425" y="6">Overlay</text><text x="599" y="6">OrbitRacer</text>
+      <text x="760" y="6" class="ms">420 ms</text>
+    </g>
+    <use href="#route"/>
+  </g>
+  <g transform="translate(0 114)" class="shared">
+    <path d="M38-12Q42-9 49-8V-1Q49 8 38 13Q27 8 27-1V-8Q34-9 38-12ZM33 0 37 4 44-4" fill="none" stroke="var(--accent)" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="65" y="6" class="role">Shared</text>
+    <g text-anchor="middle">
+      <text x="250" y="6">App A</text><text x="425" y="6">App B</text><text x="599" y="6">App A</text>
+      <text x="760" y="6" class="ms">420 ms</text>
+    </g>
+    <use href="#route"/>
+  </g>
+</svg>

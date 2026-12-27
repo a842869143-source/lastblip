@@ -9,12 +9,12 @@
 
 <p align="center">
   <strong>Which window just flashed?</strong><br>
-  Trace focus, audio and USB changes from the last minute on Windows.
+  Review the last minute of Windows focus, audio and USB events.
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420"><img src="docs/images/play-en.svg" alt="Replay a fictional 420 ms focus switch in your browser" width="202"></a>
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="202"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420"><img src="docs/images/play-en.svg" alt="Replay a fictional 420 ms focus switch in your browser" width="192"></a>
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="docs/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
 </p>
 
 <p align="center">
@@ -64,6 +64,15 @@ Open [**Repeats**](docs/images/watch-en.png), choose a trigger and select **Watc
 ## Share one clip
 
 Choose **Share safely** and [check the preview](docs/images/timing-en.png). App and device names become labels. Send text, a PNG or a replay code. Include the intervals if they help. The other clips stay on your PC.
+
+<p align="center">
+  <a href="docs/images/timing-en.png">
+    <picture>
+      <source media="(max-width: 640px)" srcset="docs/images/aliases-mobile-en.svg">
+      <img src="docs/images/aliases-en.svg" width="100%" alt="OrbitRacer and Overlay become App A and App B. The time between switches stays at 420 ms.">
+    </picture>
+  </a>
+</p>
 
 Paste this sample into **Read code** or the [offline HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html).
 

@@ -7,6 +7,18 @@
     .axis text { font: 15px "SFMono-Regular",Consolas,monospace; text-anchor:middle; fill:#acbbd3 }
     .duration { font: bold 19px "SFMono-Regular",Consolas,monospace; text-anchor:middle; fill:#8fbaff }
     .marker { stroke:#131d2e; stroke-width:4 }
+    /* Embedded SVGs see the width of the README column, including GitHub's sidebar. */
+    @media (max-width:650px) {
+      text, .key text { font-size:21px }
+      .axis text { font-size:18px }
+      .duration { font-size:23px }
+    }
+    @media (max-width:500px) {
+      text { font-size:25px }
+      .key text { font-size:22px }
+      .axis text { font-size:21px }
+      .duration { font-size:25px }
+    }
     .sweep { opacity:0 }
     @media (prefers-reduced-motion: no-preference) {
       .sweep { animation: read 4s linear .45s }

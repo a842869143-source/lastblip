@@ -2,8 +2,8 @@
   <title id="title">切窗前后</title>
   <desc id="desc">虚构示例。耳机断开，输出切换，声音电平升高，游戏切出 420 毫秒。</desc>
   <style>
-    text { font: 500 15px "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#f3f6ff }
-    .time { font: 14px "SFMono-Regular",Consolas,monospace; fill:#b9c9e6; text-anchor:end }
+    text { font: 500 16px "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#f3f6ff }
+    .time { font: 15px "SFMono-Regular",Consolas,monospace; fill:#b9c9e6; text-anchor:end }
     .duration { font: bold 18px "SFMono-Regular",Consolas,monospace; fill:#99c3ff; text-anchor:middle }
     .title { font-weight:600; font-size:16px }
   </style>
