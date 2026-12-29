@@ -18,14 +18,14 @@ const examples = [
   },
   {
     id: 'repeat', code: 'LB23:600.599.601:LB1DN1/-420FAB/0FBA',
-    name: ['Focus returns','反复切窗'],
+    name: ['Compare clips','切窗对照'],
     headline: ['Every ten minutes?','每十分钟闪一次？'],
-    intro: ['Compare the gaps between four switches. Play the last one to see how long App B stayed in front.',
-      '对照四次切窗的间隔，再回放最后一次，看看应用 B 在前台停留了多久。'],
+    intro: ['Line up four focus returns at zero. Choose a row to see when the audio output switched, or open one clip.',
+      '四次切窗，音频输出也跟着变了吗？选一行看详情，或切到单段回放。'],
     icon: 'M4 10V8a3 3 0 0 1 3-3h13l-3-3M20 5l-3 3M20 14v2a3 3 0 0 1-3 3H4l3 3M4 19l3-3',
-    title: ['A window flashes about every ten minutes','大约每十分钟，窗口就闪一下'],
-    observation: ['The three gaps differ by at most two seconds. In the fourth capture, App B took focus for 420 ms before App A returned. Only this clip and the gaps were shared.',
-      '三次间隔最多相差两秒。第四次切窗时，应用 B 到前台停留了 420 毫秒，随后又回到应用 A。分享的内容只有这一段和三次间隔。'],
+    title: ['Three output changes, four focus returns','四次焦点切回，三次输出变化'],
+    observation: ['The output changed before the first two focus returns and after the third. No output change was recorded in the fourth. These four fictional clips are separate examples. A replay code contains only the selected clip and the gaps.',
+      '前两次，音频输出在焦点切回前改变，第三次发生在切回之后，第四段未见变化。这里有四段独立的虚构记录。复制的回放码只含选中片段和三次间隔。'],
     test: ['In Repeats, choose quick focus returns. Avoid manual switches around the next ten-minute mark and see which app appears.',
       '打开“重复观察”，选择短暂切窗。快到十分钟时先别主动切换窗口，看看是哪个应用到了前台。']
   },
@@ -57,7 +57,17 @@ const examples = [
   }
 ];
 
+// Each clip is a separate desktop export. Gaps alone cannot recreate events.
+// Keep the original last-clip link and code stable.
+const repeated = [
+  'LB20:600.599.601:LB1DN2/-720OAB/-380FAB/0FBA',
+  'LB21:600.599.601:LB1DN2/-510FAB/-280OAB/0FBA',
+  'LB22:600.599.601:LB1DN1/-340FAB/0FBA/460OAB',
+  examples[1].code
+];
 const labels = {
+  align:['Compare','对齐对照'], single:['One clip','单段回放'],
+  returned:['Focus returned','焦点切回'], routed:['Output changed','输出变化'],
   fiction:['Fictional events · No sensors','虚构示例 · 不读取本机活动'],
   duration:['4-second replay','四秒回放'], eventTitle:['Event log','事件记录'],
   tip:['Select an event to jump to it.','点选事件，跳到对应时刻。'],
@@ -85,6 +95,9 @@ const trackNames = [['Focus','焦点'],['Sound','声音'],['Output','输出'],['
 const language = () => (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let lang, scene, events, selected, position, paused = false, frame = 0;
 let rows = [], marks = [];
+let capture = 3, aligned = true;
+const comparing = () => scene.id === 'repeat';
+const currentCode = () => comparing() ? repeated[capture] : scene.code;
 const tr = pair => pair[lang === 'zh' ? 1 : 0];
 const percent = ms => (ms + 2000) / 40 + '%';
 const timeLabel = ms => (ms > 0 ? '+' : '') + ms + ' ms';
@@ -176,6 +189,73 @@ function labelsAndButtons() {
   }));
 }
 
+function showView(compare) {
+  aligned = compare;
+  const many = comparing();
+  $('singleTitle').hidden = many;
+  $('views').hidden = !many;
+  $('views').setAttribute('aria-label',tr(['Timeline layout','时间线视图']));
+  $('align').setAttribute('aria-pressed',aligned);
+  $('single').setAttribute('aria-pressed',!aligned);
+  $('comparison').hidden = !many || !aligned;
+  $('plot').hidden = many && aligned;
+  $('fallback').hidden = true;
+}
+
+// Compare the four published examples at a common origin. The moving cursor
+// uses the same clock as the selected clip's event log and single-clip plot.
+function drawComparison() {
+  const axis = $('compareAxis');
+  const ticks = element('span','compare-scale');
+  for (const n of [-2,-1,0,1,2]) {
+    const tick=element('span','tick'+(n===0?' zero':''),(n>0?'+':'')+n+tr([' s',' 秒']));
+    tick.style.left=percent(n*1000);
+    ticks.append(tick);
+  }
+  axis.replaceChildren(element('span','clip-no',tr(['Clip','片段'])),element('span','away',tr(['Away','切走'])),
+    ticks,element('span','offset',tr(trackNames[2])));
+  const clips=$('clips');
+  clips.setAttribute('aria-label',tr(['Select a capture, in order of occurrence','按发生顺序选择片段']));
+  clips.replaceChildren(...repeated.map((code,i) => {
+    const points=unpack(code).events;
+    const away=points.find(p=>p.type==='FAB').ms;
+    const change=points.find(p=>p.lane===2);
+    const awayText=timeLabel(-away).replace('+','');
+    const delta=change ? timeLabel(change.ms).replace('-','−') : tr(['None seen','未见']);
+    const button=element('button','compare-line clip');
+    button.type='button';
+    button.setAttribute('aria-pressed',i===capture);
+    button.setAttribute('aria-label',tr(['Clip '+(i+1)+', away '+awayText+', output '+delta,
+      '片段 '+(i+1)+'，切走 '+awayText+'，输出 '+delta]));
+    const rail=element('span','compare-rail');
+    rail.setAttribute('aria-hidden','true');
+    const band=element('i','away-band');
+    band.style.left=percent(away);
+    band.style.width=(-away/40)+'%';
+    rail.append(band);
+    if (change) {
+      const bridge=element('i','bridge');
+      bridge.style.left=percent(Math.min(0,change.ms));
+      bridge.style.width=(Math.abs(change.ms)/40)+'%';
+      const mark=element('span','change output');
+      mark.style.left=percent(change.ms);
+      mark.append(element('i','blip'));
+      rail.append(bridge,mark);
+    }
+    const anchor=element('span','return focus');
+    anchor.append(element('i','blip'));
+    rail.append(anchor,element('i','sweep'));
+    button.append(element('span','clip-no','0'+(i+1)),element('span','away',awayText),rail,
+      element('span','offset'+(change?' has-event':''),delta));
+    button.onclick=()=>{
+      openScene(scene,0,i,true);
+      $('clips').children[i].focus({preventScroll:true});
+      put('notice',$('eventTitle').textContent+', '+delta);
+    };
+    return button;
+  }));
+}
+
 function drawGaps(gaps) {
   const host = $('intervals');
   host.replaceChildren();
@@ -186,12 +266,18 @@ function drawGaps(gaps) {
   for (const gap of gaps) {
     times.append(element('span','',Math.floor(gap/60) + ':' + String(gap % 60).padStart(2,'0')),element('i'));
   }
-  host.append(element('strong','',tr(['Gaps between captures (m:ss)','捕获间隔（分:秒）'])),times,
-    element('p','',tr(['Showing the last of ' + (gaps.length+1) + ' clips.','共 '+(gaps.length+1)+' 次捕获，仅展示最后一段。'])));
+  times.querySelectorAll('i')[comparing()?capture:gaps.length].classList.add('current');
+  const note=comparing() ? tr(['Code includes clip '+(capture+1)+' and these gaps.','回放码包含第 '+(capture+1)+' 段和以上间隔。'])
+    : tr(['Showing the last of ' + (gaps.length+1) + ' clips.','共 '+(gaps.length+1)+' 次捕获，仅展示最后一段。']);
+  host.append(element('strong','',tr(['Gaps between captures (m:ss)','捕获间隔（分:秒）'])),times,element('p','',note));
 }
 
 function draw() {
   const count = events.length;
+  if (comparing()) {
+    put('eventTitle',tr(['Clip '+(capture+1)+' of 4','第 '+(capture+1)+' 段，共 4 段']));
+    drawComparison();
+  }
   put('count',tr([count + (count === 1 ? ' event' : ' events'),count+' 条']));
   $('keys').replaceChildren();
   $('marks').replaceChildren();
@@ -220,10 +306,11 @@ function draw() {
   events.forEach((ev,i) => {
     const rail = rails[ev.lane], desc = describe(ev.type);
     const a11y = [timeLabel(ev.ms),tr(trackNames[ev.lane]),desc].join(', ');
-    if (ev.type === 'FBA' && i && events[i-1].type === 'FAB') {
+    const departure = ev.type==='FBA' && events.slice(0,i).find(e=>e.type==='FAB');
+    if (departure) {
       const duration = element('span','span');
-      duration.style.left = percent(events[i-1].ms);
-      duration.style.width = (ev.ms-events[i-1].ms)/40+'%';
+      duration.style.left = percent(departure.ms);
+      duration.style.width = (ev.ms-departure.ms)/40+'%';
       rail.append(duration);
     }
     const mark = element('button','pin');
@@ -257,6 +344,7 @@ function seek(ms) {
     selected=index;
   }
   $('playhead').style.left = percent(position);
+  if (comparing()) $('comparison').style.setProperty('--cursor',percent(position));
   $('scrub').style.setProperty('--progress',percent(position));
   $('scrub').value = position;
   $('scrub').setAttribute('aria-valuetext',timeLabel(position));
@@ -274,7 +362,8 @@ function play() {
   const start = paused && position<2000 ? position : -2000;
   const began = performance.now();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const stops = [-2000,...events.map(ev=>ev.ms),2000];
+  const playEvents = comparing() && aligned ? repeated.flatMap(code=>unpack(code).events) : events;
+  const stops = [-2000,...playEvents.map(ev=>ev.ms),2000];
   $('playicon').firstElementChild.setAttribute('d','M6 5H10V19H6ZM14 5H18V19H14Z');
   put('playText',tr(['Pause','暂停']));
   seek(start);
@@ -288,9 +377,11 @@ function play() {
   frame=requestAnimationFrame(step);
 }
 
-function openScene(ex,ms) {
+function openScene(ex,ms,index=3,compare=true) {
   scene=ex;
-  const fixture=unpack(ex.code);
+  capture=index;
+  showView(compare);
+  const fixture=unpack(currentCode());
   events=fixture.events;
   selected=null;
   stop();
@@ -302,17 +393,18 @@ function openScene(ex,ms) {
   put('notice','');
 }
 function route() {
-  const [,locale,id,ms] = location.hash.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4}))?)?$/) || [];
+  const [,locale,id,ms,num,view] = location.hash.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one))?)?)?)?$/) || [];
   lang=locale || language();
-  const ex=examples.find(item=>item.id===id) || examples[0];
-  openScene(ex,ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined);
+  const ex=examples.find(item=>item.id===id && (!num || id==='repeat')) || examples[0];
+  openScene(ex,ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,num ? Number(num)-1 : 3,view!=='one');
 }
 
 let feedback;
 async function copy(link) {
   if (link && frame) stop(true);
-  const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position;
-  const text = link ? url : scene.code;
+  const suffix=comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
+  const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position+suffix;
+  const text = link ? url : currentCode();
   const id = link ? 'linkText' : 'code';
   clearTimeout(feedback);
   put('linkText',tr(labels.linkText)); put('code',tr(labels.code));
@@ -330,7 +422,9 @@ async function copy(link) {
 }
 $('play').onclick=play;
 $('scrub').oninput=()=>{stop(true);seek(+$('scrub').value);};
-$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position);};
+$('align').onclick=()=>showView(true);
+$('single').onclick=()=>showView(false);
+$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position,capture,aligned);};
 $('link').onclick=()=>copy(true);
 $('code').onclick=()=>copy(false);
 document.addEventListener('visibilitychange',()=>{if (document.hidden && frame) stop(true);});

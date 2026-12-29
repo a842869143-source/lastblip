@@ -89,9 +89,10 @@ namespace LastBlip
             Action paint = delegate {
                 frame=session.View(60000);
                 app.Show(w,frame,session.Selection(frame),session.Filter,session.Mode,session.Running,true,
-                    session.Running ? on : off,session.Synthetic,session.Received);
+                    session.Running ? on : off,session.Synthetic,session.Received,null,false,0,session.Search);
                 app.Root.UpdateLayout();
             };
+            app.Find += text => { session.Find(text); paint(); };
             app.Choose += e=> {session.Choose(frame,e); paint();};
             app.Filter += lane=> {session.FilterBy(lane); paint();};
             Action<string> press = id=> {
@@ -103,6 +104,26 @@ namespace LastBlip
             Save("compact-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
             var plot=(Plot)app.Get<Grid>("PlotHost").Children[0];
             var current=plot.Selected;
+            var input=app.Get<TextBox>("Search");
+            input.Text="Overlay";
+            Check(app.Log.Items.Count==6 && plot.Selected==current && !input.IsUndoEnabled,"match both directions without undo history");
+            Save("search-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
+            app.MoveMatch(false);
+            Check(plot.Selected==frame.Events[16],"next match follows sort");
+            app.MoveMatch(true);
+            Check(plot.Selected==current,"previous match");
+            press("Order");
+            app.MoveMatch(false);
+            Check(plot.Selected==frame.Events[6],"wrap when oldest first");
+            press("Order");
+            input.Text="USB";
+            Check(app.Log.Items.Count==4 && plot.Selected==frame.Events[14],"USB label on two tracks");
+            press("FocusFilter");
+            Check(app.Log.Items.Count==0 && plot.Selected==null && !app.B("Share").IsEnabled,"no-match cannot share");
+            Save("no-match-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
+            press("All");
+            press("ClearSearch");
+            Check(input.Text=="" && app.Log.Items.Count==18 && plot.Selected==current,"reset query");
             press("Zoom");
             Check(plot.Small && plot.Origin==current.At,"zoom centered");
             Check(Math.Abs(plot.X(current.At+420)-plot.X(current.At))>40,"420ms is legible");
@@ -128,13 +149,40 @@ namespace LastBlip
             Save("repeat-night-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
             var clip=app.Repeats.Selected();
             Check(clip!=null && clip.Rhythm.Example==3,"last of 4");
+            ClickDemo(app.Root,w.T("Compare Sound","对照声音"));
+            Check(app.Repeats.Selected().Rhythm.Example==3,"measure without selecting a different clip");
+            ClickDemo(app.Root,w.T("Compare Output","对照输出"));
             ClickDemo(app.Root,w.T("Capture 1","片段 1"));
             Check(app.Repeats.Selected().Rhythm.Example==0,"first of 4");
+            ClickDemo(app.Root,w.T("One clip","单段详情"));
+            Save("individual-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
+            Check(app.Repeats.Selected().Rhythm.Example==0,"preserve selection on detail");
+            ClickDemo(app.Root,w.T("Compare","对齐对照"));
             app.SetTheme(false);
             app.Navigate(watch,true,true,false,0);
             Check(app.Repeats.Selected().Rhythm.Example==0,"theme preserves clip");
             ClickDemo(app.Root,"USB Headset");
             Save("usb-compact-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
+            var full = Watching(Triggers.Focus);
+            for (int i=0; i<9; ++i) {
+                long t=10000+10000*i;
+                Feed(full,F(t,A,B),new PointEvent(t+32,Kind.UsbIn,C),F(t+400,B,A));
+            }
+            full.Stop(90500);
+            app.Show(w,frame,null,null,Mode.Live,true,true,on,false,null,full,true,91000);
+            Save("eight-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
+            var lastRow=FindButton(app.Root,w.T("Capture 8","片段 8"));
+            var scroll=(ScrollViewer)lastRow.FindName("CompareScroll");
+            var excerpt=(ScrollViewer)lastRow.FindName("Excerpt");
+            Check(lastRow.ActualHeight>=30 && lastRow.TranslatePoint(new Point(0,lastRow.ActualHeight),scroll).Y<=scroll.ActualHeight+1 &&
+                lastRow.TranslatePoint(new Point(0,0),scroll).Y>=-1, "latest of eight stays in view");
+            Check(excerpt.ActualHeight>=27 && excerpt.TranslatePoint(new Point(0,27),app.Root).Y<Dashboard.MinHeight-49,
+                "space for at least one complete event under eight rows");
+            ClickDemo(app.Root,w.T("Capture 2","片段 2"));
+            Check(app.Repeats.Selected().Rhythm.Example==1,"select retained clip after eviction");
+            full.Clear();
+            app.Navigate(full,true,false,true,91000);
+            Check(app.Repeats.Selected()==null && FindButton(app.Root,w.T("Capture 2","片段 2"))==null,"discard rows on clear");
             app.SetTheme(true);
             app.Show(w,new Frame(0,new PointEvent[0]),null,null,Mode.Live,true,true,on,false,null,new Watch(),true);
             Save("setup-night-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
@@ -148,7 +196,12 @@ namespace LastBlip
             Save("zoom-night-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
             session.Unpin(); paint();
             Check(!plot.Small && !session.HasPin,"return to live at 60 seconds");
+            input.Text="Overlay";
+            Check(!session.HasPin && app.Log.Items.Count==6,"search keeps live rolling");
+            app.MoveMatch(false);
+            Check(session.HasPin && plot.Selected==selected && plot.Frame.Events.Length==18,"live Enter pins exact match and context");
             session.Reset(false); paint();
+            Check(input.Text=="" && !input.CanUndo,"no search value after pause");
             Check(plot.Selected==null && !app.B("Zoom").IsEnabled && app.Log.Items.Count==0,"clear timeline");
             Save("paused-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
         }

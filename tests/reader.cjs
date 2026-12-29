@@ -72,7 +72,7 @@ function checkGuide(file) {
         const hosted = link.startsWith(artwork);
         if (!hosted && /^(https?:|#)/.test(link)) continue;
         const target = hosted
-            ? path.join('docs/images', link.slice(artwork.length))
+            ? path.join('docs/images', link.slice(artwork.length).split('?')[0])
             : path.join(path.dirname(file), link.split('#')[0]);
         let dir = '.';
         for (const entry of target.split('/')) {
@@ -102,6 +102,21 @@ for (const [,id,code] of samples) {
     assert.ok(parsed.demo, id);
     assert.ok(parsed.events.every(e=>e.ms % 10 === 0), id);
 }
+// A comparison requires four explicit native exports, never inferred events.
+const aligned = fs.readFileSync('build/aligned-cases.txt','utf8').trim().split(/\r?\n/);
+const extra = [...demo.match(/const repeated = \[([\s\S]*?)\];/)[1].matchAll(/'(LB2[^']+)'/g)].map(m=>m[1]);
+assert.deepEqual([...extra,samples[1][2]],aligned);
+assert.equal(aligned.length,4);
+for (const [i,code] of aligned.entries()) {
+    const view=api.parseSlice(code);
+    assert.ok(view.demo && !view.trimmed && view.rhythm.regular);
+    assert.equal(view.rhythm.example,i);
+    assert.equal(view.events[view.index].ms,0);
+    const trip=api.tripAt(view.events,view.events[view.index]);
+    assert.equal(trip[1].ms-trip[0].ms,[380,510,340,420][i]);
+    assert.equal(view.events.find(e=>e.type==='O')?.ms,[-720,-280,460,undefined][i]);
+}
+console.log('PASS: all four comparison clips are separate Windows exports with matching timing.');
 // Connection and object loads inherit the default deny policy.
 const policy = site.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(policy.startsWith("default-src 'none';"));
@@ -125,8 +140,14 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         assert.equal(url.origin + url.pathname, demoUrl.href, href);
         const [lang, id, ms, ...extra] = url.hash.slice(1).split('/');
         assert.equal(lang, locale, href);
-        assert.ok(sceneEvents.has(id) && !extra.length, href);
-        if (ms !== undefined) assert.ok(sceneEvents.get(id).some(e => String(e.ms) === ms), href);
+        assert.ok(sceneEvents.has(id), href);
+        let points = sceneEvents.get(id);
+        if (extra.length) {
+            assert.ok(id==='repeat' && /^[1-4]$/.test(extra[0]),href);
+            assert.ok(extra.length===1 || (extra.length===2 && extra[1]==='one'),href);
+            points=api.parseSlice(aligned[Number(extra[0])-1]).events;
+        }
+        if (ms !== undefined) assert.ok(points.some(e => String(e.ms) === ms), href);
         linked.add(id);
     }
     assert.deepEqual(linked, new Set(sceneEvents.keys()), file);

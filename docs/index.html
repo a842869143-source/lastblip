@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Play four seconds of fictional Windows events. Compare focus, playback, output and USB changes, then share a link to one moment.">
+  <meta name="description" content="Replay four seconds or line up four Windows interruptions. Compare focus, sound, output and USB changes in fictional examples.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Explore a four-second Windows timeline. Try four fictional cases in your browser.">
+  <meta property="og:description" content="Line up four focus returns or replay one moment. Try four fictional cases in your browser.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -48,11 +48,23 @@
     <section id="player" aria-label="Interactive timeline">
       <div class="scope">
         <div class="scope-head">
-          <div class="scope-title">
+          <div class="scope-title" id="singleTitle">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-9 4 16 3-10 2 3h4"/></svg>
             <span id="duration">4-second replay</span>
           </div>
+          <div id="views" role="group" hidden>
+            <button type="button" id="align" aria-controls="comparison"></button>
+            <button type="button" id="single" aria-controls="plot"></button>
+          </div>
           <output id="time" aria-live="off">0 ms</output>
+        </div>
+        <div id="comparison" hidden>
+          <div id="compareAxis" class="compare-line" aria-hidden="true"></div>
+          <div id="clips" role="group"></div>
+          <div class="legend">
+            <span class="focus"><i class="blip"></i><span id="returned"></span></span>
+            <span class="output"><i class="blip"></i><span id="routed"></span></span>
+          </div>
         </div>
         <div id="plot">
           <div id="keys" aria-hidden="true"></div>

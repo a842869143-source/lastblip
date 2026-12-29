@@ -124,6 +124,7 @@ namespace LastBlip
             dash.B("RepeatTab").Click += delegate
             {
                 if (session.Mode == Mode.Replay) session.ClosePreview();
+                session.Find("");
                 repeatOpen = true;
                 Refresh();
             };
@@ -146,6 +147,13 @@ namespace LastBlip
                 if (clip != null) Popup.Share(clip);
             };
             dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
+            // Handle Ctrl+F at window level before any child needs to have focus.
+            PreviewKeyDown += dash.SearchKeyDown;
+            dash.Find += delegate(string text)
+            {
+                session.Find(text);
+                Paint(session.View(Clock.Now),Health());
+            };
             dash.Filter += delegate(Track? filter) { session.FilterBy(filter); Refresh(); };
             dash.B("Language").Click += delegate { w = new Words(!w.Zh); Refresh(); };
             dash.B("Theme").Click += delegate
@@ -180,7 +188,9 @@ namespace LastBlip
             };
             dash.B("EmptyAction").Click += delegate
             {
-                if (session.Filter.HasValue) session.FilterBy(null); else session.ShowDemo();
+                if (session.Search.Active) session.Find("");
+                else if (session.Filter.HasValue) session.FilterBy(null);
+                else session.ShowDemo();
                 Refresh();
             };
             dash.B("Clear").Click += delegate { Reset(session.Running); };
@@ -287,7 +297,7 @@ namespace LastBlip
             previousHealth = health;
             dash.Show(w, visible, session.Selection(visible), session.Filter,
                 session.Mode, session.Running, bound, health, session.Synthetic,
-                session.Received, DisplayWatch, repeatOpen, Clock.Now);
+                session.Received, DisplayWatch, repeatOpen, Clock.Now, session.Search);
         }
 
         private void Refresh()
@@ -327,7 +337,8 @@ namespace LastBlip
         }
         private void ClearView()
         {
-            // When hidden or minimized, leave no stale live rows in WPF controls.
+            // When hidden or minimized, leave no stale live rows or search in WPF controls.
+            session.Find("");
             visible = new Frame(0, new PointEvent[0]);
             dash.Show(w, visible, null, null, Mode.Paused, false, false, "", false);
         }

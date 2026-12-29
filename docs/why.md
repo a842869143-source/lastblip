@@ -16,6 +16,12 @@ A [console flash report](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/co
 
 Those two cases led to a one-hour opt-in watch, a specific-app departure option and a replay with **one selected example plus the gaps**. A helper can ask whether the timing matches an expected task without asking for the names or the other clips. [Try four cases](cases.md).
 
+## What to compare
+
+In a [WSLg report](https://github.com/microsoft/wslg/issues/894), users identified a process with a foreground logger. If you have a suspected name, searching both sides of each switch is a quick way to see when it arrived and when it left. The [Perfetto UI](https://perfetto.dev/docs/visualization/perfetto-ui) offers track filtering and navigation. LastBlip keeps the other events in context so a filter cannot create a spurious focus return.
+
+[Grafana Explore](https://grafana.com/docs/grafana/latest/visualizations/explore/get-started-with-explore/) can synchronize time across views. For an event that happens minutes apart on one PC, an elapsed-time comparison is useful. In [this fictional example](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), lining up four returns reveals a difference that interval labels alone would hide. The audio output changes before two returns, after another and is absent in the fourth clip.
+
 ## When another tool fits better
 
 This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.
@@ -32,7 +38,7 @@ This comparison uses the linked project descriptions. It is not a head-to-head a
 ## How to help someone with a code
 
 1. Open the [offline reader from the project release](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) or use **Read code** in the Windows app. Ask for text rather than an executable attachment.
-2. Paste a report. The selected event is at zero. Pick another row to examine it. The origin stays fixed.
+2. Paste a report. The selected event is at zero. Pick another row to examine it. The chart keeps the original zero. In the offline reader, **Measure from selection** changes the list offsets so you can read the difference directly.
 3. Ask what the person noticed, then propose one reversible check. For a focus trip, see whether it recurs without manual switching. For an output change, compare Windows Sound settings with the app's selected output.
 4. If that check makes no difference, keep the negative result. Nearby changes may be unrelated.
 

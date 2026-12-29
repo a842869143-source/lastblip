@@ -8,15 +8,17 @@ These are **public reports from Windows users** paired with **fictional LastBlip
 
 A [Windows Help user](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) saw a console flash too quickly to read. Another [Windows user](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/) described very short losses with inconsistent spacing.
 
-**Try the example.** [Compare the three gaps in your browser](https://a842869143-source.github.io/lastblip/#en/repeat). For the offline reader, paste this code.
+**Try the example.** [Compare four fictional clips in your browser](https://a842869143-source.github.io/lastblip/#en/repeat). For the offline reader, paste this code.
 
 ```text
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-The gaps are close to ten minutes. The shared clip shows App A → App B → App A in 420 ms. You have one excerpt and three intervals. The names and contents of the other three clips remain on the original PC.
+In the online demo, [clip 3](https://a842869143-source.github.io/lastblip/#en/repeat/460/3) has an output change 460 ms after the focus return. The fourth clip has none. The demo supplies four separate excerpts so you can compare them.
 
-**Check next.** Start **Repeats → Focus → Quick returns within 2 s**. Keep your usual app in front and avoid switching manually around the expected time. Compare the foreground names locally. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
+The gaps in this code are close to ten minutes. The shared clip shows App A → App B → App A in 420 ms. You have one excerpt and three intervals. The names and contents of the other three clips remain on the original PC.
+
+**Check next.** Start **Repeats → Focus → Quick returns within 2 s**. Keep your usual app in front and avoid switching manually around the expected time. Use Ctrl+F on the timeline to find both ends of a switch by app name. In **Compare**, pick a track and look for a clip that breaks the pattern. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
 
 ## A game stays minimized
 
@@ -27,6 +29,8 @@ A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/281
 **Check next.** Open LastBlip normally. Switch to the game and back. In Repeats, open the **Focus** menu, pick [**Any switch away from** the game](images/target-en.png) and start the watch. Hide LastBlip, return to the game and see which process came forward. If the game isn't listed, try the manual hotkey. Protected windows and changes inside one process can be invisible.
 
 ## The headset cuts out and audio moves to the speakers
+
+In the offline reader, select the USB removal, then **Measure from selection**. The output change reads **+360 ms**. The plot keeps its original reference so you can still see what the sender selected.
 
 One [Microsoft Q&A user](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) reported that connecting a USB audio device changed the default output. In a [different case](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/), USBLogView helped the poster identify an unrelated joystick controller behind a disconnect sound.
 

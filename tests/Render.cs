@@ -66,7 +66,7 @@ namespace LastBlip
                 var sample = app.Repeats.Selected();
                 Check(sample.Code == "LB23:600.599.601:LB1DN1/-420FAB/0FBA", "repeat example code");
                 ClickDemo(app.Root,w.T("Capture 1","片段 1"));
-                Check(app.Repeats.Selected().Code == "LB20:600.599.601:LB1DN1/-380FAB/0FBA", "select first capture");
+                Check(app.Repeats.Selected().Code == "LB20:600.599.601:LB1DN2/-720OAB/-380FAB/0FBA", "select first capture");
                 Save("earlier-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 ClickDemo(app.Root,w.T("Capture 4","片段 4"));
                 Check(app.Repeats.Selected().Code == sample.Code, "select last capture");
@@ -118,7 +118,7 @@ namespace LastBlip
         }
         private static void Save(string name, FrameworkElement view, int width, int height)
         {
-            var shared = new [] {"demo", "night", "zoom", "watch", "target", "repeats", "repeat-night", "disconnect"};
+            var shared = new [] {"demo", "night", "zoom", "watch", "target", "repeats", "repeat-night", "disconnect", "search", "individual"};
             int scale = Array.Exists(shared,part=>name==part+"-en" || name==part+"-zh") ? 2 : 1;
             File.WriteAllBytes("build/previews/" + name + ".png", Art.Encode(Art.Render(view,width,height,scale)));
         }

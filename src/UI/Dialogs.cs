@@ -218,9 +218,13 @@ namespace LastBlip
                 "提前启动，收至系统托盘。按 Ctrl + Shift + F8 静默固定最近最多 60 秒，再按一次会替换。若快捷键被占用，可用托盘右键菜单。点托盘图标查看。关闭窗口即退出。")));
             text.Children.Add(Note(T("Select a mark or event to pin it. Zoom to ±2 s for the fine timing. The shaded bands connect matching foreground changes. Return to live to release the pin.",
                 "点选标记或记录即可固定片段，切到「前后 2 秒」可看清时间差。焦点轨道的色带连接相邻且匹配的切换。返回实时会释放固定片段。")));
+            text.Children.Add(Note(T("Ctrl+F searches the current view for an app, device, event or alias. Enter and Shift+Enter move through matches. In live view Enter first pins the minute. Esc clears. The query is never shared. A shared clip can include nearby events hidden by the search.",
+                "按 Ctrl+F 搜索当前视图中的应用、设备、事件或代号。Enter 和 Shift+Enter 切换结果。实时状态下首次按 Enter 固定这一分钟。Esc 清除。搜索词不会被分享，附近被筛掉的事件仍可能出现在分享片段中。")));
             text.Children.Add(Note(T("Catch repeats","来不及按快捷键时"),true));
             text.Children.Add(Note(T("Repeats can save clips from all four tracks within ±2 seconds of a trigger for an hour. Up to 12 groups of 8 clips expire one hour after stopping. Sleep stops the watch. Clear or pause to remove the clips and your pin.",
                 "重复观察会在一小时内保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
+            text.Children.Add(Note(T("Compare aligns each trigger at zero. Select a track to see its nearest extra event per clip. The trigger and its required departure are excluded. * means partial data. A missing mark only describes the saved events. Select One clip for all retained events and gaps.",
+                "对齐对照以每段的触发时刻为零点。点轨道查看各段中最近的一次额外变化，触发本身和必要的切走记录除外。* 表示片段不完整，未见标记仅指保存的记录中未见。点「单段详情」查看完整记录和间隔。")));
             text.Children.Add(Note(T("Read the four tracks","如何读懂四条轨道"),true));
             text.Children.Add(Note(T("Focus records foreground process changes. It cannot tell a manual switch from focus theft. Sound measures playback levels on the default multimedia output. Quiet or brief sounds and other outputs may be missed. A reading cannot prove audibility.",
                 "焦点表示前台进程变化，不能判断是否人为。声音来自默认多媒体输出的播放电平，可能漏掉短促、微弱或走其他输出的声音。读到电平不等于实际听到。")));

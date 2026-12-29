@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 312" width="1728" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">四次切回游戏，只有三次音频输出变化</title>
+  <desc id="desc">虚构示例。四次焦点切回对齐到零点，输出变化分别提前 720、280 毫秒，晚 460 毫秒，最后一段未见输出变化。</desc>
+  <style>
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,"Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+    .title{font-size:23px;font-weight:650;fill:#f1f6ff}
+    .label{font-size:16px;font-weight:550;fill:#e9f2ff}
+    .axis{font-size:14.5px;fill:#b2c5de}
+    .time{font-size:16px;font-weight:650;fill:#d6baff}
+    .cta{font-size:16px;font-weight:600;fill:#7af1d8}
+    @media(max-width:650px){.label,.time{font-size:19px}.axis,.cta{font-size:16px}.title{font-size:24px}}
+    .cursor{opacity:0}
+    @media(prefers-reduced-motion:no-preference){.cursor{animation:scan 3.3s ease-in-out .4s}@keyframes scan{0%{opacity:0;transform:translateX(182px)}8%{opacity:.9}90%{opacity:.9;transform:translateX(551.38px)}100%{opacity:0;transform:translateX(551.38px)}}}
+  </style>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="0.5"><stop stop-color="#101b2f"/><stop offset="1" stop-color="#162846"/></linearGradient>
+    <linearGradient id="away"><stop stop-color="#508de7" stop-opacity=".24"/><stop offset="1" stop-color="#80b6ff" stop-opacity=".58"/></linearGradient>
+  </defs>
+  <rect width="864" height="312" rx="18" fill="url(#paper)"/>
+  <text class="title" x="28" y="41" text-anchor="start">四次切回游戏，只有三次音频输出变化</text>
+  <text class="cta" x="836" y="40" text-anchor="end">点此体验</text>
+  <g transform="translate(752 35) scale(1)"><circle r="10" stroke="#7af1d8" stroke-width="1.5" fill="none"/><path d="M-2.5-4.7 4.3 0-2.5 4.7Z" fill="#7af1d8"/></g>
+  <text class="axis" x="28" y="69" text-anchor="start">片段</text>
+  <text class="axis" x="79" y="69" text-anchor="start">切走时长</text>
+  <text class="axis" x="836" y="69" text-anchor="end">输出变化</text>
+  <rect x="13" y="170.5" width="838" height="43" rx="7" fill="#234677"/>
+  <text class="axis" x="182" y="69" text-anchor="middle">−1 s</text>
+  <path d="M182 79.5L182 259.5" stroke="#2d4567" stroke-width="1" />
+  <text class="axis" x="308.5" y="69" text-anchor="middle">−500 ms</text>
+  <path d="M308.5 79.5L308.5 259.5" stroke="#2d4567" stroke-width="1" />
+  <text class="axis" x="435" y="69" text-anchor="middle">0 ms</text>
+  <path d="M435 79.5L435 259.5" stroke="#8cbcfd" stroke-width="1.4" />
+  <text class="axis" x="561.5" y="69" text-anchor="middle">+500 ms</text>
+  <path d="M561.5 79.5L561.5 259.5" stroke="#2d4567" stroke-width="1" />
+  <text class="axis" x="688" y="69" text-anchor="middle">+1 s</text>
+  <path d="M688 79.5L688 259.5" stroke="#2d4567" stroke-width="1" />
+  <text class="label" x="28" y="108" text-anchor="start">01</text>
+  <text class="label" x="79" y="108" text-anchor="start">380 ms</text>
+  <text class="time" x="836" y="108" text-anchor="end">−720 ms</text>
+  <path d="M182 102L688 102" stroke="#334d6f" stroke-width="1" />
+  <path d="M182 102L688 102" stroke="#45618a" stroke-width="4" stroke-dasharray="1 11.65"/>
+  <path d="M338.86 95H435V109H338.86Z" fill="url(#away)"/>
+  <path d="M338.86 95L338.86 109" stroke="#93c2ff" stroke-width="2" />
+  <path d="M252.84 102L435 102" stroke="#ccadff" stroke-width="2" />
+  <rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" transform="translate(252.84 102) rotate(45) scale(1)" fill="#cfadff" stroke="#132543" stroke-width="1.6"/>
+  <rect x="428" y="95" width="14" height="14" rx="2.5" fill="#85bcff" stroke="#132543" stroke-width="2"/>
+  <text class="label" x="28" y="153" text-anchor="start">02</text>
+  <text class="label" x="79" y="153" text-anchor="start">510 ms</text>
+  <text class="time" x="836" y="153" text-anchor="end">−280 ms</text>
+  <path d="M182 147L688 147" stroke="#334d6f" stroke-width="1" />
+  <path d="M182 147L688 147" stroke="#45618a" stroke-width="4" stroke-dasharray="1 11.65"/>
+  <path d="M305.97 140H435V154H305.97Z" fill="url(#away)"/>
+  <path d="M305.97 140L305.97 154" stroke="#93c2ff" stroke-width="2" />
+  <path d="M364.16 147L435 147" stroke="#ccadff" stroke-width="2" />
+  <rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" transform="translate(364.16 147) rotate(45) scale(1)" fill="#cfadff" stroke="#132543" stroke-width="1.6"/>
+  <rect x="428" y="140" width="14" height="14" rx="2.5" fill="#85bcff" stroke="#132543" stroke-width="2"/>
+  <text class="label" x="28" y="198" text-anchor="start">03</text>
+  <text class="label" x="79" y="198" text-anchor="start">340 ms</text>
+  <text class="time" x="836" y="198" text-anchor="end">+460 ms</text>
+  <path d="M182 192L688 192" stroke="#426591" stroke-width="1" />
+  <path d="M182 192L688 192" stroke="#45618a" stroke-width="4" stroke-dasharray="1 11.65"/>
+  <path d="M348.98 185H435V199H348.98Z" fill="url(#away)"/>
+  <path d="M348.98 185L348.98 199" stroke="#93c2ff" stroke-width="2" />
+  <path d="M551.38 192L435 192" stroke="#ccadff" stroke-width="2" />
+  <rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" transform="translate(551.38 192) rotate(45) scale(1)" fill="#cfadff" stroke="#132543" stroke-width="1.6"/>
+  <rect x="428" y="185" width="14" height="14" rx="2.5" fill="#85bcff" stroke="#132543" stroke-width="2"/>
+  <text class="label" x="28" y="243" text-anchor="start">04</text>
+  <text class="label" x="79" y="243" text-anchor="start">420 ms</text>
+  <text class="axis" x="836" y="243" text-anchor="end">未见变化</text>
+  <path d="M182 237L688 237" stroke="#334d6f" stroke-width="1" />
+  <path d="M182 237L688 237" stroke="#45618a" stroke-width="4" stroke-dasharray="1 11.65"/>
+  <path d="M328.74 230H435V244H328.74Z" fill="url(#away)"/>
+  <path d="M328.74 230L328.74 244" stroke="#93c2ff" stroke-width="2" />
+  <rect x="428" y="230" width="14" height="14" rx="2.5" fill="#85bcff" stroke="#132543" stroke-width="2"/>
+  <g class="cursor"><path d="M0 79.5V259.5" stroke="#7af1d8" stroke-width="1.6"/><path d="M-4 77.5h8l-4 6Z" fill="#7af1d8"/></g>
+  <rect x="28" y="284" width="10" height="10" fill="#85bcff" rx="2"/>
+  <text class="axis" x="45" y="293" text-anchor="start">焦点切回</text>
+  <rect x="-5" y="-5" width="10" height="10" rx="1.5" fill="#cfadff" transform="translate(213 289) rotate(45)"/>
+  <text class="axis" x="225" y="293" text-anchor="start">音频输出变化</text>
+  <text class="axis" x="836" y="293" text-anchor="end">虚构示例</text>
+</svg>

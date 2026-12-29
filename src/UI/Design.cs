@@ -15,7 +15,10 @@ namespace LastBlip
         public readonly bool Night;
         public readonly Brush Canvas, Rail, Panel, Hover, Chosen, Accent, Fill, OnFill, Ink, Muted, Line, Subtle, Scroll;
         public readonly Brush[] Lanes, Bands;
-        public Palette(bool night)
+        // A dark plotting surface keeps lane hues consistent between the
+        // minute, comparison view and public demo in either window theme.
+        public static readonly Palette Scope = new Palette(true, true);
+        public Palette(bool night, bool scope = false)
         {
             Night = night;
             Canvas = Pick("#FFFFFF", "#1B1D24");
@@ -34,6 +37,19 @@ namespace LastBlip
             Lanes = night ? Art.Light : Art.Dark;
             Bands = new[] { Pick("#E6EEFF", "#263957"), Pick("#DEF5F0", "#173C39"),
                 Pick("#F0EAFE", "#382B4D"), Pick("#FFF1DF", "#483322") };
+            if (scope)
+            {
+                Canvas = Art.Brush("#111E36");
+                Panel = Art.Brush("#1C2E4C");
+                Ink = Art.Brush("#F4F8FF");
+                Muted = Art.Brush("#B5C6E1");
+                Line = Art.Brush("#2A405F");
+                Chosen = Art.Brush("#234473");
+                Accent = Art.Brush("#94C5FF");
+                Fill = Art.Brush("#ACD5FF");
+                Bands = new[] { Art.Brush("#1E3D6A"), Art.Brush("#133F45"),
+                    Art.Brush("#332C58"), Art.Brush("#473545") };
+            }
         }
         private Brush Pick(string light, string dark) { return Art.Brush(Night ? dark : light); }
         public void Install(ResourceDictionary r)
@@ -75,6 +91,8 @@ namespace LastBlip
             {"share","M12 15V3 M7 8L12 3 17 8 M5 11H4Q3 11 3 12V19Q3 21 5 21H19Q21 21 21 19V12Q21 11 20 11H19"},
             {"sortDown","M3 5H13 M3 11H10 M3 17H7 M17 4V20 M13 16L17 20 21 16"},
             {"sortUp","M3 5H7 M3 11H10 M3 17H13 M17 4V20 M13 8L17 4 21 8"},
+            {"find","M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5 M16 16L21 21"},
+            {"compare","M12 2V22 M3 6H7 M17 6H21 M3 12H9 M15 12H21 M3 18H5 M17 18H21 M7 4V8 M17 10V14 M5 16V20"},
             {"zoom","M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L21 21 M7 10H13 M10 7V13"},
             {"clock","M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12 M12 6V12L16 14"},
             {"hint","M9 17Q9 15 7 13A7 7 0 1 1 17 13Q15 15 15 17Z M10 21H14"},

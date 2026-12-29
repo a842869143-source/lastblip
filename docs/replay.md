@@ -23,6 +23,8 @@ An LB2 line is `LB2`, a zero-based capture index, a colon, one to seven dot-sepa
 - The reader rounds the median of those whole-second gaps to the nearest second, with halves rounded up. It describes similar spacing only with three or more gaps, a median of at least ten seconds and every gap within 10% of that median. A single outlier suppresses this label. Observed gaps cannot prove that an event is periodic.
 - Sharing a different event from the received clip drops the gaps. Clearing **Include gaps** also produces LB1, which works with v0.1. No name of the watched app, content from the other clips, wall-clock time, device identifier or tracking key is added.
 
+The offline reader can calculate offsets relative to a selected row. This changes only the list. Its chart, the stored timestamps and the gaps keep the original zero. Two events at the opposite ends of the excerpt can be 4,000 ms apart. A comparison of multiple clips requires the actual excerpts. Gaps contain no other event details.
+
 ## LB1 · Header and entries
 
 The header is `LB1`, followed by `D` for demo or `R` for a regular report, `T` for trimmed or `N` for no known truncation, and a single zero-based index. One to nine entries follow, separated by `/`. Each entry contains a signed decimal offset in milliseconds, one type letter and exactly two subject slots.

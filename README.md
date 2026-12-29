@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Which window just flashed?</strong><br>
-  Review the last minute of Windows focus, audio and USB events.
+  Search the last minute on Windows. Line up repeat interruptions to see what changed.
 </p>
 
 <p align="center">
@@ -24,15 +24,15 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420">
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/3">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/trace-mobile-en.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/trace-en.svg" width="100%" alt="Fictional demo. A headset disconnects, output moves to speakers, the system sound level rises, and Overlay takes focus for 420 ms.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/compare-en.svg" width="100%" alt="Compare four fictional focus returns. Audio output changed twice before the return and once after it. No change was recorded in the fourth clip.">
     </picture>
   </a>
 </p>
 
-In this fictional example, **OrbitRacer** (A) lost focus to **Overlay** (B) for 420 ms. The [headset disconnected first](https://a842869143-source.github.io/lastblip/#en/switch/-1320). Are the two related? Check whether the same window appears when the headset stays connected.
+Did the audio output change every time the game lost focus? In [clip 3](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), the purple diamond lands **460 ms after** the game came back. [Clip 4](https://a842869143-source.github.io/lastblip/#en/repeat) shows another switch with no output change. These fictional examples illustrate a difference you can check on your PC.
 
 ## Catch the next one
 
@@ -40,30 +40,30 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 
 1. **Before you play**, unzip the [Windows x64 download](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip), open `LastBlip.exe` and choose **Hide to tray**. Closing the window exits.
 2. **When it happens**, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>. LastBlip pins the last minute without opening a window. Pressing again replaces that pin.
-3. **Afterwards**, click the tray icon. Select an event and switch to [**±2 s**](docs/images/zoom-en.png) to see what happened on the other tracks.
+3. **When you're ready**, open the tray icon. Use <kbd>Ctrl</kbd> + <kbd>F</kbd> to [find an app or device](docs/images/search-en.png), press <kbd>Enter</kbd> for the next match and switch to [**±2 s**](docs/images/zoom-en.png) to see nearby events.
 
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif" width="100%" alt="Windows demo. Zoom in on a switch, compare four captures and share one clip with its intervals.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=040">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=040">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=040">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=040" width="100%" alt="Windows demo. Zoom in on a switch, compare four captures and share one clip with its intervals.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.3.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Windows v0.4.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Too quick to catch?
 
-Open [**Repeats**](docs/images/watch-en.png), choose a trigger and select **Watch for 1 hour**. LastBlip groups short clips and shows the [time between them](docs/images/repeats-en.png). Your manual pin stays separate.
+Open [**Repeats**](docs/images/watch-en.png), choose a trigger and select **Watch for 1 hour**. Once a group has two clips, [Compare](docs/images/repeats-en.png) lines up their triggers at zero. Pick a track to see the closest extra event in each clip. Select a row and choose [One clip](docs/images/individual-en.png) to inspect its events and the gaps between captures.
 
-- [**A window flashes every ten minutes.**](https://a842869143-source.github.io/lastblip/#en/repeat) Compare the gaps. If the game stays minimized, [pick it by name](docs/images/target-en.png) to catch switches away from it, even without a quick return.
+- [**A window flashes every ten minutes.**](https://a842869143-source.github.io/lastblip/#en/repeat) Look for the same app across captures. If the game stays minimized, [pick it by name](docs/images/target-en.png) to catch switches away from it, even without a quick return.
 - [**The headset goes quiet.**](https://a842869143-source.github.io/lastblip/#en/usb/360) The default output changed 360 ms after a USB disconnect. Check the game's own audio settings too.
 - [**A chime has no notification.**](https://a842869143-source.github.io/lastblip/#en/sound) Check which playback meter rose. The meter alone can't tell you what was audible.
 
 ## Share one clip
 
-Choose **Share safely** and [check the preview](docs/images/timing-en.png). App and device names become labels. Send text, a PNG or a replay code. Include the intervals if they help. The other clips stay on your PC.
+Choose **Share safely** or **Share this clip** and [check the preview](docs/images/timing-en.png). App and device names become labels. Send text, a PNG or a replay code. Include the intervals if they help. The other clips stay on your PC.
 
 <p align="center">
   <a href="docs/images/timing-en.png">
@@ -80,10 +80,14 @@ Paste this sample into **Read code** or the [offline HTML reader](https://github
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-The fourth switch lasted **420 ms**. The gaps between captures were **10:00**, **9:59** and **10:01**. [See what the recipient gets](https://a842869143-source.github.io/lastblip/#en/repeat).
+The fourth switch lasted **420 ms**. The gaps between captures were **10:00**, **9:59** and **10:01**. [Replay the fourth clip](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/one).
 
 <details>
 <summary><strong>Reading the timeline and switching themes</strong></summary>
+
+Search apps, devices, tracks or replay aliases with <kbd>Ctrl</kbd> + <kbd>F</kbd>. The first <kbd>Enter</kbd> in live view pins the minute. Then use <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Enter</kbd> to step between matches. <kbd>Esc</kbd> clears the search. Your query stays private. Nearby events hidden by filters can still appear in the share preview.
+
+[Try another example](https://a842869143-source.github.io/lastblip/#en/switch/-1320). USB disconnects, the output changes, then Overlay comes forward. In the offline reader, select the disconnect and press **Measure from selection** to see the delay before the output changed.
 
 Hover over a row to find it on the chart. Select **Newest first** to reverse the order. A bar links adjacent, matching focus changes. Switching windows yourself looks the same. You can also opt into playback triggers or compare [USB and output changes](docs/images/disconnect-en.png).
 

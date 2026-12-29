@@ -15,11 +15,16 @@ namespace LastBlip
             var events = new System.Collections.Generic.List<PointEvent>();
             long[] instants = { 45000, 645000, 1244000, 1845000 };
             int[] durations = { 380, 510, 340, 420 };
+            // The fourth clip deliberately has no nearby output switch. These
+            // changes alternate with the three USB disconnects below.
+            int[] offsets = { -720, -280, 460 };
             for (int i = 0; i < instants.Length; ++i)
             {
                 var helper = new Subject("helper" + i, "UpdateHelper.exe");
                 events.Add(new PointEvent(instants[i] - durations[i], Kind.Focus, helper, game));
                 events.Add(new PointEvent(instants[i], Kind.Focus, game, helper));
+                if (i < offsets.Length)
+                    events.Add(new PointEvent(instants[i] + offsets[i], Kind.Output, headset, speakers));
             }
             foreach (int t in new[] { 280000, 972000, 1475000 })
             {

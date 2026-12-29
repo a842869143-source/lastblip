@@ -8,15 +8,17 @@
 
 一位 [Windows Help 用户](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/)反映，控制台窗口约每十分钟闪现一次，根本看不清。另一个[求助帖](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/)也提到前台短暂切走，但间隔并不稳定。
 
-**先看示例。** [在线比较三次间隔](https://a842869143-source.github.io/lastblip/#zh/repeat)，或把下面这行粘贴到离线回放页。
+**先看示例。** [在线对照四次切窗](https://a842869143-source.github.io/lastblip/#zh/repeat)，或把下面这行粘贴到离线回放页。
 
 ```text
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-三次间隔分别为十分钟、九分五十九秒和十分零一秒。第四次是应用 A 切到 B，再回到 A，一共 420 毫秒。其余三段的具体事件和名称都没有发给你。
+网页有四段独立的虚构记录。[第三段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)里，输出在焦点切回 460 毫秒后改变，第四段却没看到输出变化。
 
-**在自己电脑上查。** 选“重复观察”里的“焦点”，保留默认的“2 秒内切窗又切回”。预计快到时间时先别主动切换，看看同一个进程名是否还会出现。即使看到通用的控制台宿主进程，也还不知道哪个任务启动了它。
+回放码里的三次间隔分别为十分钟、九分五十九秒和十分零一秒。第四次是应用 A 切到 B，再回到 A，一共 420 毫秒。其余三段的具体事件和名称都没有发给你。
+
+**在自己电脑上查。** 选“重复观察”里的“焦点”，保留默认的“2 秒内切窗又切回”。预计快到时间时先别主动切换，看看同一个进程名是否还会出现。在时间线按 Ctrl+F 搜应用名称，切走和切回都能找到。在“对齐对照”里选一条轨道，看看有没有哪一段与其他几段不同。即使看到通用的控制台宿主进程，也还不知道哪个任务启动了它。
 
 ## 被切到桌面，要自己点任务栏才能回去
 
@@ -27,6 +29,8 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 **在自己电脑上查。** 正常打开 LastBlip 后，切到游戏再回来。在“重复观察”里展开“焦点”下拉框，找到该游戏对应的[“切出此应用时捕获”](images/target-zh.png)。开始观察，收至托盘，返回游戏。再出现时查看谁来到了前台。列表里找不到应用时，可以尝试手动固定。受保护的窗口、同进程内部的切换可能观察不到。
 
 ## 耳机断了一下，声音跑到了外放
+
+在离线回放页里选中 USB 断开，再点“相对选中事件”。列表中输出变化的时间会显示为 **+360 ms**，上面的图仍按发送者选定的原始零点绘制。
 
 一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p)反映，接入 USB 音频设备时系统默认输出也会跟着改变。另一位[遇到断连提示音的用户](https://www.reddit.com/r/techsupport/comments/i9ihkz/my_pc_mysteriously_makes_the_doodee_usb/)用 USBLogView 找到了一个摇杆控制器。
 

@@ -90,30 +90,56 @@
         </Border>
         <Grid x:Name="Browser" Grid.Row="1">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="14"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <Border Background="{DynamicResource PanelBrush}" CornerRadius="12" Padding="19,15,19,12">
-                <StackPanel>
-                    <DockPanel>
-                        <TextBlock x:Name="Gaps" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource MutedBrush}"/>
-                        <TextBlock x:Name="Pattern" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
-                    <Grid Margin="0,9,0,0" MinHeight="40">
-                        <Grid x:Name="Intervals" IsHitTestVisible="False" Height="36" VerticalAlignment="Top"/>
-                        <UniformGrid x:Name="Steps" Rows="1"/>
-                    </Grid>
-                    <TextBlock x:Name="StepHint" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                </StackPanel>
-            </Border>
+            <StackPanel>
+                <DockPanel Margin="0,0,0,11">
+                    <Border DockPanel.Dock="Right" Padding="3" Background="{DynamicResource RailBrush}" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="Aligned" Style="{DynamicResource switch}"/>
+                            <Button x:Name="Individual" Style="{DynamicResource switch}"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="Pattern" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Border x:Name="Comparison" CornerRadius="13" Padding="14,12,14,10" Visibility="Collapsed"
+                        Background="{DynamicResource CanvasBrush}" TextElement.Foreground="{DynamicResource InkBrush}">
+                    <StackPanel>
+                        <DockPanel Margin="6,0,0,8">
+                            <StackPanel x:Name="CompareTracks" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
+                                <TextBlock x:Name="CompareTitle" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="CompareBasis" Margin="0,3,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid x:Name="CompareAxis" Height="27"/>
+                        <ScrollViewer x:Name="CompareScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel x:Name="CompareRows"/>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="Sequence" Background="{DynamicResource PanelBrush}" CornerRadius="12" Padding="16,12,16,10">
+                    <StackPanel>
+                        <Grid MinHeight="40">
+                            <Grid x:Name="Intervals" IsHitTestVisible="False" Height="36" VerticalAlignment="Top"/>
+                            <UniformGrid x:Name="Steps" Rows="1"/>
+                        </Grid>
+                        <DockPanel Margin="0,6,0,0">
+                            <TextBlock x:Name="Gaps" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock x:Name="StepHint" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
             <Grid Grid.Row="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition x:Name="DetailRow" Height="159"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,2">
+                <DockPanel Margin="0,0,0,10">
                     <Button DockPanel.Dock="Right" x:Name="ExportClip" Style="{DynamicResource action}" VerticalAlignment="Center"/>
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock x:Name="ClipTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="ClipInfo" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ClipInfo" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </DockPanel>
                 <Grid x:Name="CapturePlot" Grid.Row="1" Margin="0,6,0,7"/>

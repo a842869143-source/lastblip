@@ -12,7 +12,7 @@ namespace LastBlip
     internal sealed class Clip
     {
         public readonly Frame Context;
-        public readonly PointEvent Mark;
+        public readonly PointEvent Mark, Partner;
         public long At { get { return Mark.At; } }
 
         public Clip(PointEvent mark, IList<PointEvent> pending, bool incomplete, PointEvent partner)
@@ -29,6 +29,9 @@ namespace LastBlip
                 near = near.Where(keep.Contains).ToArray();
             }
             Context = new Frame(mark.At + Slice.Radius, near, dense || incomplete);
+            // Reuse the exact departure already in the excerpt. Never infer a
+            // different partner from a subset of the foreground events.
+            Partner = partner != null && Array.IndexOf(near, partner) >= 0 ? partner : null;
         }
     }
 

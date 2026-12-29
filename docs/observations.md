@@ -8,6 +8,12 @@ The live view holds at most 512 changes over 60 seconds, plus one intentionally 
 
 The ±2 s window is a limit on which observed rows are included. It does not guarantee two full seconds of observation on either side. Timestamps are shown in milliseconds for comparison. Windows clock resolution, polling, scheduling and driver delays make them approximate. The two events closest in time need not be causally related.
 
+## Searching the minute
+
+Ctrl+F searches the current minute or received excerpt. It matches part of an app or device label on either side of a change, the displayed description and track names in English and Chinese. Received clips can only match their aliases and event descriptions. Searches ignore case, use no regular expressions and never use internal subject keys. They narrow the list and dim marks. Track counts reflect matching rows. Hover and zoom work on the original time scale.
+
+Typing leaves live observation running. Enter first pins the displayed frame in live mode. Subsequent Enter and Shift+Enter follow the event list and wrap. Esc clears the query. Switching to Repeats, re-pinning via the global shortcut, changing previews, hiding, minimizing, clearing or pausing also clears it. Text-box undo is disabled. The app does not save or export search terms. Focus analysis and sharing use the unfiltered frame. Review the masked excerpt, which can include events hidden by a search or track filter.
+
 ## Optional one-hour watch
 
 Open **Repeats** and start a watch explicitly. The default selection catches quick returns, USB removals and default output changes. You can also opt in to playback meter rises. Unchecking a trigger does not turn off that sensor. All four tracks can supply context. No pin, earlier event, demo or replay is fed into a new watch.
@@ -20,6 +26,16 @@ Open **Repeats** and start a watch explicitly. The default selection catches qui
 - **End of watch.** Stop keeps clips and leaves the rolling minute live. The watch stops after one hour or on receipt of a [Windows suspend notification](https://learn.microsoft.com/en-us/windows/win32/power/pbt-apmsuspend). Clips expire one hour after stopping, including while in the tray. Clear clips to start another watch and keep the separate manual pin. The main **Clear**, **Pause & clear** and exit discard both. Time limits are enforced as the process runs and on resuming. An already opened export preview is a separate masked copy.
 
 The interval label is descriptive. At least three whole-second gaps must fall within 10% of their rounded median, with a median of at least ten seconds. Two captures show only their distance. Three show two gaps. There is no probability estimate, forecast, blame assignment or background action. See [replay format](replay.md) and [example investigations](cases.md).
+
+## Reading an aligned group
+
+Compare becomes available at the second retained clip. Every row has a four-second window centered on its own trigger. A focus return uses the moment the original app comes back. A named-app departure uses the moment it leaves. The focus band spans only the two observed edges of a quick return.
+
+The selected track contributes at most one extra event per row. The trigger and any departure required for that trigger are excluded. Among the remaining events on that track, the displayed one is closest to zero in absolute time. When distances tie the earlier timestamp wins. Events at the same timestamp retain their stored order. By default, a track with the most matching clips is shown, with preference for a different track from the trigger on ties. You can select any track.
+
+**None seen** means no eligible event was retained. A star marks a partial clip. If a partial clip has no eligible event, its row reads **Unknown**. A visible event in a partial clip could have a closer, missing neighbor. A late callback or an unavailable sensor can also leave a gap. Counts describe these excerpts only. Events on a track can involve different apps or devices. Select **One clip** to inspect the actual rows and gaps.
+
+A share contains the selected clip and optionally the rounded gaps. Other rows and the comparison itself stay local. [The public demo](https://a842869143-source.github.io/lastblip/#en/repeat) provides four independent fictional LB2 examples. It cannot infer four excerpts from one code.
 
 ## Four sources
 

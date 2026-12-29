@@ -23,6 +23,9 @@
   --focus:#84b7ff;--sound:#56dfcf;--output:#c1a3ff;--usb:#ffb874;
 }
 body,h1,h2,p{margin:0}
+:root{scrollbar-color:var(--rule) var(--canvas)}
+::selection{background:#bedaff;color:#10233e}
+textarea{caret-color:var(--accent)}
 main{max-width:1140px;margin:0 auto;padding:0 clamp(22px,4vw,54px)}
 header,.brand,footer,.between,.actions,.tools,.key{display:flex;align-items:center}
 header,footer,.between{justify-content:space-between;gap:12px}
@@ -66,7 +69,10 @@ h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margi
 #kind{display:flex;align-items:center;gap:7px;line-height:1;font-size:13px;color:var(--output);font-weight:600}
 #kind:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 #chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 12px;align-items:center;
-  padding:17px 27px 15px 18px;font-size:13px;font-weight:550;border:1px solid var(--line);border-radius:13px}
+  padding:17px 27px 15px 18px;font-size:13px;font-weight:550;border-radius:13px;
+  --ink:#f4f8ff;--muted:#bacbe2;--canvas:#111e36;--line:#2a405f;--rule:#57749a;
+  --accent:#84efdc;--chosen:#294e7e;--focus:#84b7ff;--sound:#56dfcf;--output:#c1a3ff;--usb:#ffb874;
+  background:var(--canvas);color:var(--ink)}
 .ticks,.strip{position:relative;height:27px}
 .tick{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:12px;
   font-variant-numeric:tabular-nums;font-weight:400}
@@ -102,7 +108,11 @@ h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margi
 .gap:after,.gap:before{content:"";flex:1;height:1px;background:var(--rule)}
 #gaps.dense{gap:5px 12px}
 #restore{margin:15px 0 0;color:var(--accent)}
-#rows{padding:16px 0 0}
+#basis{margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#reference{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#basis button{color:var(--accent);font-size:13px;padding:5px 10px;min-height:34px}
+#basis button[aria-pressed=true]{background:var(--chosen);border-color:var(--chosen)}
+#rows{padding:8px 0 0}
 .row{font-size:14px;font-weight:450;display:grid;align-items:center;grid-template-columns:90px 98px 1fr;gap:8px;
   padding:10px 12px;width:100%;text-align:left;color:var(--ink);border:1px solid transparent}
 .row[aria-pressed=true]{background:var(--chosen);font-weight:600}
@@ -139,6 +149,8 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #rows{padding:12px 0 0}.row{padding:9px 7px;grid-template-columns:70px 1fr;gap:1px 7px}
   .time{grid-row:span 2}.row .key{font-size:12px}
   footer{padding-top:13px}
+  #basis{gap:6px}#basis button{font-size:12px;padding-inline:8px}
+  #reference{font-size:12px}
 }
 </style>
 </head>
@@ -178,6 +190,7 @@ LastBlip</div>
 <small id="example"></small>
 </section>
 <button type="button" id="restore" hidden></button>
+<div id="basis"><span id="reference"></span><button type="button" id="relative" aria-controls="rows" aria-pressed="false"></button></div>
 <div id="rows"></div>
 <div id="details"><strong id="chain"></strong><p id="tip"></p><p id="untrusted"></p></div>
 </div>
@@ -248,7 +261,8 @@ const samples=[
 ];
 const buttons=['repeat','first','second','third'];
 let zh=(navigator.language||'').toLowerCase().startsWith('zh');
-let page=null, chosen=0, example=-1, bad=false;
+let page=null, chosen=0, example=-1, bad=false, relative=false;
+const signedTime=ms=>(ms>0?'+':'')+ms+' ms';
 const t=(en,cn)=>zh?cn:en;
 let dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
 const colors=['var(--focus)','var(--sound)','var(--output)','var(--usb)'];
@@ -360,10 +374,15 @@ function render() {
   displayTiming(page && chosen===page.index ? page.rhythm : null);
   get('restore').hidden=!page || !page.rhythm || chosen===page.index;
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
-  if(!page){for(const id of ['kind','headline','chain','tip','untrusted'])set(id,'');return;}
+  if(!page){for(const id of ['kind','headline','chain','tip','untrusted','reference','clock'])set(id,'');return;}
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
   set('kind', (page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
-  set('clock',t('Relative time','相对时间'));
+  set('clock',t('Original time','原始时间轴'));
+  get('basis').hidden=events.length<2;
+  get('relative').setAttribute('aria-pressed',relative);
+  set('relative',t('Measure from selection','相对选中事件'));
+  set('reference',relative ? t('Zero at ','零点为 ')+signedTime(target.ms) : t('From the original event','相对原始事件'));
+  const origin=relative ? target.ms : 0;
   const delta=trip ? trip[1].ms-trip[0].ms : null;
   const titles={F:t('Foreground changed','前台应用变了'),O:t('Default output changed','默认输出变了'),P:t('Playback meter rose','播放电平上升'),K:t('USB disconnected','USB 设备断开'),J:t('USB connected','USB 设备接入')};
   set('headline',trip?(delta?t('Focus returned in '+delta+' ms','焦点在 '+delta+' 毫秒后切回'):t('Focus returned in one tick','焦点在同一计时刻度内切回')):titles[target.type]);
@@ -407,7 +426,7 @@ function render() {
   events.forEach((e,i)=>{
     const row=el('button','row');row.type='button';
     row.setAttribute('aria-pressed',i===chosen);
-    row.append(el('span','time',(e.ms>0?'+':'')+e.ms+' ms'),key(e.lane),el('span','',flow(e)));
+    row.append(el('span','time',signedTime(e.ms-origin)),key(e.lane),el('span','',flow(e)));
     row.onclick=()=>{chosen=i;render();get('rows').children[i].focus({preventScroll:true});};
     rows.append(row);
   });
@@ -415,6 +434,7 @@ function render() {
 }
 function openCode(index) {
   example=index;
+  relative=false;
   if(index>=0)get('input').value=samples[index];
   page=parseSlice(get('input').value);
   bad=!page;
@@ -428,6 +448,7 @@ get('input').addEventListener('keydown',e=>{
 });
 get('lang').onclick=()=>{zh=!zh;render();};
 get('read').onclick=()=>openCode(-1);
+get('relative').onclick=()=>{relative=!relative;render();};
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};
 get('input').oninput=()=>{page=null;bad=false;example=-1;render();};
 get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};

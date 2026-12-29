@@ -22,6 +22,7 @@ namespace LastBlip
         public bool Small;
         public long Origin;
         public Track? Filter;
+        private EventSearch search = EventSearch.Empty;
         public Action<PointEvent> Click;
         public bool Masked;
         private PointEvent hovered, rowOver;
@@ -37,14 +38,15 @@ namespace LastBlip
             return Left + (Right - Left) * (1 + (at - Origin - Radius) / (double)Span);
         }
         public void Set(Palette colors, Words words, Frame frame, PointEvent selected, Track? filter,
-                        bool masked, bool small, long origin)
+                        bool masked, bool small, long origin, EventSearch query = null)
         {
-            if (Frame != frame || W != words || Small != small || selected != Selected || Origin != origin || masked != Masked || Filter != filter)
+            if (search != query || Frame != frame || W != words || Small != small || selected != Selected || Origin != origin || masked != Masked || Filter != filter)
             {
                 ToolTip = null;
                 labels.Clear();
                 hovered = rowOver = null;
             }
+            search = query ?? EventSearch.Empty;
             Colors = colors; Frame = frame; Selected = selected; W = words; Filter = filter;
             Small = small; Origin = origin; Masked = masked;
             InvalidateVisual();
@@ -112,6 +114,7 @@ namespace LastBlip
                 for (int i=0; i+1<marks.Count; ++i)
                 {
                     PointEvent a=marks[i], b=marks[i+1];
+                    if (!search.MatchesForeground(a.To)) continue;
                     double x=X(a.At), width=X(b.At)-x;
                     if (width<12 || !Subject.Same(a.To,b.From)) continue;
                     bool back=b.At-a.At<=2000 && Subject.Same(a.From,b.To) && !Subject.Same(a.From,a.To);
@@ -135,6 +138,7 @@ namespace LastBlip
             {
                 if (spans[i] && i>0 && spans[i-1]) continue;
                 var e=marks[i];
+                if (!search.Matches(e)) continue;
                 double x=X(e.At);
                 double min=Math.Max(used,i==0 ? Left : X(marks[i-1].At)+14);
                 double max=i==marks.Count-1 ? Right : X(marks[i+1].At)-14;
@@ -142,11 +146,29 @@ namespace LastBlip
                 if (spans[i]) max=x;
                 if (guide<x-1) min=Math.Max(min,guide+5);
                 if (guide>x+1) max=Math.Min(max,guide-5);
-                if (!Small && lane==Track.Focus && marks.Count>1 && i+1<marks.Count) continue;
+                if (!Small && lane==Track.Focus && marks.Count>1 && i+1<marks.Count && !search.Active) continue;
                 if (lane==Track.Sound && !Small && marks.Count>4) continue;
-                var caption=Small || lane==Track.Usb || lane==Track.Output ? W.Flow(e,Masked) : W.Actor(e.To,lane,Masked);
+                var caption=Small || lane==Track.Usb || lane==Track.Output ? W.Flow(e,Masked) :
+                    lane==Track.Focus && search.Active && !search.MatchesForeground(e.To) && e.From!=null ?
+                    W.Actor(e.From,lane,Masked) : W.Actor(e.To,lane,Masked);
+                string duration=null;
+                if (search.Active && !Small && lane==Track.Focus && !Frame.Trimmed)
+                {
+                    var pair=Frame.ReturnAt(e);
+                    if (pair!=null && search.Matches(pair.Out) && search.Matches(pair.Back))
+                    {
+                        if (e==pair.Back) continue;
+                        duration=pair.Duration+" ms";
+                        caption+="  ·  "+duration;
+                    }
+                }
                 var fmt=Format(caption,12.5,Colors.Lanes[index],false);
                 double width=Math.Ceiling(fmt.Width)+14;
+                if (duration!=null && x+12+width>max && x-12-width<min)
+                {
+                    fmt=Format(duration,12.5,Colors.Lanes[index],false);
+                    width=Math.Ceiling(fmt.Width)+14;
+                }
                 bool right=x+12+width<=max;
                 if (!right && x-12-width<min) continue;
                 double start=right ? x+11 : x-11-width;
@@ -214,7 +236,7 @@ namespace LastBlip
             foreach (PointEvent e in Frame.Events)
             {
                 if (!InRange(e)) continue;
-                bool dim=Filter.HasValue && Filter.Value!=e.Lane;
+                bool dim=(Filter.HasValue && Filter.Value!=e.Lane) || !search.Matches(e);
                 if (dim) dc.PushOpacity(.32);
                 double x=X(e.At), y=Y(e.Lane);
                 int i=(int)e.Lane;
@@ -241,7 +263,7 @@ namespace LastBlip
             double best=13;
             foreach (var e in Frame.Events)
             {
-                if (!InRange(e) || Math.Abs(Y(e.Lane)-mouse.Y)>Math.Min(15,Gap*.49)) continue;
+                if (!InRange(e) || !search.Matches(e) || Math.Abs(Y(e.Lane)-mouse.Y)>Math.Min(15,Gap*.49)) continue;
                 double dx=Math.Abs(X(e.At)-mouse.X);
                 if (dx<best) { result=e; best=dx; }
             }

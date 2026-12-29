@@ -15,6 +15,12 @@ namespace LastBlip
         public Slice Received { get { return replay; } }
         public bool Running { get; private set; }
         public Track? Filter { get; private set; }
+        public EventSearch Search { get; private set; }
+        public Session() { Search = EventSearch.Empty; }
+        public void Find(string text)
+        {
+            Search = string.IsNullOrEmpty(text) ? EventSearch.Empty : new EventSearch(text, replay != null);
+        }
         public bool Synthetic { get { return demo != null || (replay != null && replay.Demo); } }
         public bool Preview { get { return demo != null || replay != null; } }
         public bool HasPin { get { return pin != null; } }
@@ -73,6 +79,7 @@ namespace LastBlip
         public void ClosePreview()
         {
             Filter = null;
+            Search = EventSearch.Empty;
             previewChoice = null;
             demo = null;
             replay = null;
@@ -104,7 +111,9 @@ namespace LastBlip
         public PointEvent Selection(Frame frame)
         {
             var selected = Preview ? previewChoice : pinChoice;
-            if (selected != null && (!Filter.HasValue || selected.Lane == Filter)) return selected;
+            if (selected != null && (!Filter.HasValue || selected.Lane == Filter) && Search.Matches(selected)) return selected;
+            if (Search.Active)
+                return frame.Events.LastOrDefault(e => (!Filter.HasValue || e.Lane == Filter) && Search.Matches(e));
             if (replay != null && !Filter.HasValue) return replay.Center;
             return frame.Suggest(Filter);
         }
@@ -112,6 +121,7 @@ namespace LastBlip
         {
             if (selected == null || Array.IndexOf(visible.Events, selected) < 0 || Mode == Mode.Paused) return;
             if (Filter.HasValue && Filter != selected.Lane) Filter = null;
+            if (!Search.Matches(selected)) Search = EventSearch.Empty;
             if (Preview) previewChoice = selected;
             else { pin = visible; pinChoice = selected; }
         }

@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>刚才是哪个窗口闪了一下？</strong><br>
-  回看 Windows 最近一分钟的切窗、声音和 USB 变化。
+  在 Windows 上查找切走的应用，按触发时刻对照多次异常。
 </p>
 
 <p align="center">
@@ -24,46 +24,46 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/3">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/trace-mobile-zh.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/trace-zh.svg" width="100%" alt="虚构示例。耳机断开，输出转到扬声器，系统声音电平升高，Overlay 切到前台 420 毫秒后回到游戏。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/compare-zh.svg" width="100%" alt="四次虚构的切窗。音频输出两次在切回前变化，一次在切回后变化，第四段未见变化。点此对照四段。">
     </picture>
   </a>
 </p>
 
-这个虚构示例里，游戏 **OrbitRacer**（A）切到了 **Overlay**（B），420 毫秒后切回。[耳机先断开了](https://a842869143-source.github.io/lastblip/#zh/switch/-1320)。两件事有关吗？下次可以留意，耳机连接正常时，同一个窗口会不会也闪一下。
+每次切回游戏，声音也跟着变了吗？[点开第三段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)，紫色菱形出现在蓝色方块之后，晚了 **460 毫秒**。[第四段](https://a842869143-source.github.io/lastblip/#zh/repeat)同样切了窗，却没记录到输出变化。这些虚构记录可以帮你找出差别，不能单凭先后认定原因。
 
 ## 下次再闪，怎么抓住它？
 
-LastBlip 在 Windows 10 和 11 x64 上本地运行，不截屏、不录音、不记录按键。
+LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放电平、默认输出和 USB 变化，不截屏、不录音、不记录按键。
 
 1. **开始玩之前**，解压 [Windows x64 便携包](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip)，打开 `LastBlip.exe`，点“收至托盘”。关闭主窗口会退出程序。
 2. **窗口一闪**，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>。程序会固定最近一分钟，不弹窗。再按一次就会替换上次固定的记录。
-3. **方便查看时**，点托盘图标，选中一条记录，切到[**前后 2 秒**](docs/images/zoom-zh.png)，对照其他轨道上的变化。
+3. **回来排查时**，点托盘图标，按 <kbd>Ctrl</kbd> + <kbd>F</kbd> [搜索应用或设备](docs/images/search-zh.png)。按 <kbd>Enter</kbd> 切到下一条，再点[**前后 2 秒**](docs/images/zoom-zh.png)查看附近变化。
 
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif" width="100%" alt="Windows 版演示。放大到切窗前后两秒，比较四次捕获，再分享选中的片段和间隔。">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=040">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=040">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=040">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=040" width="100%" alt="Windows 版演示。放大到切窗前后两秒，比较四次捕获，再分享选中的片段和间隔。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.3.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub>Windows v0.4.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
 
 ## 总是来不及按快捷键？
 
-打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。程序会把同类片段分组，显示[每次相隔多久](docs/images/repeats-zh.png)。手动固定的那一分钟会单独保留。
+打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。同组有两段后，[对齐对照](docs/images/repeats-zh.png)把每次触发放在零点。点一条轨道，看每段最接近零点的额外变化。点一行，再选[单段详情](docs/images/individual-zh.png)，可以查看所有保留的事件和捕获间隔。
 
-- [**每隔十分钟，窗口就闪一下。**](https://a842869143-source.github.io/lastblip/#zh/repeat) 对照几次切窗的间隔。如果游戏切出去就没再回来，在焦点设置里[选中游戏名](docs/images/target-zh.png)，单次切出也能捕获。
+- [**每隔十分钟，窗口就闪一下。**](https://a842869143-source.github.io/lastblip/#zh/repeat) 看每次出现的前台应用是否相同。如果游戏切出去就没再回来，在焦点设置里[选中游戏名](docs/images/target-zh.png)，单次切出也能捕获。
 - [**耳机没声了，声音跑到外放。**](https://a842869143-source.github.io/lastblip/#zh/usb/360) 这个示例里，USB 断开 360 毫秒后，默认输出才改变。记得也检查游戏里选的输出设备。
 - [**听到提示音，却没看到通知。**](https://a842869143-source.github.io/lastblip/#zh/sound) 看看当时哪个应用的播放电平升高。单看电平，还无法确定你听到的声音来自哪里。
 
 ## 只分享选中的一段
 
-选中一次捕获，点“脱敏分享”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
+点“脱敏分享”或“分享这一段”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
 
 <p align="center">
   <a href="docs/images/timing-zh.png">
@@ -80,10 +80,14 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行，不截屏、不录音、不
 LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
-第四次切窗持续了 **420 毫秒**。四次捕获之间分别相隔 **10 分钟、9 分 59 秒、10 分 01 秒**。[在线查看这段示例](https://a842869143-source.github.io/lastblip/#zh/repeat)。
+第四次切窗持续了 **420 毫秒**。四次捕获之间分别相隔 **10 分钟、9 分 59 秒、10 分 01 秒**。[单独回放第四段](https://a842869143-source.github.io/lastblip/#zh/repeat/0/4/one)。
 
 <details>
 <summary><strong>怎么看时间线，如何切换深浅主题？</strong></summary>
+
+按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 可查应用、设备、轨道或回放代号。实时状态下第一次按 <kbd>Enter</kbd> 会固定这一分钟。之后用 <kbd>Enter</kbd> 和 <kbd>Shift</kbd> + <kbd>Enter</kbd> 来回切换，<kbd>Esc</kbd> 清除。搜索词不会被分享，预览中仍可能有被筛掉的附近事件。
+
+[看另一段示例](https://a842869143-source.github.io/lastblip/#zh/switch/-1320)。耳机先断开，默认输出随后变化，最后 Overlay 切到前台。离线回放页里，选择 USB 断开并点“相对选中事件”，可以直接读出到输出切换的时间差。
 
 把鼠标移到记录上，可以在图中找到对应时刻。点“最新在前”能反转顺序。焦点轨道的色带连接两次相邻且匹配的切换，主动切窗也会留下同样的记录。还可以勾选“播放电平升高”自动捕捉，或对照 [USB 和输出变化](docs/images/disconnect-zh.png)。
 

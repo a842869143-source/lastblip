@@ -10,7 +10,7 @@ using System.Windows.Media;
 
 namespace LastBlip
 {
-    internal sealed class WatchPanel
+    internal sealed partial class WatchPanel
     {
         private readonly Grid root;
         private readonly Triggers[] flags = { Triggers.Focus, Triggers.Disconnect, Triggers.Output, Triggers.Sound };
@@ -73,11 +73,8 @@ namespace LastBlip
             side.Children.Add(groups);
             actions.Children.Add(commands);
             Get<Grid>("CapturePlot").Children.Add(chart);
-            root.SizeChanged += delegate
-            {
-                var row = (RowDefinition)root.FindName("DetailRow");
-                row.Height = new GridLength(Math.Max(128,Math.Min(210,root.ActualHeight*.289)));
-            };
+            BindComparison();
+            root.SizeChanged += delegate { FitChart(); };
             for (int i = 0; i < checks.Length; ++i)
             {
                 var box = new CheckBox { IsChecked = (Triggers.Usual & flags[i]) != 0,
@@ -136,6 +133,7 @@ namespace LastBlip
         public void Forget()
         {
             if (watch == null) return;
+            ClearComparison();
             watch = null;
             group = null;
             clip = null;
@@ -144,6 +142,7 @@ namespace LastBlip
             Get<Grid>("Intervals").Children.Clear();
             Text("ScopeNote").Text = "";
             Text("ScopeNote").ToolTip = null;
+            Text("ClipInfo").ToolTip = null;
             revision = -1;
             Get<StackPanel>("GroupList").Children.Clear();
             Get<UniformGrid>("Steps").Children.Clear();
@@ -167,8 +166,8 @@ namespace LastBlip
         private void Setup()
         {
             Text("SetupTitle").Text = T("Catch brief interruptions", "自动留住一闪而过的变化");
-            Text("SetupDescription").Text = T("Choose what to watch for an hour. LastBlip groups short clips and shows the time between them.",
-                "选择触发条件，接下来一小时内自动保存短片段。相似事件会放在一起，方便比较间隔。");
+            Text("SetupDescription").Text = T("Pick a trigger for the next hour. Compare clips at the same moment and check the gaps between captures.",
+                "选择触发条件，接下来一小时内自动保留短片段。对齐同类片段，查看前后变化和每次捕获的间隔。");
             Text("SetupExample").Text = T("Example gaps  ·  minutes and seconds", "示例间隔  ·  分钟和秒");
             Text("ExampleResult").Text = T("4 focus returns · about 10 min apart", "4 次焦点切回 · 间隔约 10 分钟");
             Text("TriggerPrompt").Text = T("What should start a clip?", "哪些变化会触发捕捉？");
@@ -252,7 +251,11 @@ namespace LastBlip
             Text("GroupTitle").Text = T("Captures","捕获分组") + "     " + watch.Count + T(" total"," 段");
             Text("Caution").Text = (watch.Limited ? T("Some events or groups were dropped. ", "部分事件或分组已省略。") : "") +
                 T("Timing is a clue. It cannot identify the cause.", "时间和间隔只能提供线索，无法确定原因。");
-            if (!watch.Groups.Contains(group)) group = watch.Ordered()[0];
+            if (!watch.Groups.Contains(group))
+            {
+                group = watch.Ordered()[0];
+                associated = null;
+            }
             if (!group.Clips.Contains(clip)) clip = group.Latest;
             DrawGroups();
             DrawClip();
@@ -289,6 +292,7 @@ namespace LastBlip
                 button.Click += delegate
                 {
                     if (watch==null || !watch.Groups.Contains(row)) return;
+                    if (group != row) associated = null;
                     group=row;
                     clip=row.Latest;
                     foreach (Button b in list.Children)
@@ -373,12 +377,14 @@ namespace LastBlip
             Icons.Label(B("ExportClip"),T("Share this clip","分享这一段"),"share",16);
             B("ExportClip").ToolTip=spacing==null ? T("Preview with names replaced.","预览已替换名称的片段。") :
                 T("One clip with names replaced. Gaps are optional.","仅分享一段，替换名称，可选附上间隔。");
+            DrawComparison();
             DrawDetails();
         }
 
         private void DrawDetails()
         {
             int index=group.Clips.IndexOf(clip);
+            HighlightRow(index);
             int i=0;
             foreach (Button b in Get<UniformGrid>("Steps").Children)
             {
@@ -394,6 +400,12 @@ namespace LastBlip
                 T("Switched away from the selected app","已切出选定的应用") : w.Title(clip.Context,clip.Mark);
             Text("ClipInfo").Text=T("Capture ","片段 ")+(index+1)+T("   ·   ±2 s around the trigger","   ·   触发前后各 2 秒")+
                 (clip.Context.Trimmed ? T("   ·   Partial clip","   ·   片段不完整") : "");
+            if (comparison != null)
+            {
+                if (group.Merged>0) Text("ClipInfo").Text+=T("   ·   Merged ","   ·   已合并 ")+group.Merged+T(" nearby"," 次密集触发");
+                if (group.OlderDropped) Text("ClipInfo").Text+=T("   ·   Last 8 only","   ·   仅最近 8 段");
+            }
+            Text("ClipInfo").ToolTip = Text("ClipInfo").Text;
             Text("EventHeading").Text=T("Events in this clip","片段内的事件");
             Text("Suggestion").Text=T("What to check","下一步排查");
             chart.Set(colors,w,clip.Context,clip.Mark,null,false,true,clip.Mark.At);
@@ -401,7 +413,14 @@ namespace LastBlip
             rows.Children.Clear();
             foreach (var e in clip.Context.Events)
                 rows.Children.Add(Dashboard.EventLine(w,e,clip.Mark.At,false,e==clip.Mark,colors));
-            Text("Advice").Text=w.Advice(group,clip);
+            if (comparison!=null)
+            {
+                Text("Suggestion").Text=T("Across these clips","这组片段的差异");
+                Text("Advice").Text=w.TimingSummary(comparison) + " " +
+                    (comparison.Partial>0 ? T("* Partial clips can miss events.","* 片段不完整，可能遗漏事件。") :
+                     T("The closest extra event on this track counts once per clip.","每段只统计这条轨道上离触发最近的一次额外变化。"));
+            }
+            else Text("Advice").Text=w.Advice(group,clip);
             Get<ScrollViewer>("Excerpt").ScrollToHome();
         }
     }

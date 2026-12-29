@@ -58,6 +58,9 @@ namespace LastBlip
         private List<LogRow> rows = new List<LogRow>();
         private bool changing, zoom, oldest, colored, masked, revealPending;
         private PointEvent lastDetail;
+        private EventSearch search = EventSearch.Empty;
+        private readonly TextBox input;
+        public event Action<string> Find;
         private Mode current;
         private Words w;
         private Palette colors;
@@ -84,10 +87,21 @@ namespace LastBlip
             Get<ContentControl>("Brand").Content = new Image { Source = Art.Logo() };
             Get<Grid>("PlotHost").Children.Add(plot);
             Repeats = new WatchPanel(Get<Grid>("WatchHost"),Get<Grid>("WatchSide"),Get<Grid>("WatchActions"));
+            input = Get<TextBox>("Search");
+            input.TextChanged += delegate
+            {
+                if (!changing && Find != null) Find(input.Text);
+            };
+            B("ClearSearch").Click += delegate { input.Clear(); input.Focus(); };
+            Get<Border>("SearchBox").MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
+            {
+                if (!e.Handled && !input.IsKeyboardFocused) input.Focus();
+            };
             SetTheme(false);
             Root.SizeChanged += delegate
             {
                 var rail = (ColumnDefinition)Root.FindName("RailColumn");
+                if (w!=null) OrderLabel();
                 rail.Width = new GridLength(Root.ActualWidth < 1080 ? 180 : 198);
                 var chart = (RowDefinition)Root.FindName("ChartRow");
                 chart.Height = new GridLength(Math.Max(186,Math.Min(286,Root.ActualHeight*.315)));
@@ -146,6 +160,35 @@ namespace LastBlip
                 ShowList(plot.Frame,plot.Selected,plot.Filter,masked,false);
             };
         }
+        internal void SearchKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!input.IsVisible || e.Handled) return;
+            if (e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control)
+            {
+                input.Focus();
+                input.SelectAll();
+                e.Handled=true;
+            }
+            else if (e.Key==Key.Escape && input.Text.Length!=0)
+            {
+                input.Clear();
+                e.Handled=true;
+            }
+            else if (e.Key==Key.Enter && input.IsKeyboardFocused && search.Active)
+            {
+                MoveMatch((Keyboard.Modifiers & ModifierKeys.Shift)!=0);
+                e.Handled=true;
+            }
+        }
+        // Enter freezes the displayed live match first. Subsequent moves follow
+        // the list's sort order and wrap, including in demo and replay views.
+        internal void MoveMatch(bool back)
+        {
+            if (rows.Count==0 || !search.Active) return;
+            int n=Math.Max(0,Log.SelectedIndex);
+            if (current!=Mode.Live) n=(n + rows.Count + (back ? -1 : 1)) % rows.Count;
+            Select(rows[n].Source);
+        }
         private void RevealSelected()
         {
             if (revealPending || Log.SelectedItem==null || !Log.IsVisible) return;
@@ -167,8 +210,10 @@ namespace LastBlip
         {
             colors = new Palette(night);
             colors.Install(Root.Resources);
+            Palette.Scope.Install(Get<Border>("Tracks").Resources);
             colored = true;
             Repeats.SetTheme(colors);
+            Icon("SearchIcon","find",16,colors.Muted);
             Icon("HealthIcon","shield",17,colors.Muted);
             Icon("HintIcon","hint",17,colors.Muted);
             Icon("EmptyIcon","capture",32,colors.Accent);
@@ -196,7 +241,7 @@ namespace LastBlip
 
         public void Show(Words words, Frame frame, PointEvent selected, Track? filter,
                          Mode mode, bool running, bool bound, string health, bool synthetic,
-                         Slice received = null, Watch watch = null, bool open = false, long now = 0)
+                         Slice received = null, Watch watch = null, bool open = false, long now = 0, EventSearch query = null)
         {
             bool langChange = w != words;
             bool replay = mode == Mode.Replay;
@@ -207,6 +252,20 @@ namespace LastBlip
             w = words;
             bool changed = current!=mode || langChange || colored;
             current = mode;
+            search = open || paused ? EventSearch.Empty : query ?? EventSearch.Empty;
+            changing = true;
+            try { if (input.Text != search.Text) input.Text = search.Text; }
+            finally { changing = false; }
+            Visible("SearchBox",!paused);
+            Visible("SearchHint",input.Text.Length==0);
+            Visible("SearchKey",input.Text.Length==0);
+            Visible("ClearSearch",input.Text.Length!=0);
+            Text("SearchHint").Text = replay ? T("Find an alias","搜索代号") : T("Find events","搜索事件");
+            input.ToolTip = T("Search this view  ·  Ctrl+F\nEnter / Shift+Enter to navigate. Esc clears.",
+                "搜索当前视图  ·  Ctrl+F\n按 Enter 或 Shift+Enter 切换，Esc 清除。");
+            AutomationProperties.SetName(input,Text("SearchHint").Text);
+            AutomationProperties.SetAcceleratorKey(input,"Ctrl+F");
+            Icons.Label(B("ClearSearch"),T("Clear search","清除搜索"),"close",14,true);
             Navigate(watch, open, mode == Mode.Demo, running, now);
             var modeText = Text("Mode");
             modeText.Text = live ? T("Live", "实时") : paused ? T("Paused", "已暂停") :
@@ -235,7 +294,9 @@ namespace LastBlip
                 !bound ? T("Hotkey unavailable", "快捷键被占用") :
                 live ? "Ctrl + Shift + F8" : T("Ctrl + Shift + F8 to re-pin", "再按 Ctrl + Shift + F8 更新");
             Icons.Label(B("Share"),T("Share safely","脱敏分享"),"share",15);
-            B("Share").ToolTip=T("Review with names replaced before copying.","先预览替换名称后的片段，再复制或保存。");
+            B("Share").ToolTip=search.Active || filter.HasValue ?
+                T("Nearby events can include filtered rows. Check the masked preview.","附近事件可能包含被隐藏的记录，请先核对脱敏预览。") :
+                T("Review with names replaced before copying.","先预览替换名称后的片段，再复制或保存。");
             B("Share").IsEnabled = selected != null;
             Icons.Label(B("Help"),T("How it works","使用说明"),"help",18);
             Icons.Label(B("Clear"),T("Clear","清空"),"clear",15);
@@ -255,13 +316,14 @@ namespace LastBlip
             Text("SpacingNote").Text = spacing == null ? "" : w.Pattern(spacing) + "\n" + w.Intervals(spacing) + "\n" + w.Example(spacing);
             Text("FilterTitle").Text=T("Filter by track","筛选轨道");
             Text("LogTitle").Text=T("Events","事件记录");
-            Text("Inspector").Text=selected==null ? T("Getting started","快速上手") : T("Details","事件详情");
+            Text("Inspector").Text=search.Active && selected==null ? T("Search tips","搜索提示") : selected==null ? T("Getting started","快速上手") : T("Details","事件详情");
             Visible("Share",selected!=null);
             Icons.Label(B("Overview"),T("60 s","60 秒"),null,0);
             Icons.Label(B("Zoom"),T("±2 s","前后 2 秒"),"zoom",14);
             B("Zoom").ToolTip=T("Inspect two seconds on each side. Live data will be pinned.","查看前后各两秒。实时状态下会先固定记录。");
+            var matching = search.Active ? frame.Events.Where(search.Matches).ToArray() : frame.Events;
             for (int n=0; n<filters.Length; n++)
-                FilterButton(n,frame,filter);
+                FilterButton(n,matching,filter);
             bool eventsChanged = plot.Frame == null || !frame.Events.SequenceEqual(plot.Frame.Events);
             DrawScope(frame,selected,filter);
             ShowList(frame,selected,filter,replay,changed);
@@ -289,21 +351,24 @@ namespace LastBlip
             Visible("Range",!replay);
             B("Zoom").IsEnabled=e!=null;
             Tab(B("Overview"),!small); Tab(B("Zoom"),small);
-            B("Overview").Background = small ? Brushes.Transparent : colors.Canvas;
-            B("Zoom").Background = small ? colors.Canvas : Brushes.Transparent;
+            var ink=Palette.Scope;
+            B("Overview").Foreground = small ? ink.Muted : ink.OnFill;
+            B("Zoom").Foreground = small ? ink.OnFill : ink.Muted;
+            B("Overview").Background = small ? Brushes.Transparent : ink.Fill;
+            B("Zoom").Background = small ? ink.Fill : Brushes.Transparent;
             Text("ScopeLabel").Text = replay ? T("Shared events","分享片段") :
                 small ? T("Selection","选中事件") : T("Activity","事件分布");
             Text("ScopeCount").Text = replay ? T("Relative to the shared event","相对分享时刻") :
                 small ? T("Centered at ","中心时刻 ") + w.Stamp(e.At-frame.End) :
                 e==null ? T("Last 60 seconds","最近 60 秒") : current==Mode.Live ? T("Select a mark to pin","选中标记即可固定") : T("Select a mark to inspect","点选标记查看详情");
-            plot.Set(colors,w,frame,e,filter,replay,replay||small,
-                replay ? Slice.Radius : small ? e.At : frame.End);
+            plot.Set(ink,w,frame,e,filter,replay,replay||small,
+                replay ? Slice.Radius : small ? e.At : frame.End, search);
         }
 
-        private void FilterButton(int n, Frame frame, Track? filter)
+        private void FilterButton(int n, PointEvent[] entries, Track? filter)
         {
             string title = n == 0 ? T("All events","全部事件") : w.Lane((Track)(n-1));
-            int count = n==0 ? frame.Events.Length : frame.Events.Count(e => (int)e.Lane==n-1);
+            int count = n==0 ? entries.Length : entries.Count(e => (int)e.Lane==n-1);
             bool active = n==0 ? !filter.HasValue : (Track)(n-1)==filter;
             Button b=B(filters[n]);
             string token=title+"|"+count+"|"+active+"|"+colors.Night;
@@ -323,15 +388,20 @@ namespace LastBlip
                 FontWeight=active?FontWeights.SemiBold:FontWeights.Normal });
             b.Content=line;
         }
-        private void ShowList(Frame frame,PointEvent selected,Track? filter,bool replay,bool force)
+        private void OrderLabel()
         {
             Icons.Label(B("Order"),oldest ? T("Oldest first","最早在前") : T("Newest first","最新在前"),
-                oldest ? "sortUp":"sortDown",15);
+                oldest ? "sortUp":"sortDown",16,Root.ActualWidth < 1090);
+            B("Order").ToolTip=oldest ? T("Show newest first","改为最新在前") : T("Show oldest first","改为最早在前");
+        }
+        private void ShowList(Frame frame,PointEvent selected,Track? filter,bool replay,bool force)
+        {
+            OrderLabel();
             changing=true;
             try
             {
                 var entries = (oldest ? frame.Events.AsEnumerable() : frame.Events.Reverse())
-                    .Where(e => !filter.HasValue || e.Lane == filter.Value).ToArray();
+                    .Where(e => (!filter.HasValue || e.Lane == filter.Value) && search.Matches(e)).ToArray();
                 bool replace = force || masked!=replay || !entries.SequenceEqual(rows.Select(r => r.Source));
                 masked=replay;
                 if (replace) rows = entries.Select(e => new LogRow(e,w,replay,colors)).ToList();
@@ -345,12 +415,29 @@ namespace LastBlip
                     Log.ScrollIntoView(target);
                     if (replace) RevealSelected();
                 }
-                Text("LogCount").Text=rows.Count.ToString();
+                Text("LogCount").Text=search.Active && target!=null ?
+                    (Log.SelectedIndex+1)+" / "+rows.Count : rows.Count.ToString();
             }
             finally { changing=false; }
         }
         private void Empty(bool paused, Track? filter, bool live)
         {
+            if (search.Active)
+            {
+                Text("EmptyTitle").Text = T("No matching events","没有匹配的事件");
+                Text("EmptyHelp").Text = filter.HasValue ? T("Try another track or a shorter name.","切换轨道或缩短关键词。") :
+                    T("Try part of the name, or press Esc to clear.","输入名称的一部分，或按 Esc 清除。");
+                Icons.Label(B("EmptyAction"), T("Clear search","清除搜索"),"close",15);
+                Text("Finding").Text = masked ? T("Search by alias","用代号查找") : T("Search both sides of a switch","切换前后的名称都能搜到");
+                Text("Detail").Text = masked ? T("Try App A or USB. Shared clips contain aliases only.","试试「应用 A」或「USB」。分享片段只含代号。") :
+                    T("Try an app, a device or a track name. Only events in this view are searched.","输入应用、设备或轨道名称。只搜索当前视图中的事件。");
+                Text("Around").Text = T("Keyboard","键盘操作");
+                Get<StackPanel>("Near").Children.Clear();
+                Get<StackPanel>("Near").Children.Add(new TextBlock { Text=T("Enter moves forward, Shift+Enter moves back. In live view the first Enter pins the minute.",
+                    "Enter 下一条，Shift+Enter 上一条。实时状态下首次按 Enter 会固定这一分钟。"),TextWrapping=TextWrapping.Wrap,LineHeight=21 });
+                Text("Hint").Text = T("Search stays on this device. The original timeline is preserved.","搜索词只留在本机，筛选不会改写原时间线。");
+                return;
+            }
             Text("EmptyTitle").Text = paused ? T("Watching is off", "观察已暂停") :
                 filter.HasValue ? T("No events in this track", "这条轨道暂无事件") :
                 live ? T("Waiting for a change", "等待第一次变化") : T("No events in this minute", "这一分钟内没有记录");

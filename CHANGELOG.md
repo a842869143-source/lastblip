@@ -1,5 +1,14 @@
 # Releases
 
+## 0.4.0
+
+- **Find an interruption.** Press Ctrl+F in the [timeline](docs/images/search-en.png) to find apps, devices, tracks or replay aliases. Enter and Shift+Enter follow the displayed sort order. The first Enter in live mode pins the visible minute. Esc clears the search.
+- **Compare 2–8 clips.** [Align each trigger at zero](docs/images/repeats-en.png). Choose a track and inspect the nearest extra change in each clip. Selected clips, short focus returns and incomplete excerpts have separate visual cues. Switch to [One clip](docs/images/individual-en.png) for the gaps and local event list.
+- **Share a moment.** [Compare four fictional clips online](https://a842869143-source.github.io/lastblip/#en/repeat/460/3) or send a link to one of them. The offline reader can show the time difference between any two events in a code.
+- **Read the same chart across views.** Windows, the offline reader and the web demo now share a dark timeline with consistent track colors and shapes. Both window themes and the English and Chinese interfaces remain available.
+
+Capture rules and retention limits are unchanged. Searches only affect the view. An export may include nearby rows hidden by filters. It contains one masked clip and optionally the intervals, with no search terms. Existing LB1 and LB2 codes remain compatible. The portable executable is unsigned.
+
 ## 0.3.0
 
 - Switch between a [one-minute timeline](docs/images/demo-en.png) and [two seconds on each side of a selection](docs/images/zoom-en.png). Choosing a live mark pins the minute. Inspect nearby changes without losing the surrounding event list.
