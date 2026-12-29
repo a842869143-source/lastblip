@@ -68,9 +68,7 @@ namespace LastBlip
                 if (report != null)
                 {
                     dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(204,9,27,54)),null,new Rect(0,0,Width,Height));
-                    double size = Math.Min(760,Dashboard.Height*report.PixelWidth/(double)report.PixelHeight);
-                    double height = report.PixelHeight * size / report.PixelWidth;
-                    Picture(dc,report,new Rect((Width-size)/2,(Height-height)/2,size,height));
+                    Picture(dc,report,DialogBounds(report));
                 }
             }
             var bmp = new RenderTargetBitmap(Width, Height, 96,96,PixelFormats.Pbgra32);
@@ -108,44 +106,52 @@ namespace LastBlip
             return Art.Render(app.Root,Dashboard.Width,Dashboard.Height,2);
         }
 
+        private static Rect DialogBounds(BitmapSource image)
+        {
+            double width=Math.Min(1072,Dashboard.Height*image.PixelWidth/(double)image.PixelHeight);
+            double height=image.PixelHeight*width/image.PixelWidth;
+            return new Rect((Width-width)/2,(Height-height)/2,width,height);
+        }
+        private static BitmapSource RenderDialog(Border dialog)
+        {
+            dialog.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+            return Art.Render(dialog,(int)Math.Ceiling(dialog.DesiredSize.Width),(int)Math.Ceiling(dialog.DesiredSize.Height),2);
+        }
+        private static Point Target(Border host,Button button,BitmapSource image)
+        {
+            Rect rect=DialogBounds(image);
+            var p=button.TranslatePoint(new Point(button.ActualWidth*.5,button.ActualHeight*.5),host);
+            return new Point(rect.Left+rect.Width*p.X/host.ActualWidth,rect.Top+rect.Height*p.Y/host.ActualHeight);
+        }
+
         // Drive the same controls as the application. Measure the targets after
         // layout so the pointer follows both language versions as the UI evolves.
         private static void Film(string lang,bool night)
         {
             var w = new Words(lang=="zh");
             var demo=Demo.Example();
-            var watch=Demo.Patterns(Triggers.Focus);
             var app=new Dashboard();
             app.SetTheme(night);
-            Action<bool> show = repeat => app.Show(w,demo,demo.Suggest(null),null,Mode.Demo,false,false,
-                w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,watch,repeat);
-            show(false);
-            var overview=Scene(Screen(app),night);
-            var profile=Location(app.Root,app.B("UsePreset"));
-            app.Show(w,new Frame(0,new PointEvent[0]),null,null,Mode.Paused,false,false,
-                w.T("Sensors off   ·   Memory only","未开启观察   ·   仅在内存中保留"),false,null,new Watch(),true);
-            app.Repeats.ApplyPreset(Preset.Game);
-            var setup=Scene(Screen(app),night);
-            var preview=Location(app.Root,app.Repeats.B("Examples"));
-            show(true);
-            var fourth=Screen(app);
-            var regular=Scene(fourth,night);
-            var firstButton=Checks.FindButton(app.Root,w.T("Capture 1","片段 1"));
-            var first=Location(app.Root,firstButton);
-            firstButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            var earlier=Scene(Screen(app),night);
-            var fourthButton=Checks.FindButton(app.Root,w.T("Capture 4","片段 4"));
-            var last=Location(app.Root,fourthButton);
-            fourthButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            app.Root.UpdateLayout();
-            var share=Location(app.Root,app.Repeats.B("ExportPair"));
-            var review=new Dialogs(null,app,w).PairView(app.Repeats.Pair());
-            review.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
-            var summary=Scene(fourth,night,Art.Render(review,(int)Math.Ceiling(review.DesiredSize.Width),
-                (int)Math.Ceiling(review.DesiredSize.Height),2));
-            var points=new [] {new Point(Width*.72,Height*.57),profile,preview,first,last,share};
-            var cuts=new [] {23,47,65,82,99};
-            var scenes=new [] {overview,setup,regular,earlier,regular,summary};
+            app.Show(w,demo,demo.Suggest(null),null,Mode.Demo,false,false,
+                w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,Demo.Patterns(Triggers.Focus),false);
+            var window=Screen(app);
+            var overview=Scene(window,night);
+            var open=Location(app.Root,app.B("BookButton"));
+            var dialogs=new Dialogs(null,app,w);
+            var file=Casebook.All[0];
+            var book=dialogs.BookView(file,s=>{},p=>{});
+            var first=RenderDialog(book);
+            var example=Scene(window,night,first);
+            var missing=Checks.FindButton(book,CaseFile.Answer(w,2));
+            var response=Target(book,missing,first);
+            missing.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var answer=RenderDialog(book);
+            var selected=Scene(window,night,answer);
+            var image=Target(book,Checks.FindButton(book,w.T("Case image","排查卡")),answer);
+            var summary=Scene(window,night,RenderDialog(dialogs.CardPreview(file,2)));
+            var points=new [] {new Point(Width*.6,Height*.45),open,response,image};
+            var cuts=new [] {20,53,94};
+            var scenes=new [] {overview,example,selected,summary};
             string name=lang+(night ? "-night" : "");
             for (int frame=0;frame<144;++frame)
             {

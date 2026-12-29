@@ -198,6 +198,24 @@ namespace LastBlip
                 var slice = Popup.Read();
                 if (slice != null) { repeatOpen = false; session.Open(slice); Refresh(); }
             };
+            dash.B("BookButton").Click += delegate
+            {
+                var e = session.Selection(visible);
+                var excerpt = repeatOpen ? panel.Selected() : e==null ? null : session.Export(visible,e);
+                Action<Preset> configure = null;
+                if (!session.Capture.HasSession) configure = delegate(Preset preset)
+                {
+                    if (session.Capture.HasSession) return;
+                    session.ClosePreview();
+                    session.Find("");
+                    repeatOpen = true;
+                    Refresh();
+                    panel.ApplyPreset(preset);
+                };
+                Popup.BrowseCases(Casebook.Suggest(excerpt), delegate(Slice sample) {
+                    repeatOpen = false; session.Open(sample); Refresh();
+                }, configure);
+            };
             dash.B("Share").Click += delegate
             {
                 var e = session.Selection(visible);

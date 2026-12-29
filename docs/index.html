@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Inspect a Windows interruption in four seconds. Compare two captures, check the timing and copy a report. Fictional data only.">
+  <meta name="description" content="Explore 12 Windows troubleshooting cases. Inspect fictional replays, choose the next check and share a checklist without personal events.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Compare two interruptions, try trigger presets and share a fictional replay.">
+  <meta property="og:description" content="Twelve interactive cases for lost focus, mystery sounds, audio switches and USB drops.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -21,6 +21,10 @@
   <link rel="stylesheet" href="pair.css">
   <script src="brief.js" defer></script>
   <script src="pair.js" defer></script>
+  <link rel="stylesheet" href="casebook.css">
+  <script src="guide-data.js" defer></script>
+  <script src="case-card.js" defer></script>
+  <script src="casebook.js" defer></script>
   <script src="demo.js" defer></script>
 </head>
 <body>
@@ -40,10 +44,14 @@
       <div class="art" aria-hidden="true"></div>
       <h1 id="headline">Which app took focus?</h1>
       <p id="intro">Select a mark to read its summary. Then try a preset to see what Windows would catch.</p>
-      <button type="button" id="tryPair"><span id="pairCTA"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <div class="hero-links">
+        <a href="#en/cases" id="openBook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6q3 0 3 3v14q0-3-3-3H3z M21 4h-6q-3 0-3 3v14q0-3 3-3h6z"/></svg><span id="openText">12 Windows cases</span></a>
+        <button type="button" id="tryPair"><span id="pairCTA"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
     </div>
   </div>
-  <main class="wrap">
+  <main class="wrap" id="caseHub" hidden></main>
+  <main class="wrap" id="demoHome">
     <noscript>Enable JavaScript to explore these examples. 启用 JavaScript 以体验示例。 <a href="https://github.com/a842869143-source/lastblip">GitHub</a></noscript>
     <div class="choose">
       <div id="scenarios" role="group" aria-label="Examples"></div>
@@ -143,6 +151,7 @@
           <span id="tryPreset">Try this preset</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>
         </button>
+        <a id="readCase" href="#en/cases" hidden></a>
       </div>
     </section>
     <section class="lab" aria-labelledby="labTitle">

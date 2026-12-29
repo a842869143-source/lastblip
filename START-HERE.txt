@@ -1,9 +1,17 @@
-LastBlip 0.6.0     Windows x64     English / 简体中文
+LastBlip 0.7.0     Windows x64     English / 简体中文
 
 Open LastBlip.exe before the next interruption. No installation or admin rights.
 Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
+
+Open Casebook and search for a symptom, such as "chime" or "USB".
+Click a time, then answer Matches, Different or Not captured.
+Use preset opens Repeats without starting a watch. For a game that
+stays minimized, also pick it by name from the Focus menu.
+Copy case link points to a fictional example. Copy checklist and Case
+image include your selected answer. The QR code opens the public example.
+None include your PC's events. The HTML reader has the same cases offline.
 
 Select a mark for a local Summary. Use Evidence to check the nearby rows.
 Choose ±2 s to compare nearby events. Use 60 s to zoom out.
@@ -45,6 +53,12 @@ screenshots of the live view when you want to keep local names private.
 LastBlip.exe --demo 在关闭观察的状态下试用。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
+
+打开“排查案例库”搜“掉桌面”“外放”或“断连”。点时间核对示例，再选
+“吻合”“不吻合”或“没抓到”。“使用预设”只带你到“重复观察”设置页。
+如果游戏一直留在后台，还需要在焦点下拉框里选中游戏名。
+“复制案例链接”只指向虚构示例。清单和排查卡包含所选回答，扫码可打开
+公开案例。这些都不附带本机事件。离线 HTML 回放页内也有相同的案例库。
 
 点选时间线标记看“自动摘要”，切到“事件依据”核对。点“前后 2 秒”查看细节。点“60 秒”回到总览。
 按 Ctrl+F 搜应用、设备或代号。Enter 和 Shift+Enter 切换结果，Esc 清除。

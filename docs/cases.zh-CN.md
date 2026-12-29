@@ -2,6 +2,31 @@
 
 [English](cases.md) &nbsp;·&nbsp; [下载离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) &nbsp;·&nbsp; [返回首页](../README.zh-CN.md)
 
+## [Windows 异常排查案例库](https://a842869143-source.github.io/lastblip/#zh/cases)
+
+Windows 客户端、浏览器演示和[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)都能查这 12 个案例。它们是按常见症状编写的练习，所有时间和事件都是虚构的。下表的背景链接说明相关症状或 Windows 行为，不能验证某个故障的原因。
+
+| 轨道 | 打开案例 | 先问自己 | 背景 |
+| --- | --- | --- | --- |
+| 焦点 | [F01 · 游戏闪到桌面又切回](https://a842869143-source.github.io/lastblip/#zh/cases/game-flash) | 两次都短暂切到同一个程序吗？ | [GitHub](https://github.com/microsoft/PowerToys/issues/16410) |
+| 焦点 | [F02 · 每隔几分钟就丢焦点](https://a842869143-source.github.io/lastblip/#zh/cases/focus-interval) | 间隔接近，中间的程序也相同吗？ | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) |
+| 焦点 | [F03 · 游戏最小化后没回来](https://a842869143-source.github.io/lastblip/#zh/cases/game-stays-out) | 两次离开后都切到了同一程序吗？ | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) |
+| 声音 | [S01 · 电脑偶尔叮一声](https://a842869143-source.github.io/lastblip/#zh/cases/mystery-chime) | 两次听到的声音都对上了同一应用吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows) |
+| 声音 | [S02 · 有播放记录却没听见](https://a842869143-source.github.io/lastblip/#zh/cases/silent-meter) | 同一应用静音时仍然有电平变化吗？ | [Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/coreaudio/peak-meters) |
+| 声音 | [S03 · 总响起设备插拔声](https://a842869143-source.github.io/lastblip/#zh/cases/usb-chime) | 声音附近反复出现同一型号的断开吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+| 输出 | [O01 · 耳机突然变成外放](https://a842869143-source.github.io/lastblip/#zh/cases/headset-speakers) | 两次都在 USB 断开附近切向扬声器吗？ | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) |
+| 输出 | [O02 · 插上设备后声音换了地方](https://a842869143-source.github.io/lastblip/#zh/cases/usb-output) | 每次接入后，默认输出都切向新设备吗？ | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) |
+| 输出 | [O03 · 只有一个应用没声音](https://a842869143-source.github.io/lastblip/#zh/cases/app-silent) | 该应用单独指定了另一个输出吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows) |
+| USB | [U01 · 鼠标断一下又连上](https://a842869143-source.github.io/lastblip/#zh/cases/usb-return) | 每次都只有这个型号短暂消失吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+| USB | [U02 · 键鼠和扩展坞一起掉线](https://a842869143-source.github.io/lastblip/#zh/cases/hub-burst) | 这些型号都经过同一个集线器吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/usb/fix-usb-c-problems-in-windows) |
+| USB | [U03 · USB 断开后没再出现](https://a842869143-source.github.io/lastblip/#zh/cases/usb-window) | 在片段以外找到了同型号接入吗？ | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+
+逐条点选时间记录，再选「吻合」「不吻合」或「没抓到」。如果结果和预想不同，先按提示做一次只改一个条件的复查。若设备缺失，请勿断开正在读写的存储设备。
+
+[排查卡示例](images/case-card-zh.png)和 Markdown 清单会写上你选的答案。二维码与「复制案例链接」只打开公开示例，均不含搜索、答案、回放码或本机记录。打开链接和背景资料需要联网。
+
+## 四个详细排查过程
+
 下面的**问题来自 Windows 用户的公开求助**。回放码和截图使用**虚构数据**，用来演示在自己电脑上怎么查。原帖作者没有提供 LastBlip 日志，也没有为本项目背书。
 
 选中记录看「自动摘要」，切换到「事件依据」核对时间差。「查看场景预设」只会打开设置，是否开始观察由你决定。
@@ -31,6 +56,12 @@ LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
 ## 被切到桌面，要自己点任务栏才能回去
 
 一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically)说，全屏游戏会定时回到桌面，需要手动切回来。
+
+[试试 F03 的单向切出](https://a842869143-source.github.io/lastblip/#zh/cases/game-stays-out)，或把这段粘贴到离线回放页。
+
+```text
+LB1DN0/0FAB
+```
 
 **为什么默认设置可能漏掉？** 默认规则会等一次快速返回。只切走、没切回时，不会形成这对记录。
 

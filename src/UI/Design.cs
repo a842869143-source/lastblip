@@ -68,6 +68,9 @@ namespace LastBlip
     {
         private static readonly Dictionary<string,string> Paths = new Dictionary<string,string>
         {
+            {"book","M3 4H9Q12 4 12 7V21Q12 18 9 18H3Z M21 4H15Q12 4 12 7V21Q12 18 15 18H21Z"},
+            {"tick","M5 12L9 16 19 6"},
+            {"link","M9 15L15 9 M10 9L14 5A4.25 4.25 0 0 1 20 11L16 15 M14 15L10 19A4.25 4.25 0 0 1 4 13L8 9"},
             {"timeline","M3 6H7 M11 6H21 M3 12H13 M17 12H21 M3 18H5 M9 18H21 M8 4V8 M14 10V14 M6 16V20"},
             {"repeat","M4 10V8A3 3 0 0 1 7 5H20 M16 1L20 5 16 9 M20 14V16A3 3 0 0 1 17 19H4 M8 15L4 19 8 23"},
             {"code","M7 7L2 12 7 17 M17 7L22 12 17 17 M14 4L10 20"},

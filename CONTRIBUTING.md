@@ -6,13 +6,24 @@ The [casebook](docs/cases.md) separates public symptom reports, fictional replay
 
 ## Browser demo
 
-Open [docs/index.html](docs/index.html) in a browser to preview the four fictional cases. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout. A non-default trigger selection adds an allowlisted fragment suffix like `?on=usb` or `?on=usb,output,sound`. A link never carries a replay code. Both link buttons include the time and switches. Copying the sample code is independent of those switches.
+Open [docs/index.html](docs/index.html) in a browser to preview the four fictional timelines or open the casebook. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout. A non-default trigger selection adds an allowlisted fragment suffix like `?on=usb` or `?on=usb,output,sound`. A link never carries a replay code. Both link buttons include the time and switches. Copying the sample code is independent of those switches.
 
 The README images use this repository's Pages URLs so GitHub can cache them through its image proxy. Keep the files in `docs/images/` and link to the published URL, never to a generated proxy URL. The Node.js checks resolve each image back to its source, including filename case.
 
 Keep this page limited to demo cases. Private codes belong in the offline reader. Run the Node.js checks below after changing either set of samples. Check narrow screens, keyboard navigation, playback, language switching and the manual copy fallback in a browser.
 
 The event summary runs in [C#](src/Core/Brief.cs) and [plain JavaScript](docs/brief.js). Keep the JavaScript section embedded in the offline reader identical to that file so the reader stays self-contained. The Node test checks the embedded source and compares the observation, suggested check and limitation in both languages with Windows output. To test the browser's preset preview, try USB drops and Headset cuts out on the same USB example. Expect one and two matches respectively. Check that editing a checkbox changes the matches without changing the copied code.
+
+## Contributing a troubleshooting case
+
+For a symptom report, [open the case form](https://github.com/a842869143-source/lastblip/issues/new?template=case.yml) and add a case number if one fits. A negative follow-up or a missed capture is useful. Avoid sharing private names or raw screenshots. If you want maintainers to adapt the story, check the permission box. We use fictional data for all shipped examples.
+
+For a code contribution, add a stable lowercase slug and case number to [guide-data.js](docs/guide-data.js). Keep the English and Chinese steps equivalent. Include a valid fictional LB1 or LB2 code, a source for background, an observation supported by the rows, a question, three different follow-ups and a related case. Use the smallest useful trigger preset. Never insert user content into a link. Keep published slugs stable so old images continue to work.
+
+- Add the entry to both [English](docs/cases.md) and [Chinese](docs/cases.zh-CN.md) indexes. Adjust the catalog counts and recommendation checks in the Windows and Node tests. Test a search miss, no match, missed capture, keyboard use, a mobile layout and both themes.
+- Run `node tools/make-case-qr.cjs <path-to-qrcode-terminal>` when adding or moving a URL. The optional generator uses [qrcode-terminal 0.12.0](https://github.com/gtanner/qrcode-terminal) to pack public URL matrices. Neither runtime loads this package. Keep the [four-module margin](https://www.qrcode.com/en/howto/code.html) clear. Scan both languages after exporting PNGs.
+- The desktop build embeds the catalog. Run `node tools/sync-reader.cjs` after changes to shared data, logic or styles. The reader stays one file. A test build emits cross-platform Markdown fixtures. Run `build\Checks.exe --render --cards` after a test build to export all the example PNGs under `build/guide-cards`.
+- Open a fictional case, try each answer and inspect the Markdown and image before sharing. Check that the QR opens only the language and case id. Verify that existing pins and capture groups are still available after leaving the example.
 
 ## Local build
 
@@ -48,4 +59,4 @@ For manual verification, start in demo mode. Open ±2 s and return to 60 s. Reve
 
 ### Two-clip checks
 
-Open A/B review from Repeats. Use captures 3 and 4 from the demo. Verify that only A shows a +460 ms output change. Swap the clips, review the Markdown and reopen the final LB3 line in Windows and in the offline reader. Check both languages and both themes. For an incomplete clip with no matching extra event, expect Unknown. Compare two older codes on separate lines and reject mismatched anchors. After editing `docs/brief.js`, `docs/pair.js` or `docs/pair.css`, run `node tools/sync-reader.cjs` from the repository root. Commit the updated HTML reader alongside the sources. `node tests/reader.cjs` verifies all three copies and compares the reports from both readers.
+Open A/B review from Repeats. Use captures 3 and 4 from the demo. Verify that only A shows a +460 ms output change. Swap the clips, review the Markdown and reopen the final LB3 line in Windows and in the offline reader. Check both languages and both themes. For an incomplete clip with no matching extra event, expect Unknown. Compare two older codes on separate lines and reject mismatched anchors. After editing `docs/brief.js`, `docs/pair.js` or `docs/pair.css`, run `node tools/sync-reader.cjs` from the repository root. Commit the updated HTML reader alongside the sources. `node tests/reader.cjs` verifies the shared files and compares the reports from both readers.

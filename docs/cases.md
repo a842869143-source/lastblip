@@ -2,6 +2,31 @@
 
 [简体中文](cases.zh-CN.md) &nbsp;·&nbsp; [Download the offline reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) &nbsp;·&nbsp; [Back to LastBlip](../README.md)
 
+## [Windows casebook](https://a842869143-source.github.io/lastblip/#en/cases)
+
+The same twelve cases work in Windows, in the browser and in the [offline reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html). All events and timings were invented for teaching. The background links document symptoms or Windows behavior. They do not validate a diagnosis.
+
+| Track | Open a case | Check first | Context |
+| --- | --- | --- | --- |
+| Focus | [F01 · Game flashes to desktop](https://a842869143-source.github.io/lastblip/#en/cases/game-flash) | Does the same app appear briefly both times? | [GitHub](https://github.com/microsoft/PowerToys/issues/16410) |
+| Focus | [F02 · Focus drops every few minutes](https://a842869143-source.github.io/lastblip/#en/cases/focus-interval) | Do the spacing and the middle app both repeat? | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) |
+| Focus | [F03 · Game stays minimized](https://a842869143-source.github.io/lastblip/#en/cases/game-stays-out) | Does the same app take over on two departures? | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) |
+| Sound | [S01 · A chime out of nowhere](https://a842869143-source.github.io/lastblip/#en/cases/mystery-chime) | Do both audible chimes line up with the same app? | [Microsoft Support](https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows) |
+| Sound | [S02 · Meter moves in silence](https://a842869143-source.github.io/lastblip/#en/cases/silent-meter) | Does its meter rise even while muted? | [Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/coreaudio/peak-meters) |
+| Sound | [S03 · The USB disconnect sound](https://a842869143-source.github.io/lastblip/#en/cases/usb-chime) | Does the same model drop near several chimes? | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+| Output | [O01 · Headset switches to speakers](https://a842869143-source.github.io/lastblip/#en/cases/headset-speakers) | Did both switches to speakers occur near USB drops? | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) |
+| Output | [O02 · Plugging in reroutes sound](https://a842869143-source.github.io/lastblip/#en/cases/usb-output) | Does the default move to the new device each time? | [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p) |
+| Output | [O03 · Only one app goes quiet](https://a842869143-source.github.io/lastblip/#en/cases/app-silent) | Is the app assigned to a different output? | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows) |
+| USB | [U01 · Mouse drops and returns](https://a842869143-source.github.io/lastblip/#en/cases/usb-return) | Does only this model disappear briefly each time? | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+| USB | [U02 · Several USB devices drop](https://a842869143-source.github.io/lastblip/#en/cases/hub-burst) | Do all the models share one hub? | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/usb/fix-usb-c-problems-in-windows) |
+| USB | [U03 · USB never appears to return](https://a842869143-source.github.io/lastblip/#en/cases/usb-window) | Did the same model join outside the clip? | [Microsoft Support](https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows) |
+
+Inspect the timed rows. Choose **Matches**, **Different** or **Not captured**. Change one condition at a time and check again. Leave any storage in active use connected.
+
+The [case image](images/case-card-en.png) and Markdown checklist include the chosen answer. The QR and copied link open only the public example. They omit answers, search terms, replay codes and local events. Following an external link requires a connection.
+
+## Four detailed walkthroughs
+
 These are **public reports from Windows users** paired with **fictional LastBlip examples**. The posts describe the original symptoms. The examples illustrate what you could look for on your own PC. None of the authors supplied telemetry or endorsed LastBlip.
 
 Open **Summary** to see an observation and a check you can try. Use **Evidence** to verify the relative times. **View preset** opens a form and leaves the decision to start the watch to you.
@@ -31,6 +56,12 @@ LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
 ## A game stays minimized
 
 A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) describes a game returning to the desktop. The player needed the taskbar to get back.
+
+[Try the one-way departure in F03](https://a842869143-source.github.io/lastblip/#en/cases/game-stays-out), or paste this example into the offline reader.
+
+```text
+LB1DN0/0FAB
+```
 
 **Why the default can miss it.** The normal trigger waits for a quick return. A one-way departure never completes that pair.
 

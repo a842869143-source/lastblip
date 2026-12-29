@@ -1,12 +1,12 @@
 'use strict';
-// Rebuild the three shared sections without dependencies, network access or
+// Rebuild the shared sections without dependencies, network access or
 // a runtime bundle. Run from the repository root after editing docs/*.
 const fs = require('node:fs');
 const page = 'web/LastBlip-Replay.html';
 const read = file => fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const original = read(page);
 let html = original;
-for (const file of ['brief.js','pair.js','pair.css']) {
+for (const file of ['brief.js','pair.js','pair.css','guide-data.js','case-card.js','casebook.js','casebook.css']) {
     const start = '/* BEGIN docs/'+file+' */';
     const end = '/* END docs/'+file+' */';
     const begin = html.indexOf(start);

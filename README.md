@@ -8,33 +8,35 @@
 </p>
 
 <p align="center">
-  <strong>Which window just stole focus?</strong><br>
-  Rewind the last minute on Windows. Compare two interruptions and share a replay with names replaced.
+  <strong>What just interrupted you?</strong><br>
+  Pin the last minute on Windows. Find the interruption, check a similar case and send the next step.
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a"><img src="https://a842869143-source.github.io/lastblip/images/try-pair-en.svg" alt="Compare two fictional focus switches in your browser" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/cases"><img src="https://a842869143-source.github.io/lastblip/images/try-cases-en.svg" alt="Explore 12 Windows cases in your browser" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
 </p>
 
 <p align="center">
   <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
-  <a href="docs/cases.md">Cases</a> &nbsp;·&nbsp;
+  <a href="docs/cases.md">Case index</a> &nbsp;·&nbsp;
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">Releases</a>
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a">
+  <a href="https://a842869143-source.github.io/lastblip/#en/cases/game-flash">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/duet-mobile-en.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/duet-en.svg" width="100%" alt="Focus came back twice. Only clip A shows an output switch, 460 ms after the return. Try another pair.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/case-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/case-en.svg" width="100%" alt="F01. A game loses focus and returns 420 ms later. Open the interactive example.">
     </picture>
   </a>
 </p>
 
-**Does audio switch every time the game comes back?** [Open the pair](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a). Both clips show a quick return. The output switched **460 ms later** in A. No switch appears in B. [Replace B with clip 1](https://a842869143-source.github.io/lastblip/#en/repeat/0/1/pair/3/output) and the output moves to the other side of zero. B’s change is now **1,180 ms earlier** relative to the return.
+**Did the game come right back?** Open [F01](https://a842869143-source.github.io/lastblip/#en/cases/game-flash) and choose **Not captured**. The default watch expects a return within two seconds. If you had to click the taskbar to get back, [F03](https://a842869143-source.github.io/lastblip/#en/cases/game-stays-out) shows how to catch the departure itself.
 
-The examples are fictional. [Try a single event](https://a842869143-source.github.io/lastblip/#en/switch/0) to see the automatic summary and the [evidence](docs/images/evidence-en.png) behind it. Timing alone cannot establish cause.
+A different symptom? Try [a mystery chime](https://a842869143-source.github.io/lastblip/#en/cases/mystery-chime), [headphones switching to speakers](https://a842869143-source.github.io/lastblip/#en/cases/headset-speakers) or [several USB devices dropping together](https://a842869143-source.github.io/lastblip/#en/cases/hub-burst). [Browse all 12](https://a842869143-source.github.io/lastblip/#en/cases) in English or Chinese. Every replay in the casebook is fictional.
+
+**Helping someone else?** Copy the case link or send a [QR image](docs/images/case-card-en.png). The checklist and image include the answer you chose. The link and QR open only the public example. Your device events stay out of all three. The same cases work [on Windows](docs/images/book-en.png) and in the [offline HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html).
 
 ## Catch the next one
 
@@ -47,13 +49,13 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=060">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=060">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=060">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=060" width="100%" alt="Windows demo. Open a preset from the summary, preview repeated switches and open the two-clip review.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/book-night-en.png?v=070">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/book-en.png?v=070">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=070">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=070" width="100%" alt="Windows demo. Open the casebook, choose Not captured and preview a QR image.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.6.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Windows v0.7.0 &nbsp;·&nbsp; <a href="docs/images/book-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/book-night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Pick a symptom before it happens
 
@@ -69,6 +71,10 @@ Open [**Repeats**](docs/images/watch-en.png), or choose **View preset** in a sum
 On the [headset example](https://a842869143-source.github.io/lastblip/#en/usb), **USB drops** matches one event. [**Headset cuts out**](docs/images/preset-headset-en.png) also matches the output change **360 ms later**. Use **Copy preset link** under the player to share the example and your trigger choices. The page uses fictional events only.
 
 ## Share a pair for a second opinion
+
+**Does audio switch every time the game comes back?** [Open the pair](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a). Both clips show a quick return. The output switched **460 ms later** in A. No switch appears in B. [Replace B with clip 1](https://a842869143-source.github.io/lastblip/#en/repeat/0/1/pair/3/output) and the output moves to the other side of zero. B’s change is now **1,180 ms earlier** relative to the return.
+
+The examples are fictional. [Try a single event](https://a842869143-source.github.io/lastblip/#en/switch/0) to see the automatic summary and the [evidence](docs/images/evidence-en.png) behind it. Timing alone cannot establish cause.
 
 1. In [Repeats](docs/images/repeats-en.png), choose a capture and a track. **A/B review** keeps this capture as B and suggests another one for A. With complete clips, the app looks for a capture with a different result on that track. You can [choose both yourself](docs/images/pair-en.png).
 2. Check the [image](docs/images/pair-card-en.png) or **View Markdown**. Copy a PNG for a chat, or the Markdown table and LB3 code for a bug report. Both clips can include events from **all four tracks**. Their aliases start over separately. The code omits capture gaps, other clips, names and wall-clock times.

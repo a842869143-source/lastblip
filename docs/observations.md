@@ -23,6 +23,15 @@ Selecting a mark runs [local rules](../src/Core/Brief.cs). There is no account, 
 - A group summary uses the nearest extra event on the chosen track per retained clip. When matches fall on both sides it reports each count, including clips without matches. When matches consistently fall on one side it can give the measured range. Missing evidence in a partial clip is unknown.
 - A shared summary is recomputed after masking and clipping. The code contains no prose. The offline reader recomputes the explanation from its parsed rows even when pasted text claims something different. Gaps cannot supply a missing clip.
 
+## Case suggestions and sharing
+
+The **Casebook** opens a public example from the [built-in catalog](guide-data.js). A selected foreground trip leads to a quick-return case, or the interval case for regularly spaced returns. A single departure opens the no-return check. On Sound, a nearby USB removal takes priority over the generic sound cases. On Output, a removal or arrival selects the corresponding route check. Several USB removals suggest checking shared connections. An unmatched removal suggests checking the larger window. These are reading suggestions from event types, order and aliases. The app does not decide which answer to select.
+
+- Each case is a fictional LB1 or LB2 sample. Click a row or the ruler to inspect the relative times. A view with gaps includes only one actual example. Missing data stays unknown.
+- **Open sample** puts the example in Windows replay mode. An existing live minute continues behind it. **Use preset** opens Repeats and resets trigger choices. It cannot replace a watch with retained captures. For F03, choose the game by name before starting the watch.
+- **Copy case link** and the QR encode a public address containing the language and case slug. The Markdown and portrait PNG include the current answer when one is selected. None of these exports use the user's event stream, application names, clipboard contents, entered search or pasted reports. Check which answer you are sharing. The separate replay-sharing controls still include masked event data.
+- The offline HTML file can open a suggested case and return to the previous input. No server is needed to search, render or save a case. Opening a public link or scanning a QR with a browser requires a connection. The website’s optional GitHub contribution link pre-fills only the public case number. Review and submit the issue yourself if you want to publish it.
+
 ## Scenario presets
 
 Choose a profile in **Repeats** or open the suggested one from **Summary**. Selecting a profile resets the Focus menu to quick returns and replaces the checkboxes. Editing them is allowed. A named app makes the setup custom. **Preview example** uses fictional input with the chosen triggers. It never starts monitoring. A previously running live minute continues in the background.

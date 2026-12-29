@@ -1,0 +1,387 @@
+// Fictional examples only. Also embedded verbatim in the desktop app and offline reader.
+const lastBlipCases = [
+  {
+    "no": "F01",
+    "id": "game-flash",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA",
+    "related": "game-stays-out",
+    "source": "https://github.com/microsoft/PowerToys/issues/16410",
+    "keys": "游戏掉桌面 跳桌面 闪退 切出 切回 切屏 弹窗 焦点 全屏 抢焦点 alt tab alt-tab fullscreen game blink stole focus desktop overlay 游戏突然切出去 游戏突然弹回桌面 玩游戏会切屏 游戏失去焦点 游戏闪屏 游戏被切出 失去焦点 失焦 游戏切出突然切回 被强制切到桌面 游戏突然跳到桌面 跳回桌面 无故切出 lose losing game loses focus flash",
+    "en": {
+      "title": "Game flashes to desktop",
+      "clue": "A gives way to B for 420 ms. USB and sound changes came earlier.",
+      "first": "Use Game loses focus. Keep hands off Alt+Tab for one round.",
+      "second": "Read the middle app name locally on two returns.",
+      "question": "Does the same app appear briefly both times?",
+      "yes": "Pause just its overlay for a round. Replay the same section and compare returns.",
+      "no": "Separate manual switches. If the game stayed in the background, see F03.",
+      "miss": "The gap may exceed 2 s. Pick the game in Focus to catch its next departure.",
+      "qr": "/vJy+/wRsVNQbp3/TLt13WaF26nKVS7BS18lB/qqqq/gGd9HAIvbIrfNQbbj55KoKg1AC3zNMOq7N/qz+kn0imBM9pz3zbYShHZ+CpiHbaKjl8Su00xV4ZK3+khkJITysgYY0rrLjQcn55wCrXM03gAyl2cOBunmAco77GgKCIhLTvidYfqAXPGMQ/q0nqoQRNCTHrq4iQ/10mGbW26B1XaRBPP+ae/orOhTgA=="
+    },
+    "zh": {
+      "title": "游戏闪到桌面又切回",
+      "clue": "A 切到 B，420 毫秒后回到 A。更早还有 USB 和声音变化。",
+      "first": "选「游戏被切出」，复现时先别按切窗键。",
+      "second": "在本机看两次切换中间的程序名。",
+      "question": "两次都短暂切到同一个程序吗？",
+      "yes": "只暂停这个程序的浮层一次，再玩同一段。对照两次切出是否都还出现。",
+      "no": "先分开手动切窗和自动切窗。若游戏留在后台，改查 F03。",
+      "miss": "刚才的切出可能超过 2 秒。到焦点菜单选游戏名，等下次离开。",
+      "qr": "/vhy+/wR9VNQbpufTLt13WaF263KVS7Bal8lB/qqqq/gEZ9HAIvTIrfMZHbj55qoKg1ASGzNMOq6N/qz+kv0imJM9pz31DKShHbyjpiHbyJzl8SilUxV4ZGX+khmJITytgI60rrKrJcn55wGLXM0igIyl2WvlunlCe477HBKKIhLTumdYfqAXPGMQ/s0nqoQQJCTHrryiQ/10zGbWW6H1XaZBOP+ae/orOhTgA=="
+    }
+  },
+  {
+    "no": "F02",
+    "id": "focus-interval",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB23:600.599.601:LB1DN1/-420FAB/0FBA",
+    "related": "game-flash",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically",
+    "keys": "游戏失焦 定时 周期 几分钟 十分钟 每隔 频繁 抢焦点 掉桌面 任务栏 typing interval repeat focus minutes timer periodic game 游戏老是失去焦点 焦点丢失 周期性失焦 游戏被切出 丢失焦点 窗口失去焦点 焦点被抢走",
+    "en": {
+      "title": "Focus drops every few minutes",
+      "clue": "Four returns have gaps of 600, 599 and 601 s. Timing alone cannot identify a task.",
+      "first": "Watch for four quick returns in the same group.",
+      "second": "Compare both the gaps and the middle app in each clip.",
+      "question": "Do the spacing and the middle app both repeat?",
+      "yes": "Check its reminders or sync times. Change one reminder and observe for as long again.",
+      "no": "Group by the middle app. Mixed switches can look regular by chance. Inspect one in F01.",
+      "miss": "Wait for more returns within the one-hour limit. A missed one can lengthen a gap.",
+      "qr": "/rS2Q/wWVVdQbq4jWrt0p73F26rPQC7BMLGRB/qqqq/gB9B4AJ/bqCy/qlJ4rrK5AOfrsRaFJHx6S5p0hhX2qmO/71JrqR8/cq07Qc1yOs61UKkg7UJPAjFIBLeQJVwBPGigm75ZGEWMTT4AieV9Gz31ixetVunmMdMnva9ZblAm++rINP6AXJw8W/qkfaowX69pEbqDBz+V1cUJEm6W//w7BBm0TX/okImUgA=="
+    },
+    "zh": {
+      "title": "每隔几分钟就丢焦点",
+      "clue": "四次回切相隔 600、599、601 秒。间隔接近只能说明节奏。",
+      "first": "用「重复观察」等同一组出现四次回切。",
+      "second": "打开对照，看间隔，也看每次经过的程序。",
+      "question": "间隔接近，中间的程序也相同吗？",
+      "yes": "在该程序里核对提醒或同步时间。只改一项提醒，再观察同样时长。",
+      "no": "按中间程序分组。混在一起的切窗可能恰巧等间隔，先看单次 F01。",
+      "miss": "只有一两次时先保留判断。捕获最多一小时，错过一次会拉长间隔。",
+      "qr": "/ghtK/wQKbTQbqFnyLt1YKG126/r0i7BaVIdB/qqqq/gF3P2AL53OmPnSI4JabOdkq7PyuULHJqgJiyvvvR4koCbfRtPN4fOtbGTV4RWqK3raEq3xvSUbtHmPFQWtxUlqnDzXKIoq5yo332KMQbzIoku5qaC/gprK74DL/9oiUxXObLspv+AZH+0Y/n/ECrwUwznGbrtlX+114l41260bbUXBOo6dZ/r/T9PgA=="
+    }
+  },
+  {
+    "no": "F03",
+    "id": "game-stays-out",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB1DN0/0FAB",
+    "related": "focus-interval",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically",
+    "keys": "游戏没回来 一直切出 一直最小化 任务栏 游戏掉桌面 切不回来 后台 无回切 焦点 minimize minimised taskbar game stays out focus no return 游戏自动最小化 游戏一直在后台 游戏被切出 焦点丢失 弹回桌面无法回去 窗口最小化 突然跳出游戏",
+    "en": {
+      "title": "Game stays minimized",
+      "clue": "A left and B took focus. No return was observed. Window state is unknown.",
+      "first": "Choose Game loses focus, then pick the game by name in Focus.",
+      "second": "Start the watch. Inspect the next app when the game loses focus.",
+      "question": "Does the same app take over on two departures?",
+      "yes": "Check its popups locally. Pause one notification and repeat the same steps.",
+      "no": "Check for clicks or shortcuts each time. If timing repeats, try F02.",
+      "miss": "Bring the game forward, then reopen Focus in Repeats. The default catches quick returns only.",
+      "qr": "/jnvC/wQ4bDQbqdnzrt1YqOV26vr0i7Be1MdB/qqqq/gG7P2AL4dOsPnzM4YabO5ko7Pq9UILJqgJj2v+vZ6soG6ZRrPLo9OtbGPc4T2qCArbUqzwPSWbrHWP1QWpxUlrnTxXIIpihSpX3SGsQbzOsUuZqUCbgtoJ9gDD+doiU1XO6Lstv+ARH+UY/jvEKrwX8zjGbqhlX+119l41W62bZUfBOo5dZ/r/S9PgA=="
+    },
+    "zh": {
+      "title": "游戏最小化后没回来",
+      "clue": "片段只见 A 离开、B 接手。没有记录到回切，也无法确认窗口状态。",
+      "first": "选「游戏被切出」后，务必到焦点菜单选游戏名。",
+      "second": "手动开始捕获。下次游戏切出后，查看谁接手。",
+      "question": "两次离开后都切到了同一程序吗？",
+      "yes": "在本机核对这个程序当时的弹窗。暂停一种提醒后按原步骤再试。",
+      "no": "逐次记下当时有没有快捷键或点击。若按固定间隔发生，再看 F02。",
+      "miss": "先让游戏进入前台，再回到「重复观察」刷新焦点菜单。默认只捉短时往返。",
+      "qr": "/vTze/wSnVNQbo8/LLt1E2SF26uaFS7Bed0lB/qqqq/gFO+HAIvSJrfNZzb755i3qm1A8LTPMO29V/qzwhf0imGKhpT3xozSxHZyMJiHaS7DjsSciMx14aqH+Ehju2Titkgw0rrKm2cnZ4UFLXc0HwAyF2QtxujlDPI77HAw2IpLTK+dcfuAZ/GsQ/uMnqoQTJCTHrqsiQ/10LGbWW6eVXaZBIv+ae/vjOhTgA=="
+    }
+  },
+  {
+    "no": "S01",
+    "id": "mystery-chime",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB23:38.82.144:LB1DN0/0P-A",
+    "related": "silent-meter",
+    "source": "https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows",
+    "keys": "电脑突然响一声 叮咚 莫名其妙 提示音 随机 声音 谁在响 弹通知 win11 ding ping chime beep random notification mystery noise 电脑突然有声音 声音从哪来 电脑一直叮咚响 电脑响了一声 莫名提示音 突然响起提示音 ding chime",
+    "en": {
+      "title": "A chime out of nowhere",
+      "clue": "Only app A shows a meter rise here. The other captures supply gaps only.",
+      "first": "Choose Mystery chime. Note roughly when you hear it.",
+      "second": "Compare local app names or system sounds around two chimes.",
+      "question": "Do both audible chimes line up with the same app?",
+      "yes": "Turn off one notification sound for that app. Keep banners on and test the same alert.",
+      "no": "Check system sounds and USB activity. A rising meter does not prove audibility.",
+      "miss": "Continuous music may have no new rise. Pin the last minute right after the next chime.",
+      "qr": "/sGeQ/wXOZNQbqZlGrt0L5/F267jQC7BN8CRB/qqqq/gD3x8AJ/0BqS8pLc5rqrlZsfroHG3FHa0+op02vTWqmFp9sPruxlz8q0LH2faOCQAEakJiCRtA5I/NZeQ660QPBKfuZ5ZGfQVzSS9RSF9H21fixQmk7jmNcnBna8wLWMm2DW5NP6Adb48W/rl5aowXWOpEbr7rZ+V1pBZEm6Emdw7BEaGTX/sQYmUgA=="
+    },
+    "zh": {
+      "title": "电脑偶尔叮一声",
+      "clue": "示例这一声附近只有应用 A 的播放电平上升。另三段只有间隔数据。",
+      "first": "选「莫名提示音」，在听到声音后记住大致时刻。",
+      "second": "在本机比对两次声音附近的应用名或系统声音。",
+      "question": "两次听到的声音都对上了同一应用吗？",
+      "yes": "临时关掉该应用的一种通知音，保留横幅。用同样的提醒再试一次。",
+      "no": "检查同一时段的系统声音和 USB 变化。电平上升不保证人耳听见。",
+      "miss": "持续的音乐可能没有新的上升沿。下次声音出现后立刻固定最近一分钟。",
+      "qr": "/h7LE/wQgmyQbpVQTrt00GA126e2FS7BaT9tB/qqqq/gCMODAJapU/UCbojGUXewM5K+GJ5I64Pgr98hpAkpVZ48o5a+/SIMDVLSzjKPbUsv7lbQm3E4VmrgymhnvvhFbWhCRmGlbTFAmHsGOt6CHjoK3kFo/Eca6LiUyOKL8pzZLXHsYfuASkHEZ/gwsOtwVtxXHrpk+M/F1D+m766XzIlnBKl5so/pFNzBgA=="
+    }
+  },
+  {
+    "no": "S02",
+    "id": "silent-meter",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB1DN0/0P-S/715P-A",
+    "related": "app-silent",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/coreaudio/peak-meters",
+    "keys": "没听见 静音 电平 有波形 没有声音 系统声音 混音器 muted silent sound meter peak system volume 看得到音量 没听到声音 没声音 电平 莫名提示音 电脑静音",
+    "en": {
+      "title": "Meter moves in silence",
+      "clue": "System sounds and app A rose 715 ms apart. Neither row contains audio.",
+      "first": "Use Mystery chime with a familiar short alert.",
+      "second": "Check that app’s mute state and device in Volume mixer.",
+      "question": "Does its meter rise even while muted?",
+      "yes": "Treat this as playback activity. Note what you actually hear separately.",
+      "no": "Check the default output at the time and any override for this app in O03.",
+      "miss": "Start with silence, then play a short sound. Low levels and other outputs can be missed.",
+      "qr": "/hzis/wQGqjQbpR2KLt0nUIV26OiVS7Bfo1tB/qqqq/gCy9HAJbL+X0GSC2GUW3O1ZK+iFV564l4ns8hhGsLdZw7Mg++8DPAyVKeRJiHamy6vlb3lhc4V1jj+1hqeilUaVLMZGGn+lDZGGguNh6CovqgdkBuWRYZ6+JyyPrKOa/ZHDF9YfqAamPEZ/kJKGtwWRCXHroKUu/F1fr27a6FKolvBEpJso/uhdzBgA=="
+    },
+    "zh": {
+      "title": "有播放记录却没听见",
+      "clue": "系统声音和应用 A 的电平相隔 715 毫秒。两条都没有录下音频。",
+      "first": "用「莫名提示音」对照一段熟悉的短提示音。",
+      "second": "查看音量混合器里这个应用的静音状态和输出。",
+      "question": "同一应用静音时仍然有电平变化吗？",
+      "yes": "把这类记录当作播放活动。要验证是否听见，另记自己实际听到的时刻。",
+      "no": "核对取样时的默认输出，再看应用是否单独指定了别的设备，见 O03。",
+      "miss": "换成先安静、再播放短音的场景。短声、低电平或其他输出都可能漏掉。",
+      "qr": "/rJw+/wToVcQboBfDLt11GaF26+iVS7Bex8lB/qqqq/gE29HAIv1IhfKyzbr55qxKm1AECjPMO3r1+uz+pb0imB6Fp33wJPSgHYSwJiHbG4jmsSW5sxV4VvD+1huoUTitgyD0rrJLD8m54WcbXM0v9wyP2UgNunlB9Q77HAYUItLXCB9YfqATvGMQ/vknqoQTVCXHrr2iY/10nGbWW6c1XaZBDf/ae/szPhTgA=="
+    }
+  },
+  {
+    "no": "S03",
+    "id": "usb-chime",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB1DN1/-180K-A/0P-S/940J-A",
+    "related": "usb-return",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "插拔声 拔插声 叮咚 设备提示音 连接声 usb提示音 断开提示音 系统声音 device connect disconnect chime sound ding dong USB usb断开声音 插拔usb的声音 usb声 莫名提示音 usb提示声 USB反复插拔",
+    "en": {
+      "title": "The USB disconnect sound",
+      "clue": "A USB removal appears 180 ms before System sounds. The same model joins later.",
+      "first": "Collect a few Mystery chime clips, then read the USB track.",
+      "second": "Check for removals on either side of each sound.",
+      "question": "Does the same model drop near several chimes?",
+      "yes": "Switch to USB drops. Check if the model also disappears without a chime.",
+      "no": "Inspect the sound-only clips. System sounds cannot identify a particular Windows effect.",
+      "miss": "Trigger on USB removal instead. If it stays connected, pin the minute at the next chime.",
+      "qr": "/sUfa/wUUZ8QbrTlWrt0w5/F26zzRC7BJUGRB/qqqq/gBox4AJ/dBiy+BjclrqDc5sfrW5m3NHGzmpt0pqjWqmCfHsJrqCuz8q3bxWfaPA1gGKk39aQtA+kvNpeXdE0RPFy1ub5bHpwUzSW2RSF9xuNfgxYsU7XmPNPBna9L7WAm2mK5NP+ATr48W/vd5aowUeOpEbrFrb+V1NBZEm6bGdw7BD6GTX/qYYmUgA=="
+    },
+    "zh": {
+      "title": "总响起设备插拔声",
+      "clue": "系统声音升高前 180 毫秒出现 USB 断开，之后相同型号又接入。",
+      "first": "用「莫名提示音」收集几次，再查看 USB 轨道。",
+      "second": "逐条核对每次声音前后是否都有断开记录。",
+      "question": "声音附近反复出现同一型号的断开吗？",
+      "yes": "切换到「USB 反复断开」，看没有提示音的时候该型号会不会也断开。",
+      "no": "单独看只有系统声音的几次。这个标签不能区分不同的 Windows 音效。",
+      "miss": "改用 USB 断开触发。若设备一直连着，下一次听到时先固定一分钟。",
+      "qr": "/s8fa/wUFZ8QbrKFWrt0w5/F26jzRC7BBEGRB/qqqq/gDsx4AJ/VBiy/I/clrqjc5sfrGIm3NHGympt0pqrWqmKfHsJrsa8z8q1XQWfaPo2wGKk7s6QtA+oPNpeVdE0ROFiXub5aPwwUzSWyxSF9kuFfgxSNw7XlNPfBnbcLzWAm2nO5NP+ATr48W/pd5aowVaOpEbqPrb+V1YBZEG6dGdwzBC6GTX/qYYmUgA=="
+    }
+  },
+  {
+    "no": "O01",
+    "id": "headset-speakers",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB22:692.503:LB1DN1/-360K-A/0OAB/1090J-A",
+    "related": "app-silent",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p",
+    "keys": "耳机突然外放 声音跑到音箱 扬声器 USB耳机 蓝牙耳机 默认输出 自动切换 断音 headset switches to speakers audio cut out reroute 耳机突然没声 耳机没声音 耳机突然没声音 耳机断音 突然变外放 耳机外放 耳机突然无声 插入耳机 外放切换 headset cuts out",
+    "en": {
+      "title": "Headset switches to speakers",
+      "clue": "The default changed A → B 360 ms after a USB drop. Letters are per track.",
+      "first": "Use Headset cuts out. Identify outputs A and B locally first.",
+      "second": "Compare output direction and nearby USB events across two incidents.",
+      "question": "Did both switches to speakers occur near USB drops?",
+      "yes": "Change only the headset connection next time. See if both events still occur together.",
+      "no": "If the default stayed put, check the affected app’s own device in O03.",
+      "miss": "Silence alone does not trigger. Pin the minute at the switch and check the in-app device.",
+      "qr": "/htjM/wTtqyQboT2art0UUI126WyVS7BbQxtB/qqqq/gAh+DAJbE/f0Fx32HUW/1VZK+U415+45+/s4huBULVZzdygc+84GAzVIS3p6Hbezav1bF7Zc6V0Lz+nhv9clVaRjkZmGk/TDRGHAp9pqCtx6kXkNhiQcZ7tpyyPrS+azZHHZ9YfuAcWPkZ/gxOGtwVRCTHrpaUk/F1jrm7a6eqolvBBJJso/opdzBgA=="
+    },
+    "zh": {
+      "title": "耳机突然变成外放",
+      "clue": "USB 断开后 360 毫秒看到默认输出从 A 转到 B。两条轨道各自编号。",
+      "first": "选「耳机突然无声」。先在本机确认 A 和 B 对应的输出。",
+      "second": "对照两次外放时的默认输出方向和附近的 USB 变化。",
+      "question": "两次都在 USB 断开附近切向扬声器吗？",
+      "yes": "下次只改变耳机的连接方式，保持应用不变。比较断开和切换是否还一起出现。",
+      "no": "如果默认输出一直没变，到 O03 核对出问题的应用用了哪个设备。",
+      "miss": "仅仅无声不会触发。听到外放时手动固定一分钟，也看看应用内的设备选择。",
+      "qr": "/hFjM/wT8qyQboKWart0UUI126GyVS7BTAxtB/qqqq/gCl+DAJbM/f0E4r2HUWf1VZK+EJ15+45//s4huBcLVZ7dygc+6gUAzVKeWp6Hb2wKv1bJq5c6V0HT+nht9clVbRzGZmGl3KDRGHAtdpqC4xykXkHAGQca5v5yyOKS2azZHGd9YfuAcWPkZ/mxOGtwUVCTHroQUk/F12rm766YqolnBAJJso/opdzBgA=="
+    }
+  },
+  {
+    "no": "O02",
+    "id": "usb-output",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB1DN1/-270J-A/0OAB/530P-A",
+    "related": "headset-speakers",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p",
+    "keys": "插上显示器 耳机扩展坞 声卡 默认设备 连接 接入 usb音频 自动切换 HDMI monitor plug in dock output audio default USB 自动切换音频设备 声音输出设备变了 耳机突然无声 声音突然换设备",
+    "en": {
+      "title": "Plugging in reroutes sound",
+      "clue": "The default changed A → B about 270 ms after USB arrival. App A rose later.",
+      "first": "Use Headset cuts out. USB arrival alone cannot trigger a clip.",
+      "second": "Check the selected output in Sound settings at the next normal connection.",
+      "question": "Does the default move to the new device each time?",
+      "yes": "Reselect the preferred output. Check if it survives the next normal connection.",
+      "no": "Separate manual switches. If removal came first, compare O01.",
+      "miss": "Polling can miss short changes. Pin the minute after connecting and check Sound settings.",
+      "qr": "/nXgu/wSxqzQbo32brt0tEI126HKUS7BbM1tB/qqqq/gDd9HAJbt+f0DTn2OUW2R1fK+kSF7y44oft4hgLQLdZ8sUg++5BZAzVJygpiPayT6slbHpZc4V5KH+2hg/ulUaRxVZGGmW+DZGHA4thqC10agVkNsORcZ5ZpyyPqZUa/ZDPidYfqAWmPkZ/nZKGtwUJCTHrpuUm/F1Sr37a6cKqlvBK5Iso/r5czBgA=="
+    },
+    "zh": {
+      "title": "插上设备后声音换了地方",
+      "clue": "USB 接入后约 270 毫秒，默认输出从 A 转到 B。应用 A 随后有电平。",
+      "first": "选「耳机突然无声」等默认输出切换。接入本身不会触发。",
+      "second": "在下次正常接入时，核对 Windows 声音设置里选中的输出。",
+      "question": "每次接入后，默认输出都切向新设备吗？",
+      "yes": "在系统里重选想用的输出，再观察下一次正常接入时选择是否保留。",
+      "no": "区分主动切换和自动切换。若先断开后切换，改看 O01。",
+      "miss": "输出是轮询观察的，短时切换可能错过。接入后固定一分钟并核对系统设置。",
+      "qr": "/tty8/wRfVMQbpnfSrt1/Wal263KUS7BaV8lB/qqqq/gFZ9HAIvTIpfPzWbj55ruKg1ACVzNEOq7N/qz/kn0imNtdp331LZShHb+BpiPbSZjlsSm1UxV4ZGn+2hkJYTitkIa0rrIjY8m552K7Xc0ymAyH2YiVujlCaw77HBLOItLTOmdYfqAfvGsQ/s0nqoQRNCTHrqSiQ/10qGaWW6F1VaZBNP+ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "O03",
+    "id": "app-silent",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB1DN0/0OAB/600P-S",
+    "related": "silent-meter",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows",
+    "keys": "只有一个软件没声音 系统有声音 会议没声音 游戏静音 浏览器没声音 耳机没声 外放 音量混合器 app no sound mixer teams browser headphones silent 只有浏览器没声音 只有游戏没声音 只有某个应用没声音 耳机突然无声 应用没声音 某个软件没声音",
+    "en": {
+      "title": "Only one app goes quiet",
+      "clue": "After the default changed, only System sounds rose. The app is absent here.",
+      "first": "Open Volume mixer while the affected app plays.",
+      "second": "Compare its route, the system default and any in-app device setting.",
+      "question": "Is the app assigned to a different output?",
+      "yes": "Note the original setting. Change only that app’s output and replay quietly.",
+      "no": "Check its own mute and volume. A system meter rise says nothing about that app’s playback.",
+      "miss": "Pin manually if the default stays put. Apps on other devices may never show on this track.",
+      "qr": "/uhy8/wRuVMQbpm/Trt132al262KUS7BeF8lB/qqqq/gGZ9HAIv/Ip/NTObi55KqKg9AKXzNMOi7N/qzvkn0qmFcbp133baShHa6qpiPbaNjl8Sis0xV4dKH+3hkJYTiskI40prIvR8mZ4WGrXc0zowyF2cPlunmDcg7zGgJGIlLTumdcfqAfPGMQ/uknqoQTNCTHrq+iY/10yGbW26H1XaRBNP/ae/prOhTgA=="
+    },
+    "zh": {
+      "title": "只有一个应用没声音",
+      "clue": "默认输出切换后只看到系统声音的电平。片段里没有该应用的记录。",
+      "first": "在目标应用播放时，打开 Windows 音量混合器。",
+      "second": "对照应用输出、系统默认输出和应用内的设备选择。",
+      "question": "该应用单独指定了另一个输出吗？",
+      "yes": "先记住原设置。只把这个应用改到目标设备，低音量重播同一段再比较。",
+      "no": "查看应用自己的静音和音量。系统声音有电平也不能保证应用正在播放。",
+      "miss": "输出没变时用手动固定。切到其他设备播放的应用可能一直不在这条声音轨上。",
+      "qr": "/uJy8/wR/VMQbp/fTrt132al26mKUS7BWV8lB/qqqq/gEd9HAIv3Ip/MaSbi55qqKg9AamzNMOi6N/qzvkv0qmNcbp13xDIShHY2LpiPbyOzl8Su9UxV4dGn+3hmJYTitkYa0prJnI8mZ4WCLXc0mo4yF2WuBunlBew7zHBJOIlLTvidcfqAfPGMQ/oknqoQSJCTHrr0iY/10nGbWW6B1XaZBMP/ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "U01",
+    "id": "usb-return",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DN0/0K-A/910J-A",
+    "related": "hub-burst",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "USB反复断开 重连 接触不良 鼠标断连 键盘卡住 键盘掉线 USB闪断 自动重连 reconnect dropped mouse keyboard lag disconnect USB断连 鼠标突然不动了 鼠标卡顿 鼠标突然断开 键盘断连 USB 反复断开 USB断了又连 USB时断时续 USB反复重连 鼠标经常断连",
+    "en": {
+      "title": "Mouse drops and returns",
+      "clue": "USB A returns after 910 ms. The label describes a model, not an individual unit.",
+      "first": "Use USB drops. Identify the model locally.",
+      "second": "Compare return times and any other missing devices across a few drops.",
+      "question": "Does only this model disappear briefly each time?",
+      "yes": "For a wired mouse, try it directly on the PC instead of the hub for the same duration.",
+      "no": "If several models drop, see U02. Two identical mice can also share one label.",
+      "miss": "A stutter may have no USB event. If the return is missing, wait a few seconds and pin the minute.",
+      "qr": "/uny8/wRtVMQbp3/Srt1/2al263KUS7BSF8lB/qqqq/gHd9HAIuXIpfO6Sbi55bsKg1AKWzNEOqrN/qz/kv0qmBM7p13zbYSgHbm7piPbIcjl8Sq00xV4ZGn+WhmNITyskYa0rrJjAcm55wGLXc0TiQyn2eCBujmDc47zGhrGIhLTOidYfqAfPGsQ/q0nqoQTBCTHrrWiQ/103GaW26H1XaRBMP/ae/prOhTgA=="
+    },
+    "zh": {
+      "title": "鼠标断一下又连上",
+      "clue": "USB A 断开后 910 毫秒，相同型号又出现。型号无法区分同款设备。",
+      "first": "选「USB 反复断开」，在本机先认出对应的型号。",
+      "second": "对照几次断开，看看同型号何时回来，有没有其他设备一起掉线。",
+      "question": "每次都只有这个型号短暂消失吗？",
+      "yes": "若是普通有线鼠标，下次只把它从集线器改接到电脑直连口，比较相同时长。",
+      "no": "如果多个型号一起掉线，到 U02 查共同连接路径。相同型号也可能是两只鼠标。",
+      "miss": "只有光标卡顿时可能没有 USB 变化。若断开后没再出现，等几秒再固定一分钟。",
+      "qr": "/uPy8/wR8VMQbpufSrt1/2al26nKUS7BaV8lB/qqqq/gFZ9HAIufIpfPzObi557sKg1AanzNEOqqN/qz/kn0qmJM7p131DKSgHZqapiPbgfzl8SmlUxV4ZKH+WhkNITytkI40rrIrZcm55wCrXc0GiYyn2UjlujlBeo7zHArOIhLTPmdYfqAfPGsQ/s0nqoQSFCTHrqciQ/10iGaWW6B1XaZBNP/ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "U02",
+    "id": "hub-burst",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DN0/0K-A/45K-B/65K-C/1220J-B/1390J-A",
+    "related": "usb-window",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/usb/fix-usb-c-problems-in-windows",
+    "keys": "扩展坞 usb hub 集线器 键盘鼠标一起断开 多个外设 掉线 键鼠失灵 重置 供电 dock multiple devices disconnect together hub batch 键盘鼠标同时断开 键盘和鼠标一起断开 外设同时掉线 USB 反复断开 所有USB断开 usb同时断开",
+    "en": {
+      "title": "Several USB devices drop",
+      "clue": "Three removals in 65 ms. Two models reappear. The third is unaccounted for.",
+      "first": "Use USB drops and open one clip. One burst can contain many removals.",
+      "second": "Map the cables. Leave storage, power and network connections alone.",
+      "question": "Do all the models share one hub?",
+      "yes": "Move just a wired mouse to a direct port. See if it stays when the others next drop.",
+      "no": "Map each port individually. A single composite device can produce multiple rows.",
+      "miss": "Check for a clipped window. Pin the full minute and look for the last missing model.",
+      "qr": "/s6fa/wU0Z8QbrDFWrt0w5/F26izRC7BFUGRB/qqqq/gBox4AJ+1Biy+D/clrqy65sfreLm3BHGimpt0pqrWqmKPnsJruKsz9q2LC2faPy0gGakzt6QvA8gvNoeVdU0QPBiXuZ5bD4QUTTy2RSV9hgdfixUpE7TmOJHBva8I7WAm2HK5NP+ATr4cW/pV5KowUWOtEbrprT+V1EBYEm6fGdw7BA6FTX/rYZmUgA=="
+    },
+    "zh": {
+      "title": "键鼠和扩展坞一起掉线",
+      "clue": "65 毫秒内有三条 USB 断开记录。两种型号稍后回来，第三种去向未知。",
+      "first": "用「USB 反复断开」打开单段证据。一次捕获可包含多条断开记录。",
+      "second": "把各型号与实际接线对上。保留存储、供电和网络连接。",
+      "question": "这些型号都经过同一个集线器吗？",
+      "yes": "只把普通有线鼠标改为直连。观察下次其他设备断开时，鼠标是否还在。",
+      "no": "分别记下每个型号在哪个接口。多条记录也可能来自同一台复合设备。",
+      "miss": "检查片段是否被截短。先固定完整一分钟，再核对最后一个型号有没有回来。",
+      "qr": "/hHKO/wTamDQboPwDrt0PGA126HmES7BS75tB/qqqq/gATOHAJboU30AxcjaUXHvs5K+wFZI+4T2z84h2FcpVZ3ay5c+/pBMCVJS2jKPakIP5lbqpPF6VjDwyXhiIBhFbWJKRmGne0FBGGMNOtqCh1AK3kBnfEsa5eCU6OKzMp/ZLTbsYfqAcUHkZ/iAsetwWtxTHrp2+G/F1u+n766MTIlnBOF6so/uNMzBgA=="
+    }
+  },
+  {
+    "no": "U03",
+    "id": "usb-window",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DT0/0K-A/420P-S",
+    "related": "usb-return",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "USB断开后没回来 不识别 消失 没有重连 片段不完整 截断 设备丢失 无响应 missing USB no reconnect partial clipped unknown gone 设备不见了 断开不重连 没抓到 USB 反复断开  USB无法识别 USB不识别",
+    "en": {
+      "title": "USB never appears to return",
+      "clue": "This clip is partial. A removal and System sounds cannot prove the device stayed away.",
+      "first": "Pin the minute a few seconds after a drop. Clear track filters.",
+      "second": "Read the full timeline, then check whether Windows lists the device now.",
+      "question": "Did the same model join outside the clip?",
+      "yes": "Record the full gap. A return after two seconds may need a separate pin.",
+      "no": "If unavailable, note the connections and Windows message. Leave active storage connected.",
+      "miss": "Expired minutes cannot be recovered. Arm USB drops before the next incident and watch the device list.",
+      "qr": "/sBy8/wRdVMQbpmfSrt13Wal26mKUS7Be18lB/qqqq/gGZ9HAIuTIpfOxObi557MKg1ASnzNEOqqN/qz+mn0qmFs5p333bJShHayLJiPbq7jl8SisUx14dCH+WhkNYTiskYa0prJjA8mZ5WCrXc0Qq4yH2cn1unmCeg77GhJKIlLTvmdcfqAfPGMQ/qkn6oQQBCTHrr0iY/106GbW26B1VaRBPP/ae/orOhTgA=="
+    },
+    "zh": {
+      "title": "USB 断开后没再出现",
+      "clue": "这份片段标为不完整。只见 USB 断开和系统声音，不能判断设备一直离线。",
+      "first": "在断开几秒后固定最近一分钟，清除轨道筛选。",
+      "second": "先看原时间线，再到 Windows 设备列表确认当前是否可见。",
+      "question": "在片段以外找到了同型号接入吗？",
+      "yes": "记下完整间隔。超过两秒的回连可能落在片段外，下次可单独固定接入一刻。",
+      "no": "若设备仍不可用，记下连接路径和系统提示。先保留现场，勿拔正在读写的设备。",
+      "miss": "分钟已经滚过去时无法补回。下次提前打开 USB 捕获，同时留意设备列表。",
+      "qr": "/spy8/wRMVMQbp//Srt13Wal262KUS7BWl8lB/qqqq/gEd9HAIubIpfP4Sbi55bMKg1ACWzNEOqrN/qz+mv0qmNs5p33xDbShHY+qJiPbC4zl8Su90x14dOn+WhmNYTitkI40prIrZ8mZ5WGLXc0FqwyH2WGRunlAcw77HAJCIlLTuidcfqAfPGMQ/skn6oQRFCTHrq+iY/10vGbWW6H1VaZBOP/ae/orOhTgA=="
+    }
+  }
+];

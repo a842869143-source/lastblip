@@ -7,6 +7,21 @@ body:
       value: |
         This issue is public. Use aliases. Omit screenshots, local names, paths and hardware IDs.
         这里会公开显示。请使用代号，不要粘贴截图、本机名称、路径或设备标识。
+  - type: input
+    id: case_number
+    attributes:
+      label: Closest case number, if any · 最接近的案例编号，可选
+      description: Check the Windows casebook or search the online example. 可填 F03、O01 等，也可以留空。
+      placeholder: F03
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: What did the check show? · 对照后发现了什么？
+      options:
+        - Matches / 吻合
+        - Different / 不吻合
+        - Not captured / 没抓到
+        - A different problem / 新问题
   - type: dropdown
     id: symptom
     attributes:

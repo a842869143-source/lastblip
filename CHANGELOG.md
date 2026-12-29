@@ -1,5 +1,12 @@
 # Releases
 
+## 0.7.0
+
+- [Windows casebook](https://a842869143-source.github.io/lastblip/#en/cases) brings twelve searchable, bilingual troubleshooting examples to [Windows](docs/images/book-en.png), the public demo and the single-file offline reader. Pick an event and check the relative times. Each question has separate guidance for a match, a different result and missing evidence.
+- Follow a local suggestion from an interruption. **Open sample** previews fictional events. **Use preset** prepares Repeats without starting a watch. A current capture session is protected. Search and answers stay in the casebook.
+- Send a public case link, a Markdown checklist or a [portrait PNG](docs/images/case-card-en.png). The last two include the selected answer. The QR code points only to the public example. No local events, identities, queries or replay codes are added. No extra service, account, capture sensor or new replay format.
+- Updated the bilingual homepages, illustrated case links, high-contrast replay rulers, mobile navigation, dark theme and 12-second Windows tours. Existing scenario, A/B and preset URLs remain supported.
+
 ## 0.6.0
 
 - **Review a pair.** Choose a track and open [A/B review](docs/images/pair-en.png) from a group of two or more. Pin both events at zero, change the reference, or swap A and B. A recommendation favors a complete example with a different result. An empty partial clip stays unknown.

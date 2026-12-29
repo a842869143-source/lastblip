@@ -162,7 +162,7 @@ for (const [,id,code] of samples) {
     assert.ok(parsed.events.every(e=>e.ms % 10 === 0), id);
 }
 // Test the same fixture trigger rules and link allowlist that run in the demo.
-const triggerMath = demo.slice(demo.indexOf('const switches ='),demo.indexOf('function route()'));
+const triggerMath = demo.slice(demo.indexOf('const switches ='),demo.indexOf('function bookTitle('));
 const online = {};
 vm.runInNewContext(triggerMath,online);
 const masks = [...demo.matchAll(/\{mask:(\d+), name:/g)].map(m=>+m[1]);
@@ -204,11 +204,75 @@ for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
 }
 console.log('PASS: all four public examples match the offline reader.');
 
+// The public route is an allowlist of published examples. There is no
+// decoder for visitor data or uploaded text on the site.
+const guideScript = fs.readFileSync('docs/casebook.js','utf8').replace(/\r/g,'').trim();
+const guideData = fs.readFileSync('docs/guide-data.js','utf8').replace(/\r/g,'').trim();
+for (const file of ['casebook.css','guide-data.js','case-card.js','casebook.js']) {
+    assert.ok(html.replace(/\r/g,'').includes(fs.readFileSync('docs/'+file,'utf8').replace(/\r/g,'').trim()),file);
+    assert.ok(site.includes('"'+file+'"'),file);
+}
+assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(guideScript+guideData+fs.readFileSync('docs/case-card.js','utf8')));
+const library = vm.runInNewContext(rules+'\n'+guideData+'\n'+guideScript+'\n;({book:Casebook,items:lastBlipCases})');
+const {book,items}=library;
+assert.equal(items.length,12);
+assert.equal(new Set(items.map(c=>c.id)).size,12);
+assert.equal(new Set(items.map(c=>c.code)).size,12);
+assert.equal(new Set(items.map(c=>c.no)).size,12);
+for(const c of items) {
+    assert.ok(['github.com','support.microsoft.com','learn.microsoft.com'].includes(new URL(c.source).hostname));
+    assert.ok(c.source.startsWith('https://'));
+    assert.ok(book.byId(c.related) && c.id!==c.related);
+    const expected=api.parseSlice(c.code);
+    const data=book.sample(c.id);
+    assert.ok(expected?.demo);
+    assert.equal(data.index,expected.index);
+    assert.equal(data.trimmed,expected.trimmed);
+    assert.equal(JSON.stringify(data.events),JSON.stringify(expected.events));
+    assert.equal(data.gaps.join(','),expected.rhythm?.gaps.join(',')||'');
+    assert.equal(book.suggest(expected,expected.index).id,c.id);
+    for (const p of expected.events) assert.ok(items.includes(book.suggest(expected,expected.events.indexOf(p))));
+    assert.equal(data.events[data.index].lane,c.lane);
+    for(const lang of ['en','zh']) {
+        assert.equal(Buffer.from(c[lang].qr,'base64').length,172);
+        assert.equal(book.search(c[lang].title,-1)[0].id,c.id);
+        assert.equal(book.search(c.no.toLowerCase(),c.lane)[0].id,c.id);
+        assert.equal(book.search(c.no,(c.lane+1)%4).length,0);
+        assert.equal(new Set(['yes','no','miss'].map(m=>c[lang][m])).size,3);
+    }
+}
+for (let i=0;i<4;i++) assert.equal(book.search('',i).length,3);
+for (const [term,number] of [['游戏掉桌面','F01'],['耳机突然外放','O01'],['USB chime','S03'],['鼠标断连','U01']])
+    assert.ok(book.search(term,-1).some(c=>c.no===number));
+for (const term of ['../../','__proto__','?q=paste','C:\\tmp\\private.exe','LB1RN0/0K-A']) {
+    assert.equal(book.byId(term),undefined);
+    assert.equal(book.search(term,-1).length,0);
+}
+for (const [file,lang] of [['docs/cases.md','en'],['docs/cases.zh-CN.md','zh']]) {
+    const index=fs.readFileSync(file,'utf8');
+    for(const item of items) {
+        assert.ok(index.includes(']('+demoUrl.href+'#'+lang+'/cases/'+item.id+')'),item.id);
+        assert.ok(index.includes(item.source),item.id);
+        assert.ok(index.includes(item[lang].question),item.id);
+    }
+}
+const fixtureRows=fs.readFileSync('build/guide-cases.tsv','utf8').trim().split(/\r?\n/);
+assert.equal(fixtureRows.length,12*2*4);
+for(const line of fixtureRows) {
+    const [id,lang,index,link,note]=line.split('\t');
+    const md=book.checklist(id,lang==='zh',+index);
+    assert.equal(link,demoUrl.href+'#'+lang+'/cases/'+id);
+    assert.equal(book.canonical(book.byId(id),lang==='zh'),link);
+    assert.equal(md,Buffer.from(note,'base64').toString('utf8'));
+    assert.ok(!/LB[123]|\.exe|[?&]q=/.test(md));
+}
+console.log('PASS: 12 unique fictional cases, bilingual search and 96 Windows checklists match both readers.');
+
 // A renamed example or a stale timestamp would silently open the wrong moment.
 const sceneEvents = new Map(samples.map(([,id,code]) => [id, api.parseSlice(code).events]));
 for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
     const guide = fs.readFileSync(file,'utf8');
-    const linked = new Set();
+    const linked = new Set(),cases = new Set();
     for (const [href] of guide.matchAll(/https:\/\/[^\s"<>)]*github\.io\/[^\s"<>)]*/g)) {
         if (href.startsWith(artwork)) continue; // Checked against the local Pages source above.
         const url = new URL(href);
@@ -221,6 +285,11 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         }
         const [lang, id, ms, ...extra] = fragment.split('/');
         assert.equal(lang, locale, href);
+        if (id==='cases') {
+            assert.ok(!triggerQuery && !extra.length && (ms===undefined || book.byId(ms)),href);
+            cases.add(ms||'index');
+            continue;
+        }
         assert.ok(sceneEvents.has(id), href);
         let points = sceneEvents.get(id);
         if (extra.length) {
@@ -237,6 +306,7 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         linked.add(id);
     }
     assert.deepEqual(linked, new Set(sceneEvents.keys()), file);
+    assert.ok(cases.has('index') && ['game-flash','game-stays-out','mystery-chime','headset-speakers','hub-burst'].every(id=>cases.has(id)),file);
 }
 assert.ok(site.indexOf('src="pair.js"')>0 && site.indexOf('src="pair.js"')<site.indexOf('src="demo.js"'));
 assert.ok(site.includes('href="pair.css"'));

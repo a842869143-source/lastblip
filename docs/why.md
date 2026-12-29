@@ -10,6 +10,12 @@ Suppose your game loses focus, a sound plays and your headset disappears. Openin
 
 These are individual reports. They motivated a workflow and say little about how often the problems occur.
 
+## Why offer a casebook?
+
+A person helping in chat may only need to ask whether the game came back by itself. If it stayed on the taskbar, waiting for a quick return could miss the whole incident. [F03](https://a842869143-source.github.io/lastblip/#en/cases/game-stays-out) shows how to capture a departure. This question can be answered before anyone shares a trace.
+
+We borrowed the short, example-led approach of [tldr](https://github.com/tldr-pages/tldr) and the searchable, categorized reference model of [cheat](https://github.com/cheat/cheat). Each entry adds an event timeline and a separate path for missing evidence. A helper can send the question and the next check as an image, a link or a Markdown checklist. The fictional replay remains the same for every recipient.
+
 ## Why save short clips?
 
 A [console flash report](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) describes interruptions ten minutes apart. A minute of history is too short to compare them. A separate [game report](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) mentions having to bring the game back from the taskbar. A quick-return detector alone would miss that departure.

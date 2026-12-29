@@ -16,7 +16,7 @@ Push-Location $PSScriptRoot
 try {
     $null = New-Item -Path 'build' -ItemType Directory -Force
     $options = @('/nologo','/warn:4','/warnaserror+','/optimize+','/codepage:65001','/platform:x64',
-        '/r:System.dll','/r:System.Core.dll','/r:System.Xaml.dll','/r:System.Drawing.dll',
+        '/r:System.dll','/r:System.Core.dll','/r:System.Xml.dll','/r:System.Runtime.Serialization.dll','/r:System.Xaml.dll','/r:System.Drawing.dll',
         '/r:System.Windows.Forms.dll',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll",
         "/r:$fx\WPF\PresentationFramework.dll")
     & $csc @options /target:exe /out:build\Icon.exe tools\Icon.cs src\UI\Art.cs
@@ -24,7 +24,7 @@ try {
     & .\build\Icon.exe
     if ($LASTEXITCODE) { throw 'Could not render the icon.' }
     $options += @('/resource:src\UI\Shell.xaml,Shell.xaml','/resource:src\UI\Watch.xaml,Watch.xaml',
-                  '/resource:build\LastBlip.ico,LastBlip.ico',
+                  '/resource:build\LastBlip.ico,LastBlip.ico','/resource:docs\guide-data.js,guide-data.js',
                   '/win32icon:build\LastBlip.ico')
     $sources = @(Get-ChildItem -LiteralPath 'src' -Recurse -Filter '*.cs' | Sort-Object FullName | ForEach-Object FullName)
     & $csc @options /target:winexe /main:LastBlip.Program /win32manifest:src\app.manifest /out:build\LastBlip.exe @sources

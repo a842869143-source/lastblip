@@ -241,6 +241,211 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #pairLanes button{padding:7px 6px;font-size:13px}
   #pairExample{justify-content:center}
 }
+/* BEGIN docs/casebook.css */
+/* The public demo and the single-file reader share one casebook. */
+#caseHub {
+  --bk-link:var(--blue,var(--accent)); --bk-fill:var(--panel,var(--canvas));
+  --bk-active:var(--active,var(--chosen)); --bk-bg:var(--paper,var(--rail));
+  --bk-f:#1f55bf; --bk-s:#007769; --bk-o:#7444b8; --bk-u:#a04c0c;
+  padding:32px 0 48px; font-size:15px; line-height:1.56; scroll-margin-top:12px;
+}
+#caseHub svg { width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8 }
+#caseHub [data-lane="0"] { --tint:var(--bk-f) }
+#caseHub [data-lane="1"] { --tint:var(--bk-s) }
+#caseHub [data-lane="2"] { --tint:var(--bk-o) }
+#caseHub [data-lane="3"] { --tint:var(--bk-u) }
+#caseHub button,#caseHub a {
+  font-family:inherit; font-weight:600; font-size:14px;
+  line-height:1.4; min-width:0; gap:8px; display:inline-flex; align-items:center;
+  border:0; border-radius:7px; padding:0; min-height:0; background:none;
+  color:inherit; text-decoration:none; text-align:left;
+}
+#caseHub button:hover { background:var(--hover) }
+#caseHub :is(a,summary):hover { text-decoration:underline; text-underline-offset:4px }
+#caseHub :focus-visible { outline:3px solid #598aff; outline-offset:2px }
+#caseHub h2:focus { outline:none }
+#caseHub h3,#caseHub p { margin:0; letter-spacing:normal }
+.bk-head { position:relative; margin-bottom:26px; padding-right:170px }
+#caseHub .bk-name {
+  display:flex;align-items:center;gap:14px;max-width:none; font-size:clamp(27px,3.2vw,39px);
+  letter-spacing:-.035em; font-weight:720; line-height:1.25; margin:0 0 7px;
+}
+#caseHub .bk-name svg { width:34px;height:34px;color:var(--bk-link);stroke-width:1.9 }
+.bk-intro { text-wrap:pretty; font-size:16px; color:var(--muted) }
+#caseHub .bk-back { position:absolute;right:0;top:21px; color:var(--bk-link);min-height:40px }
+.bk-grid {
+  display:grid; grid-template-columns:minmax(312px,32.5%) minmax(0,1fr);
+  align-items:start;gap:clamp(22px,3.7vw,52px)
+}
+.bk-tools,.bk-imprint,.bk-caption,.bk-search,.bk-scope-head,.bk-foot,.bk-actions,.bk-field,.bk-track,.bk-scale {
+  display:flex; align-items:center; justify-content:space-between; gap:10px
+}
+.bk-tools { padding:5px 0 13px }
+.bk-index { font-size:17px; font-weight:650 }
+.bk-count,.bk-scene,.bk-gaps,.bk-fiction,.bk-notice,.bk-result,.bk-summary { font-size:13px;color:var(--muted) }
+.bk-search { border:1px solid var(--line); border-radius:9px; padding:0 14px; color:var(--muted); background:var(--bk-fill) }
+.bk-search:focus-within { border-color:var(--bk-link); box-shadow:0 0 0 3px var(--bk-active) }
+#caseHub .bk-query {
+  border:0;background:transparent;color:var(--ink);font:inherit;padding:0;outline:none;
+  height:46px;min-width:0;width:100%
+}
+.bk-query::placeholder { color:var(--muted);opacity:.94 }
+.bk-filters { display:flex; align-items:center; margin:11px 0; gap:2px; justify-content:space-between }
+#caseHub .bk-filter { min-height:34px;padding:0 9px; font-size:13px;color:var(--muted);justify-content:center }
+#caseHub .bk-filter[aria-pressed=true] { background:var(--bk-active);color:var(--bk-link) }
+.bk-list { display:grid; gap:2px; padding-top:10px; border-top:1px solid var(--line) }
+#caseHub .bk-item { display:grid; grid-template-columns:64px auto; gap:10px; padding:9px 10px; min-height:44px; font-weight:510; font-size:14.5px; line-height:1.45 }
+#caseHub .bk-id,.bk-ms,.bk-gaps,.bk-plot,.bk-tick { font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums }
+#caseHub .bk-id { display:flex; align-items:center;gap:9px;color:var(--tint);font-size:13px; font-weight:600 }
+#caseHub .bk-item[aria-current] { color:var(--bk-link);background:var(--bk-active);font-weight:670 }
+#caseHub .bk-toggle { display:none }
+.bk-empty { color:var(--muted); font-size:14px; padding:18px 0 }
+#caseHub .bk-reset { display:flex; color:var(--bk-link); margin-top:16px }
+.bk-pane {
+  min-width:0; padding:clamp(22px,2.6vw,34px); border:1px solid var(--line); border-radius:17px;
+  background:var(--bk-fill); box-shadow:0 2px 4px #0d224404,0 14px 45px #122e5809;
+}
+.bk-track,.bk-caption { font-weight:650; gap:8px;font-size:14px }
+.bk-track { color:var(--tint); white-space:pre }
+.bk-scene { text-align:right }
+#caseHub .bk-heading { font-size:clamp(24px,2.2vw,32px); font-weight:690; letter-spacing:-.024em; margin:9px 0 20px; line-height:1.25; text-wrap:pretty }
+.bk-scope {
+  --bk-f:#83b8ff; --bk-s:#60e8cc; --bk-o:#c3a5ff; --bk-u:#ffbd83;
+  background:linear-gradient(118deg,#102037 0%,#152a47 85%,#183052);
+  color:#f5f8ff; border:1px solid #233958; border-radius:12px; padding:16px 20px 18px;
+}
+.bk-caption svg { color:#62e7cd }
+.bk-fiction { color:#bdcde2; font-size:12.5px; white-space:pre }
+.bk-chart { margin:15px 3px 10px }
+.bk-plot {
+  position:relative; cursor:crosshair; height:32px; border-inline-end:1px solid #4a6381;
+  background:linear-gradient(90deg,#4c648180 1px,transparent 1px) left/6.25% 100%,
+    linear-gradient(90deg,#63809d88 1px,transparent 1px) left/25% 100%,
+    linear-gradient(#506984,#506984) center/100% 1px no-repeat;
+}
+.bk-plot::before { content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #9ab1d3 }
+.bk-mark { position:absolute;top:7px;height:18px;width:4px;border-radius:2px;transform:translateX(-50%);background:var(--tint) }
+.bk-mark.is-active { top:0; height:100%; box-shadow:0 0 0 4px #f7fcff1c,0 0 17px var(--tint);z-index:1 }
+.bk-mark.is-active::before {
+  content:""; position:absolute; top:-4px; left:-2px; width:8px; height:8px; border-radius:100%;
+  background:var(--tint); box-shadow:0 0 0 2px #182941;
+}
+.bk-scale { color:#acbfd9; font-size:12px; margin-top:5px;line-height:1.3 }
+.bk-events { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 7px }
+#caseHub .bk-event {
+  display:grid; grid-template-columns:70px 77px minmax(0,1fr); gap:6px;
+  padding:7px 8px; min-height:35px; font-weight:450; font-size:13px; color:#ecf2ff; border-radius:6px;
+}
+#caseHub .bk-event:hover { background:#253d5f }
+#caseHub .bk-event[aria-pressed=true] { background:#304969;box-shadow:inset 3px 0 var(--tint) }
+#caseHub .bk-event svg { width:15px;height:15px }
+.bk-ms { color:#c1d2e9; font-size:12.5px; white-space:nowrap; text-align:right; margin-right:4px }
+.bk-field { color:var(--tint); justify-content:start; gap:6px }
+.bk-flow { overflow-wrap:anywhere }
+#caseHub .bk-explain { padding-top:12px; margin-top:11px; border-top:1px solid #354c69; font-size:14px; color:#e6effe; text-wrap:pretty }
+.bk-gaps { color:#acbfd9; margin-top:5px; font-family:inherit; font-variant-numeric:tabular-nums }
+.bk-steps { margin:22px 0 20px }
+#caseHub .bk-minor,#caseHub .bk-question { font-size:17px; line-height:1.45; color:var(--ink); font-weight:650; text-transform:none }
+#caseHub .bk-step { display:flex; gap:10px; margin-top:9px; text-wrap:pretty }
+.bk-num { display:inline-grid; flex:none;place-items:center; width:22px;height:22px; color:var(--bk-link); background:var(--bk-active); border-radius:50%; font-size:13px; font-weight:660 }
+.bk-branch { border-top:1px solid var(--line);padding-top:20px }
+.bk-pick { display:flex;gap:8px; margin-top:13px; flex-wrap:wrap }
+#caseHub .bk-response,#caseHub .bk-link,#caseHub .bk-copy {
+  min-height:40px; border:1px solid var(--line); padding:7px 14px; justify-content:center; font-size:14px; font-weight:620
+}
+#caseHub .bk-response svg,#caseHub .bk-source svg { width:16px;height:16px }
+#caseHub .bk-response[aria-pressed=true] { color:var(--bk-link);border-color:var(--bk-link);background:var(--bk-active) }
+.bk-answer { margin:14px 0 0; padding:13px 16px; background:var(--bk-bg); border-left:3px solid var(--bk-link); border-radius:0 8px 8px 0 }
+.bk-next { display:block; color:var(--bk-link); margin-bottom:3px; font-size:14px }
+.bk-actions { justify-content:start;flex-wrap:wrap;margin:23px 0 10px }
+#caseHub .bk-link { background:#214fcf;color:white;border-color:#214fcf }
+#caseHub .bk-link:hover { background:#163eae }
+#caseHub .bk-copy { color:var(--bk-link) }
+.bk-result { color:var(--bk-link) }
+.bk-result:empty { display:none }
+.bk-summary { cursor:pointer; width:fit-content; margin-top:7px }
+.bk-note,.bk-manual { padding:12px; background:var(--bk-bg); color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; border:1px solid var(--line); border-radius:8px; width:100% }
+.bk-foot { margin-top:20px; border-top:1px solid var(--line); padding-top:17px;flex-wrap:wrap }
+#caseHub .bk-related { color:var(--bk-link) }
+#caseHub .bk-source { color:var(--muted); font-size:13px; gap:4px }
+#readerTip { padding:2px 0; min-height:32px; border:none; color:var(--accent); margin-top:4px; background:none; text-align:left }
+#readerTip:hover { text-decoration:underline }
+#readerBook { color:var(--accent);border-color:transparent }
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme]) #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+}
+:root[data-theme=dark] #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+@media(max-width:1130px) {
+  #caseHub .bk-event { grid-template-columns:68px 70px 1fr; font-size:12.5px; gap:3px }
+  .bk-events { grid-template-columns:1fr }
+}
+@media(max-width:850px) {
+  #caseHub { padding:20px 0 30px }
+  .bk-head { padding:0; margin-bottom:18px }
+  #caseHub .bk-back { position:static; min-height:30px; margin-top:4px }
+  .bk-grid { grid-template-columns:1fr;gap:14px }
+  #caseHub .bk-toggle { display:flex; width:100%; min-height:44px; background:var(--bk-active);color:var(--bk-link);margin-bottom:14px;padding:0 14px }
+  .bk-toggle svg:last-child { margin-left:auto }
+  .bk-toggle[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+  .bk-nav:not(.is-open) { display:none }
+  .bk-list { max-height:44vh;overflow:auto;padding:5px }
+  .bk-intro { font-size:14px }
+  .bk-tools { padding-top:0 }
+}
+@media(max-width:620px) {
+  #caseHub .bk-name { font-size:clamp(20px,5.6vw,26px);gap:9px }
+  #caseHub .bk-name svg { width:23px;height:23px }
+  #caseHub .bk-filter { padding:0 7px; min-height:40px }
+  #caseHub .bk-heading { font-size:23px; margin:8px 0 16px }
+  .bk-pane { padding:18px 15px; border-radius:13px }
+  .bk-scope { padding:14px 12px; margin:0 -5px }
+  .bk-caption,.bk-track { font-size:13px; gap:5px }
+  .bk-scene,.bk-fiction { font-size:12px;white-space:normal }
+  .bk-fiction { text-align:right }
+  #caseHub .bk-event { padding:8px 5px; min-height:39px }
+  #caseHub .bk-response { padding-inline:7px;flex:1 0 auto;gap:5px;font-size:13px;min-height:43px }
+  .bk-pick { gap:5px }
+  #caseHub .bk-link,#caseHub .bk-copy { min-height:43px;font-size:13px;padding-inline:10px }
+  .bk-actions { gap:7px }
+  .bk-step,.bk-answer { font-size:14px }
+  .bk-note { font-size:12px }
+}
+@media(max-width:480px) {
+  #readerBook { padding:4px 6px; font-size:13px }
+  :root[data-theme] #lang { min-width:0; padding-inline:7px }
+  :root[data-theme] header { flex-wrap:wrap; gap:6px;padding:9px 0 }
+  :root[data-theme] .brand { font-size:19px; gap:6px }
+  :root[data-theme] .brand svg { width:26px;height:26px }
+  :root[data-theme] .tools { gap:2px }
+}
+@media(forced-colors:active) {
+  #caseHub [aria-current],#caseHub [aria-pressed=true] { outline:2px solid Highlight }
+  .bk-mark { background:ButtonText }
+}
+.bk-dialog {
+  padding:20px; max-height:94vh; max-height:94dvh; width:min(92vw,512px);
+  background:var(--bk-fill); color:var(--ink); border:1px solid var(--line);
+  border-radius:16px; overscroll-behavior:contain; box-shadow:0 24px 75px #05092264;
+}
+.bk-dialog::backdrop { background:#07142acc }
+#caseHub .bk-card-title { font-weight:670; font-size:19px; color:var(--ink); text-transform:none }
+.bk-dialog canvas {
+  display:block; height:auto; width:100%; max-width:46vh; max-width:46dvh; margin:12px auto;
+  border-radius:10px
+}
+#caseHub .bk-card-note { color:var(--muted); font-size:13px }
+.bk-card-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px }
+#caseHub .bk-card-actions .bk-response { margin-left:auto }
+@media(max-width:540px){
+  .bk-dialog { padding:14px }
+  #caseHub .bk-card-actions button { font-size:13px; padding-inline:9px; gap:5px }
+}
+@media(max-width:410px){
+  #caseHub .bk-card-actions button svg { display:none }
+  #caseHub .bk-actions { gap:7px }
+  #caseHub .bk-actions button { gap:5px; padding-inline:8px; flex:auto }
+}
+/* END docs/casebook.css */
 </style>
 </head>
 <body>
@@ -250,12 +455,14 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 <svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="blue" x1=".4" x2=".6" y2="1"><stop stop-color="#5385fc"/><stop offset="1" stop-color="#1643d4"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#blue)"/><path d="M10 34H20L27 16 35 48 42 28 46 34H53" fill="none" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="34" r="6.2" fill="#69f3d2" stroke="#2155c9" stroke-width="2"/></svg>
 LastBlip</div>
 <div class="tools">
+  <button type="button" id="readerBook" aria-controls="caseHub"></button>
   <button type="button" id="theme"><svg width="18" height="18" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="sunMoon"/></svg></button>
   <button type="button" id="lang">中文</button>
 </div>
 </header>
 <noscript>Enable JavaScript to read a code locally. 请在本地浏览器中启用 JavaScript。</noscript>
-<div class="layout">
+<div id="caseHub" hidden></div>
+<div class="layout" id="replayHome">
 <aside>
 <h1 id="intro"></h1>
 <p id="introText"></p>
@@ -304,6 +511,7 @@ LastBlip</div>
   <p id="observation"></p>
   <p id="tip"><b id="checkLabel"></b><span id="check"></span></p>
   <p id="limit"></p>
+  <button type="button" id="readerTip" aria-controls="caseHub"></button>
 </section>
 <div id="basis"><span id="reference"></span><button type="button" id="relative" aria-controls="rows" aria-pressed="false"></button></div>
 <div id="rows"></div>
@@ -563,6 +771,871 @@ function drawPairChart(container,pair,zh) {
   container.replaceChildren(title,sub,chart);
 }
 /* END docs/pair.js */
+/* BEGIN docs/guide-data.js */
+// Fictional examples only. Also embedded verbatim in the desktop app and offline reader.
+const lastBlipCases = [
+  {
+    "no": "F01",
+    "id": "game-flash",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA",
+    "related": "game-stays-out",
+    "source": "https://github.com/microsoft/PowerToys/issues/16410",
+    "keys": "游戏掉桌面 跳桌面 闪退 切出 切回 切屏 弹窗 焦点 全屏 抢焦点 alt tab alt-tab fullscreen game blink stole focus desktop overlay 游戏突然切出去 游戏突然弹回桌面 玩游戏会切屏 游戏失去焦点 游戏闪屏 游戏被切出 失去焦点 失焦 游戏切出突然切回 被强制切到桌面 游戏突然跳到桌面 跳回桌面 无故切出 lose losing game loses focus flash",
+    "en": {
+      "title": "Game flashes to desktop",
+      "clue": "A gives way to B for 420 ms. USB and sound changes came earlier.",
+      "first": "Use Game loses focus. Keep hands off Alt+Tab for one round.",
+      "second": "Read the middle app name locally on two returns.",
+      "question": "Does the same app appear briefly both times?",
+      "yes": "Pause just its overlay for a round. Replay the same section and compare returns.",
+      "no": "Separate manual switches. If the game stayed in the background, see F03.",
+      "miss": "The gap may exceed 2 s. Pick the game in Focus to catch its next departure.",
+      "qr": "/vJy+/wRsVNQbp3/TLt13WaF26nKVS7BS18lB/qqqq/gGd9HAIvbIrfNQbbj55KoKg1AC3zNMOq7N/qz+kn0imBM9pz3zbYShHZ+CpiHbaKjl8Su00xV4ZK3+khkJITysgYY0rrLjQcn55wCrXM03gAyl2cOBunmAco77GgKCIhLTvidYfqAXPGMQ/q0nqoQRNCTHrq4iQ/10mGbW26B1XaRBPP+ae/orOhTgA=="
+    },
+    "zh": {
+      "title": "游戏闪到桌面又切回",
+      "clue": "A 切到 B，420 毫秒后回到 A。更早还有 USB 和声音变化。",
+      "first": "选「游戏被切出」，复现时先别按切窗键。",
+      "second": "在本机看两次切换中间的程序名。",
+      "question": "两次都短暂切到同一个程序吗？",
+      "yes": "只暂停这个程序的浮层一次，再玩同一段。对照两次切出是否都还出现。",
+      "no": "先分开手动切窗和自动切窗。若游戏留在后台，改查 F03。",
+      "miss": "刚才的切出可能超过 2 秒。到焦点菜单选游戏名，等下次离开。",
+      "qr": "/vhy+/wR9VNQbpufTLt13WaF263KVS7Bal8lB/qqqq/gEZ9HAIvTIrfMZHbj55qoKg1ASGzNMOq6N/qz+kv0imJM9pz31DKShHbyjpiHbyJzl8SilUxV4ZGX+khmJITytgI60rrKrJcn55wGLXM0igIyl2WvlunlCe477HBKKIhLTumdYfqAXPGMQ/s0nqoQQJCTHrryiQ/10zGbWW6H1XaZBOP+ae/orOhTgA=="
+    }
+  },
+  {
+    "no": "F02",
+    "id": "focus-interval",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB23:600.599.601:LB1DN1/-420FAB/0FBA",
+    "related": "game-flash",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically",
+    "keys": "游戏失焦 定时 周期 几分钟 十分钟 每隔 频繁 抢焦点 掉桌面 任务栏 typing interval repeat focus minutes timer periodic game 游戏老是失去焦点 焦点丢失 周期性失焦 游戏被切出 丢失焦点 窗口失去焦点 焦点被抢走",
+    "en": {
+      "title": "Focus drops every few minutes",
+      "clue": "Four returns have gaps of 600, 599 and 601 s. Timing alone cannot identify a task.",
+      "first": "Watch for four quick returns in the same group.",
+      "second": "Compare both the gaps and the middle app in each clip.",
+      "question": "Do the spacing and the middle app both repeat?",
+      "yes": "Check its reminders or sync times. Change one reminder and observe for as long again.",
+      "no": "Group by the middle app. Mixed switches can look regular by chance. Inspect one in F01.",
+      "miss": "Wait for more returns within the one-hour limit. A missed one can lengthen a gap.",
+      "qr": "/rS2Q/wWVVdQbq4jWrt0p73F26rPQC7BMLGRB/qqqq/gB9B4AJ/bqCy/qlJ4rrK5AOfrsRaFJHx6S5p0hhX2qmO/71JrqR8/cq07Qc1yOs61UKkg7UJPAjFIBLeQJVwBPGigm75ZGEWMTT4AieV9Gz31ixetVunmMdMnva9ZblAm++rINP6AXJw8W/qkfaowX69pEbqDBz+V1cUJEm6W//w7BBm0TX/okImUgA=="
+    },
+    "zh": {
+      "title": "每隔几分钟就丢焦点",
+      "clue": "四次回切相隔 600、599、601 秒。间隔接近只能说明节奏。",
+      "first": "用「重复观察」等同一组出现四次回切。",
+      "second": "打开对照，看间隔，也看每次经过的程序。",
+      "question": "间隔接近，中间的程序也相同吗？",
+      "yes": "在该程序里核对提醒或同步时间。只改一项提醒，再观察同样时长。",
+      "no": "按中间程序分组。混在一起的切窗可能恰巧等间隔，先看单次 F01。",
+      "miss": "只有一两次时先保留判断。捕获最多一小时，错过一次会拉长间隔。",
+      "qr": "/ghtK/wQKbTQbqFnyLt1YKG126/r0i7BaVIdB/qqqq/gF3P2AL53OmPnSI4JabOdkq7PyuULHJqgJiyvvvR4koCbfRtPN4fOtbGTV4RWqK3raEq3xvSUbtHmPFQWtxUlqnDzXKIoq5yo332KMQbzIoku5qaC/gprK74DL/9oiUxXObLspv+AZH+0Y/n/ECrwUwznGbrtlX+114l41260bbUXBOo6dZ/r/T9PgA=="
+    }
+  },
+  {
+    "no": "F03",
+    "id": "game-stays-out",
+    "lane": 0,
+    "preset": 1,
+    "code": "LB1DN0/0FAB",
+    "related": "focus-interval",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically",
+    "keys": "游戏没回来 一直切出 一直最小化 任务栏 游戏掉桌面 切不回来 后台 无回切 焦点 minimize minimised taskbar game stays out focus no return 游戏自动最小化 游戏一直在后台 游戏被切出 焦点丢失 弹回桌面无法回去 窗口最小化 突然跳出游戏",
+    "en": {
+      "title": "Game stays minimized",
+      "clue": "A left and B took focus. No return was observed. Window state is unknown.",
+      "first": "Choose Game loses focus, then pick the game by name in Focus.",
+      "second": "Start the watch. Inspect the next app when the game loses focus.",
+      "question": "Does the same app take over on two departures?",
+      "yes": "Check its popups locally. Pause one notification and repeat the same steps.",
+      "no": "Check for clicks or shortcuts each time. If timing repeats, try F02.",
+      "miss": "Bring the game forward, then reopen Focus in Repeats. The default catches quick returns only.",
+      "qr": "/jnvC/wQ4bDQbqdnzrt1YqOV26vr0i7Be1MdB/qqqq/gG7P2AL4dOsPnzM4YabO5ko7Pq9UILJqgJj2v+vZ6soG6ZRrPLo9OtbGPc4T2qCArbUqzwPSWbrHWP1QWpxUlrnTxXIIpihSpX3SGsQbzOsUuZqUCbgtoJ9gDD+doiU1XO6Lstv+ARH+UY/jvEKrwX8zjGbqhlX+119l41W62bZUfBOo5dZ/r/S9PgA=="
+    },
+    "zh": {
+      "title": "游戏最小化后没回来",
+      "clue": "片段只见 A 离开、B 接手。没有记录到回切，也无法确认窗口状态。",
+      "first": "选「游戏被切出」后，务必到焦点菜单选游戏名。",
+      "second": "手动开始捕获。下次游戏切出后，查看谁接手。",
+      "question": "两次离开后都切到了同一程序吗？",
+      "yes": "在本机核对这个程序当时的弹窗。暂停一种提醒后按原步骤再试。",
+      "no": "逐次记下当时有没有快捷键或点击。若按固定间隔发生，再看 F02。",
+      "miss": "先让游戏进入前台，再回到「重复观察」刷新焦点菜单。默认只捉短时往返。",
+      "qr": "/vTze/wSnVNQbo8/LLt1E2SF26uaFS7Bed0lB/qqqq/gFO+HAIvSJrfNZzb755i3qm1A8LTPMO29V/qzwhf0imGKhpT3xozSxHZyMJiHaS7DjsSciMx14aqH+Ehju2Titkgw0rrKm2cnZ4UFLXc0HwAyF2QtxujlDPI77HAw2IpLTK+dcfuAZ/GsQ/uMnqoQTJCTHrqsiQ/10LGbWW6eVXaZBIv+ae/vjOhTgA=="
+    }
+  },
+  {
+    "no": "S01",
+    "id": "mystery-chime",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB23:38.82.144:LB1DN0/0P-A",
+    "related": "silent-meter",
+    "source": "https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows",
+    "keys": "电脑突然响一声 叮咚 莫名其妙 提示音 随机 声音 谁在响 弹通知 win11 ding ping chime beep random notification mystery noise 电脑突然有声音 声音从哪来 电脑一直叮咚响 电脑响了一声 莫名提示音 突然响起提示音 ding chime",
+    "en": {
+      "title": "A chime out of nowhere",
+      "clue": "Only app A shows a meter rise here. The other captures supply gaps only.",
+      "first": "Choose Mystery chime. Note roughly when you hear it.",
+      "second": "Compare local app names or system sounds around two chimes.",
+      "question": "Do both audible chimes line up with the same app?",
+      "yes": "Turn off one notification sound for that app. Keep banners on and test the same alert.",
+      "no": "Check system sounds and USB activity. A rising meter does not prove audibility.",
+      "miss": "Continuous music may have no new rise. Pin the last minute right after the next chime.",
+      "qr": "/sGeQ/wXOZNQbqZlGrt0L5/F267jQC7BN8CRB/qqqq/gD3x8AJ/0BqS8pLc5rqrlZsfroHG3FHa0+op02vTWqmFp9sPruxlz8q0LH2faOCQAEakJiCRtA5I/NZeQ660QPBKfuZ5ZGfQVzSS9RSF9H21fixQmk7jmNcnBna8wLWMm2DW5NP6Adb48W/rl5aowXWOpEbr7rZ+V1pBZEm6Emdw7BEaGTX/sQYmUgA=="
+    },
+    "zh": {
+      "title": "电脑偶尔叮一声",
+      "clue": "示例这一声附近只有应用 A 的播放电平上升。另三段只有间隔数据。",
+      "first": "选「莫名提示音」，在听到声音后记住大致时刻。",
+      "second": "在本机比对两次声音附近的应用名或系统声音。",
+      "question": "两次听到的声音都对上了同一应用吗？",
+      "yes": "临时关掉该应用的一种通知音，保留横幅。用同样的提醒再试一次。",
+      "no": "检查同一时段的系统声音和 USB 变化。电平上升不保证人耳听见。",
+      "miss": "持续的音乐可能没有新的上升沿。下次声音出现后立刻固定最近一分钟。",
+      "qr": "/h7LE/wQgmyQbpVQTrt00GA126e2FS7BaT9tB/qqqq/gCMODAJapU/UCbojGUXewM5K+GJ5I64Pgr98hpAkpVZ48o5a+/SIMDVLSzjKPbUsv7lbQm3E4VmrgymhnvvhFbWhCRmGlbTFAmHsGOt6CHjoK3kFo/Eca6LiUyOKL8pzZLXHsYfuASkHEZ/gwsOtwVtxXHrpk+M/F1D+m766XzIlnBKl5so/pFNzBgA=="
+    }
+  },
+  {
+    "no": "S02",
+    "id": "silent-meter",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB1DN0/0P-S/715P-A",
+    "related": "app-silent",
+    "source": "https://learn.microsoft.com/en-us/windows/win32/coreaudio/peak-meters",
+    "keys": "没听见 静音 电平 有波形 没有声音 系统声音 混音器 muted silent sound meter peak system volume 看得到音量 没听到声音 没声音 电平 莫名提示音 电脑静音",
+    "en": {
+      "title": "Meter moves in silence",
+      "clue": "System sounds and app A rose 715 ms apart. Neither row contains audio.",
+      "first": "Use Mystery chime with a familiar short alert.",
+      "second": "Check that app’s mute state and device in Volume mixer.",
+      "question": "Does its meter rise even while muted?",
+      "yes": "Treat this as playback activity. Note what you actually hear separately.",
+      "no": "Check the default output at the time and any override for this app in O03.",
+      "miss": "Start with silence, then play a short sound. Low levels and other outputs can be missed.",
+      "qr": "/hzis/wQGqjQbpR2KLt0nUIV26OiVS7Bfo1tB/qqqq/gCy9HAJbL+X0GSC2GUW3O1ZK+iFV564l4ns8hhGsLdZw7Mg++8DPAyVKeRJiHamy6vlb3lhc4V1jj+1hqeilUaVLMZGGn+lDZGGguNh6CovqgdkBuWRYZ6+JyyPrKOa/ZHDF9YfqAamPEZ/kJKGtwWRCXHroKUu/F1fr27a6FKolvBEpJso/uhdzBgA=="
+    },
+    "zh": {
+      "title": "有播放记录却没听见",
+      "clue": "系统声音和应用 A 的电平相隔 715 毫秒。两条都没有录下音频。",
+      "first": "用「莫名提示音」对照一段熟悉的短提示音。",
+      "second": "查看音量混合器里这个应用的静音状态和输出。",
+      "question": "同一应用静音时仍然有电平变化吗？",
+      "yes": "把这类记录当作播放活动。要验证是否听见，另记自己实际听到的时刻。",
+      "no": "核对取样时的默认输出，再看应用是否单独指定了别的设备，见 O03。",
+      "miss": "换成先安静、再播放短音的场景。短声、低电平或其他输出都可能漏掉。",
+      "qr": "/rJw+/wToVcQboBfDLt11GaF26+iVS7Bex8lB/qqqq/gE29HAIv1IhfKyzbr55qxKm1AECjPMO3r1+uz+pb0imB6Fp33wJPSgHYSwJiHbG4jmsSW5sxV4VvD+1huoUTitgyD0rrJLD8m54WcbXM0v9wyP2UgNunlB9Q77HAYUItLXCB9YfqATvGMQ/vknqoQTVCXHrr2iY/10nGbWW6c1XaZBDf/ae/szPhTgA=="
+    }
+  },
+  {
+    "no": "S03",
+    "id": "usb-chime",
+    "lane": 1,
+    "preset": 2,
+    "code": "LB1DN1/-180K-A/0P-S/940J-A",
+    "related": "usb-return",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "插拔声 拔插声 叮咚 设备提示音 连接声 usb提示音 断开提示音 系统声音 device connect disconnect chime sound ding dong USB usb断开声音 插拔usb的声音 usb声 莫名提示音 usb提示声 USB反复插拔",
+    "en": {
+      "title": "The USB disconnect sound",
+      "clue": "A USB removal appears 180 ms before System sounds. The same model joins later.",
+      "first": "Collect a few Mystery chime clips, then read the USB track.",
+      "second": "Check for removals on either side of each sound.",
+      "question": "Does the same model drop near several chimes?",
+      "yes": "Switch to USB drops. Check if the model also disappears without a chime.",
+      "no": "Inspect the sound-only clips. System sounds cannot identify a particular Windows effect.",
+      "miss": "Trigger on USB removal instead. If it stays connected, pin the minute at the next chime.",
+      "qr": "/sUfa/wUUZ8QbrTlWrt0w5/F26zzRC7BJUGRB/qqqq/gBox4AJ/dBiy+BjclrqDc5sfrW5m3NHGzmpt0pqjWqmCfHsJrqCuz8q3bxWfaPA1gGKk39aQtA+kvNpeXdE0RPFy1ub5bHpwUzSW2RSF9xuNfgxYsU7XmPNPBna9L7WAm2mK5NP+ATr48W/vd5aowUeOpEbrFrb+V1NBZEm6bGdw7BD6GTX/qYYmUgA=="
+    },
+    "zh": {
+      "title": "总响起设备插拔声",
+      "clue": "系统声音升高前 180 毫秒出现 USB 断开，之后相同型号又接入。",
+      "first": "用「莫名提示音」收集几次，再查看 USB 轨道。",
+      "second": "逐条核对每次声音前后是否都有断开记录。",
+      "question": "声音附近反复出现同一型号的断开吗？",
+      "yes": "切换到「USB 反复断开」，看没有提示音的时候该型号会不会也断开。",
+      "no": "单独看只有系统声音的几次。这个标签不能区分不同的 Windows 音效。",
+      "miss": "改用 USB 断开触发。若设备一直连着，下一次听到时先固定一分钟。",
+      "qr": "/s8fa/wUFZ8QbrKFWrt0w5/F26jzRC7BBEGRB/qqqq/gDsx4AJ/VBiy/I/clrqjc5sfrGIm3NHGympt0pqrWqmKfHsJrsa8z8q1XQWfaPo2wGKk7s6QtA+oPNpeVdE0ROFiXub5aPwwUzSWyxSF9kuFfgxSNw7XlNPfBnbcLzWAm2nO5NP+ATr48W/pd5aowVaOpEbqPrb+V1YBZEG6dGdwzBC6GTX/qYYmUgA=="
+    }
+  },
+  {
+    "no": "O01",
+    "id": "headset-speakers",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB22:692.503:LB1DN1/-360K-A/0OAB/1090J-A",
+    "related": "app-silent",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p",
+    "keys": "耳机突然外放 声音跑到音箱 扬声器 USB耳机 蓝牙耳机 默认输出 自动切换 断音 headset switches to speakers audio cut out reroute 耳机突然没声 耳机没声音 耳机突然没声音 耳机断音 突然变外放 耳机外放 耳机突然无声 插入耳机 外放切换 headset cuts out",
+    "en": {
+      "title": "Headset switches to speakers",
+      "clue": "The default changed A → B 360 ms after a USB drop. Letters are per track.",
+      "first": "Use Headset cuts out. Identify outputs A and B locally first.",
+      "second": "Compare output direction and nearby USB events across two incidents.",
+      "question": "Did both switches to speakers occur near USB drops?",
+      "yes": "Change only the headset connection next time. See if both events still occur together.",
+      "no": "If the default stayed put, check the affected app’s own device in O03.",
+      "miss": "Silence alone does not trigger. Pin the minute at the switch and check the in-app device.",
+      "qr": "/htjM/wTtqyQboT2art0UUI126WyVS7BbQxtB/qqqq/gAh+DAJbE/f0Fx32HUW/1VZK+U415+45+/s4huBULVZzdygc+84GAzVIS3p6Hbezav1bF7Zc6V0Lz+nhv9clVaRjkZmGk/TDRGHAp9pqCtx6kXkNhiQcZ7tpyyPrS+azZHHZ9YfuAcWPkZ/gxOGtwVRCTHrpaUk/F1jrm7a6eqolvBBJJso/opdzBgA=="
+    },
+    "zh": {
+      "title": "耳机突然变成外放",
+      "clue": "USB 断开后 360 毫秒看到默认输出从 A 转到 B。两条轨道各自编号。",
+      "first": "选「耳机突然无声」。先在本机确认 A 和 B 对应的输出。",
+      "second": "对照两次外放时的默认输出方向和附近的 USB 变化。",
+      "question": "两次都在 USB 断开附近切向扬声器吗？",
+      "yes": "下次只改变耳机的连接方式，保持应用不变。比较断开和切换是否还一起出现。",
+      "no": "如果默认输出一直没变，到 O03 核对出问题的应用用了哪个设备。",
+      "miss": "仅仅无声不会触发。听到外放时手动固定一分钟，也看看应用内的设备选择。",
+      "qr": "/hFjM/wT8qyQboKWart0UUI126GyVS7BTAxtB/qqqq/gCl+DAJbM/f0E4r2HUWf1VZK+EJ15+45//s4huBcLVZ7dygc+6gUAzVKeWp6Hb2wKv1bJq5c6V0HT+nht9clVbRzGZmGl3KDRGHAtdpqC4xykXkHAGQca5v5yyOKS2azZHGd9YfuAcWPkZ/mxOGtwUVCTHroQUk/F12rm766YqolnBAJJso/opdzBgA=="
+    }
+  },
+  {
+    "no": "O02",
+    "id": "usb-output",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB1DN1/-270J-A/0OAB/530P-A",
+    "related": "headset-speakers",
+    "source": "https://learn.microsoft.com/en-us/answers/questions/4250590/stop-windows-11-from-switching-to-usb-audio-when-p",
+    "keys": "插上显示器 耳机扩展坞 声卡 默认设备 连接 接入 usb音频 自动切换 HDMI monitor plug in dock output audio default USB 自动切换音频设备 声音输出设备变了 耳机突然无声 声音突然换设备",
+    "en": {
+      "title": "Plugging in reroutes sound",
+      "clue": "The default changed A → B about 270 ms after USB arrival. App A rose later.",
+      "first": "Use Headset cuts out. USB arrival alone cannot trigger a clip.",
+      "second": "Check the selected output in Sound settings at the next normal connection.",
+      "question": "Does the default move to the new device each time?",
+      "yes": "Reselect the preferred output. Check if it survives the next normal connection.",
+      "no": "Separate manual switches. If removal came first, compare O01.",
+      "miss": "Polling can miss short changes. Pin the minute after connecting and check Sound settings.",
+      "qr": "/nXgu/wSxqzQbo32brt0tEI126HKUS7BbM1tB/qqqq/gDd9HAJbt+f0DTn2OUW2R1fK+kSF7y44oft4hgLQLdZ8sUg++5BZAzVJygpiPayT6slbHpZc4V5KH+2hg/ulUaRxVZGGmW+DZGHA4thqC10agVkNsORcZ5ZpyyPqZUa/ZDPidYfqAWmPkZ/nZKGtwUJCTHrpuUm/F1Sr37a6cKqlvBK5Iso/r5czBgA=="
+    },
+    "zh": {
+      "title": "插上设备后声音换了地方",
+      "clue": "USB 接入后约 270 毫秒，默认输出从 A 转到 B。应用 A 随后有电平。",
+      "first": "选「耳机突然无声」等默认输出切换。接入本身不会触发。",
+      "second": "在下次正常接入时，核对 Windows 声音设置里选中的输出。",
+      "question": "每次接入后，默认输出都切向新设备吗？",
+      "yes": "在系统里重选想用的输出，再观察下一次正常接入时选择是否保留。",
+      "no": "区分主动切换和自动切换。若先断开后切换，改看 O01。",
+      "miss": "输出是轮询观察的，短时切换可能错过。接入后固定一分钟并核对系统设置。",
+      "qr": "/tty8/wRfVMQbpnfSrt1/Wal263KUS7BaV8lB/qqqq/gFZ9HAIvTIpfPzWbj55ruKg1ACVzNEOq7N/qz/kn0imNtdp331LZShHb+BpiPbSZjlsSm1UxV4ZGn+2hkJYTitkIa0rrIjY8m552K7Xc0ymAyH2YiVujlCaw77HBLOItLTOmdYfqAfvGsQ/s0nqoQRNCTHrqSiQ/10qGaWW6F1VaZBNP+ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "O03",
+    "id": "app-silent",
+    "lane": 2,
+    "preset": 4,
+    "code": "LB1DN0/0OAB/600P-S",
+    "related": "silent-meter",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows",
+    "keys": "只有一个软件没声音 系统有声音 会议没声音 游戏静音 浏览器没声音 耳机没声 外放 音量混合器 app no sound mixer teams browser headphones silent 只有浏览器没声音 只有游戏没声音 只有某个应用没声音 耳机突然无声 应用没声音 某个软件没声音",
+    "en": {
+      "title": "Only one app goes quiet",
+      "clue": "After the default changed, only System sounds rose. The app is absent here.",
+      "first": "Open Volume mixer while the affected app plays.",
+      "second": "Compare its route, the system default and any in-app device setting.",
+      "question": "Is the app assigned to a different output?",
+      "yes": "Note the original setting. Change only that app’s output and replay quietly.",
+      "no": "Check its own mute and volume. A system meter rise says nothing about that app’s playback.",
+      "miss": "Pin manually if the default stays put. Apps on other devices may never show on this track.",
+      "qr": "/uhy8/wRuVMQbpm/Trt132al262KUS7BeF8lB/qqqq/gGZ9HAIv/Ip/NTObi55KqKg9AKXzNMOi7N/qzvkn0qmFcbp133baShHa6qpiPbaNjl8Sis0xV4dKH+3hkJYTiskI40prIvR8mZ4WGrXc0zowyF2cPlunmDcg7zGgJGIlLTumdcfqAfPGMQ/uknqoQTNCTHrq+iY/10yGbW26H1XaRBNP/ae/prOhTgA=="
+    },
+    "zh": {
+      "title": "只有一个应用没声音",
+      "clue": "默认输出切换后只看到系统声音的电平。片段里没有该应用的记录。",
+      "first": "在目标应用播放时，打开 Windows 音量混合器。",
+      "second": "对照应用输出、系统默认输出和应用内的设备选择。",
+      "question": "该应用单独指定了另一个输出吗？",
+      "yes": "先记住原设置。只把这个应用改到目标设备，低音量重播同一段再比较。",
+      "no": "查看应用自己的静音和音量。系统声音有电平也不能保证应用正在播放。",
+      "miss": "输出没变时用手动固定。切到其他设备播放的应用可能一直不在这条声音轨上。",
+      "qr": "/uJy8/wR/VMQbp/fTrt132al26mKUS7BWV8lB/qqqq/gEd9HAIv3Ip/MaSbi55qqKg9AamzNMOi6N/qzvkv0qmNcbp13xDIShHY2LpiPbyOzl8Su9UxV4dGn+3hmJYTitkYa0prJnI8mZ4WCLXc0mo4yF2WuBunlBew7zHBJOIlLTvidcfqAfPGMQ/oknqoQSJCTHrr0iY/10nGbWW6B1XaZBMP/ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "U01",
+    "id": "usb-return",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DN0/0K-A/910J-A",
+    "related": "hub-burst",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "USB反复断开 重连 接触不良 鼠标断连 键盘卡住 键盘掉线 USB闪断 自动重连 reconnect dropped mouse keyboard lag disconnect USB断连 鼠标突然不动了 鼠标卡顿 鼠标突然断开 键盘断连 USB 反复断开 USB断了又连 USB时断时续 USB反复重连 鼠标经常断连",
+    "en": {
+      "title": "Mouse drops and returns",
+      "clue": "USB A returns after 910 ms. The label describes a model, not an individual unit.",
+      "first": "Use USB drops. Identify the model locally.",
+      "second": "Compare return times and any other missing devices across a few drops.",
+      "question": "Does only this model disappear briefly each time?",
+      "yes": "For a wired mouse, try it directly on the PC instead of the hub for the same duration.",
+      "no": "If several models drop, see U02. Two identical mice can also share one label.",
+      "miss": "A stutter may have no USB event. If the return is missing, wait a few seconds and pin the minute.",
+      "qr": "/uny8/wRtVMQbp3/Srt1/2al263KUS7BSF8lB/qqqq/gHd9HAIuXIpfO6Sbi55bsKg1AKWzNEOqrN/qz/kv0qmBM7p13zbYSgHbm7piPbIcjl8Sq00xV4ZGn+WhmNITyskYa0rrJjAcm55wGLXc0TiQyn2eCBujmDc47zGhrGIhLTOidYfqAfPGsQ/q0nqoQTBCTHrrWiQ/103GaW26H1XaRBMP/ae/prOhTgA=="
+    },
+    "zh": {
+      "title": "鼠标断一下又连上",
+      "clue": "USB A 断开后 910 毫秒，相同型号又出现。型号无法区分同款设备。",
+      "first": "选「USB 反复断开」，在本机先认出对应的型号。",
+      "second": "对照几次断开，看看同型号何时回来，有没有其他设备一起掉线。",
+      "question": "每次都只有这个型号短暂消失吗？",
+      "yes": "若是普通有线鼠标，下次只把它从集线器改接到电脑直连口，比较相同时长。",
+      "no": "如果多个型号一起掉线，到 U02 查共同连接路径。相同型号也可能是两只鼠标。",
+      "miss": "只有光标卡顿时可能没有 USB 变化。若断开后没再出现，等几秒再固定一分钟。",
+      "qr": "/uPy8/wR8VMQbpufSrt1/2al26nKUS7BaV8lB/qqqq/gFZ9HAIufIpfPzObi557sKg1AanzNEOqqN/qz/kn0qmJM7p131DKSgHZqapiPbgfzl8SmlUxV4ZKH+WhkNITytkI40rrIrZcm55wCrXc0GiYyn2UjlujlBeo7zHArOIhLTPmdYfqAfPGsQ/s0nqoQSFCTHrqciQ/10iGaWW6B1XaZBNP/ae/prOhTgA=="
+    }
+  },
+  {
+    "no": "U02",
+    "id": "hub-burst",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DN0/0K-A/45K-B/65K-C/1220J-B/1390J-A",
+    "related": "usb-window",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/usb/fix-usb-c-problems-in-windows",
+    "keys": "扩展坞 usb hub 集线器 键盘鼠标一起断开 多个外设 掉线 键鼠失灵 重置 供电 dock multiple devices disconnect together hub batch 键盘鼠标同时断开 键盘和鼠标一起断开 外设同时掉线 USB 反复断开 所有USB断开 usb同时断开",
+    "en": {
+      "title": "Several USB devices drop",
+      "clue": "Three removals in 65 ms. Two models reappear. The third is unaccounted for.",
+      "first": "Use USB drops and open one clip. One burst can contain many removals.",
+      "second": "Map the cables. Leave storage, power and network connections alone.",
+      "question": "Do all the models share one hub?",
+      "yes": "Move just a wired mouse to a direct port. See if it stays when the others next drop.",
+      "no": "Map each port individually. A single composite device can produce multiple rows.",
+      "miss": "Check for a clipped window. Pin the full minute and look for the last missing model.",
+      "qr": "/s6fa/wU0Z8QbrDFWrt0w5/F26izRC7BFUGRB/qqqq/gBox4AJ+1Biy+D/clrqy65sfreLm3BHGimpt0pqrWqmKPnsJruKsz9q2LC2faPy0gGakzt6QvA8gvNoeVdU0QPBiXuZ5bD4QUTTy2RSV9hgdfixUpE7TmOJHBva8I7WAm2HK5NP+ATr4cW/pV5KowUWOtEbrprT+V1EBYEm6fGdw7BA6FTX/rYZmUgA=="
+    },
+    "zh": {
+      "title": "键鼠和扩展坞一起掉线",
+      "clue": "65 毫秒内有三条 USB 断开记录。两种型号稍后回来，第三种去向未知。",
+      "first": "用「USB 反复断开」打开单段证据。一次捕获可包含多条断开记录。",
+      "second": "把各型号与实际接线对上。保留存储、供电和网络连接。",
+      "question": "这些型号都经过同一个集线器吗？",
+      "yes": "只把普通有线鼠标改为直连。观察下次其他设备断开时，鼠标是否还在。",
+      "no": "分别记下每个型号在哪个接口。多条记录也可能来自同一台复合设备。",
+      "miss": "检查片段是否被截短。先固定完整一分钟，再核对最后一个型号有没有回来。",
+      "qr": "/hHKO/wTamDQboPwDrt0PGA126HmES7BS75tB/qqqq/gATOHAJboU30AxcjaUXHvs5K+wFZI+4T2z84h2FcpVZ3ay5c+/pBMCVJS2jKPakIP5lbqpPF6VjDwyXhiIBhFbWJKRmGne0FBGGMNOtqCh1AK3kBnfEsa5eCU6OKzMp/ZLTbsYfqAcUHkZ/iAsetwWtxTHrp2+G/F1u+n766MTIlnBOF6so/uNMzBgA=="
+    }
+  },
+  {
+    "no": "U03",
+    "id": "usb-window",
+    "lane": 3,
+    "preset": 3,
+    "code": "LB1DT0/0K-A/420P-S",
+    "related": "usb-return",
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/mouse-and-keyboard-problems-in-windows",
+    "keys": "USB断开后没回来 不识别 消失 没有重连 片段不完整 截断 设备丢失 无响应 missing USB no reconnect partial clipped unknown gone 设备不见了 断开不重连 没抓到 USB 反复断开  USB无法识别 USB不识别",
+    "en": {
+      "title": "USB never appears to return",
+      "clue": "This clip is partial. A removal and System sounds cannot prove the device stayed away.",
+      "first": "Pin the minute a few seconds after a drop. Clear track filters.",
+      "second": "Read the full timeline, then check whether Windows lists the device now.",
+      "question": "Did the same model join outside the clip?",
+      "yes": "Record the full gap. A return after two seconds may need a separate pin.",
+      "no": "If unavailable, note the connections and Windows message. Leave active storage connected.",
+      "miss": "Expired minutes cannot be recovered. Arm USB drops before the next incident and watch the device list.",
+      "qr": "/sBy8/wRdVMQbpmfSrt13Wal26mKUS7Be18lB/qqqq/gGZ9HAIuTIpfOxObi557MKg1ASnzNEOqqN/qz+mn0qmFs5p333bJShHayLJiPbq7jl8SisUx14dCH+WhkNYTiskYa0prJjA8mZ5WCrXc0Qq4yH2cn1unmCeg77GhJKIlLTvmdcfqAfPGMQ/qkn6oQQBCTHrr0iY/106GbW26B1VaRBPP/ae/orOhTgA=="
+    },
+    "zh": {
+      "title": "USB 断开后没再出现",
+      "clue": "这份片段标为不完整。只见 USB 断开和系统声音，不能判断设备一直离线。",
+      "first": "在断开几秒后固定最近一分钟，清除轨道筛选。",
+      "second": "先看原时间线，再到 Windows 设备列表确认当前是否可见。",
+      "question": "在片段以外找到了同型号接入吗？",
+      "yes": "记下完整间隔。超过两秒的回连可能落在片段外，下次可单独固定接入一刻。",
+      "no": "若设备仍不可用，记下连接路径和系统提示。先保留现场，勿拔正在读写的设备。",
+      "miss": "分钟已经滚过去时无法补回。下次提前打开 USB 捕获，同时留意设备列表。",
+      "qr": "/spy8/wRMVMQbp//Srt13Wal262KUS7BWl8lB/qqqq/gEd9HAIubIpfP4Sbi55bMKg1ACWzNEOqrN/qz+mv0qmNs5p33xDbShHY+qJiPbC4zl8Su90x14dOn+WhmNYTitkI40prIrZ8mZ5WGLXc0FqwyH2WGRunlAcw77HAJCIlLTuidcfqAfPGMQ/skn6oQRFCTHrq+iY/10vGbWW6H1VaZBOP/ae/orOhTgA=="
+    }
+  }
+];
+/* END docs/guide-data.js */
+/* BEGIN docs/case-card.js */
+'use strict';
+// Always draw from a catalog id, language and one of three answers. No screen
+// capture, imported code, query string, font service or external QR request.
+function caseImage(id,zh,choice) {
+  const canvas=document.createElement('canvas');
+  canvas.width=1080;canvas.height=1350;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const t=(en,cn)=>zh?cn:en;
+  const file=Casebook.byId(id);
+  const s=zh?file.zh:file.en;
+  const events=Casebook.sample(id).events;
+  const ink='#13223b',muted='#475f7c',link='#204dcc',paper='#f6f9ff',mint='#67f1d7';
+  const tint=['#80b8ff',mint,'#c4a8ff','#ffbf84'];
+  function block(x,y,w,h,color,r=0) {
+    ctx.fillStyle=color;
+    if (r && ctx.roundRect) {
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+    } else ctx.fillRect(x,y,w,h);
+  }
+  function text(value,x,y,size,width,color,weight=500,lines=1) {
+    let parts=[];
+    const words=value.match(/[a-zA-Z0-9+.’-]+|./gu);
+    for (;size>=20;size--) {
+      ctx.font=weight+' '+size+'px "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif';
+      parts=[''];
+      for(const word of words) {
+        const i=parts.length-1;
+        if (ctx.measureText(parts[i]+word).width>width && !/^[。，“”！、？，.?!]/.test(word))
+          parts.push(word.trimStart());
+        else parts[i]+=word;
+      }
+      if (parts.length<=lines && parts.every(line=>ctx.measureText(line.trimEnd()).width<=width)) break;
+    }
+    ctx.fillStyle=color;
+    ctx.textBaseline='middle';
+    parts.forEach((line,i)=>ctx.fillText(line.trimEnd(),x,y+(i-(parts.length-1)/2)*size*1.45,width));
+  }
+  block(0,0,1080,1350,paper);
+  const sky=ctx.createLinearGradient(0,0,1080,340);
+  sky.addColorStop(0,'#0c1930');sky.addColorStop(1,'#193866');
+  block(0,0,1080,362,sky);
+  block(68,54,54,54,'#295dee',14);
+  ctx.beginPath();ctx.moveTo(77,83);ctx.lineTo(86,83);ctx.lineTo(92,67);ctx.lineTo(99,95);
+  ctx.lineTo(105,79);ctx.lineTo(109,83);ctx.lineTo(114,83);
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineJoin=ctx.lineCap='round';ctx.stroke();
+  text('LastBlip',138,80,36,244,'#ffffff',720);
+  text(t('WINDOWS CASEBOOK','WINDOWS 排查案例'),670,81,23,247,'#c5d7f2',650);
+  text(file.no,942,80,32,90,mint,700);
+  text(s.title,66,188,64,951,'#fff',720);
+  for(let i=0;i<=64;i++) {
+    const h=i%16===0?48:i%4===0?32:15;
+    block(70+i*14.7,279-h/2,2,h,'#436084');
+  }
+  block(70,278,941,2,'#4a668e');
+  for(const e of events) {
+    const x=540+e.ms*0.235;
+    block(x-5,e.ms===0?248:257,10,e.ms===0?62:44,tint[e.lane],5);
+  }
+  text('−2 s',69,326,23,120,'#b5c9e6',600);
+  text('0 ms',510,327,23,88,'#fff',650);
+  text('+2 s',962,326,23,100,'#b5c9e6',600);
+  text(t('FICTIONAL REPLAY','虚构示例'),70,414,24,575,link,690);
+  text(s.clue,68,483,33,944,ink,550,2);
+  block(68,548,944,2,'#d7e0f0');
+  [s.first,s.second].forEach((step,i)=>{
+    const y=619+i*110;
+    block(68,y-27,54,54,'#e0eaff',27);
+    text(String(i+1),86,y,31,40,link,680);
+    text(step,144,y,32,868,ink,490,2);
+  });
+  block(50,804,980,230,'#e5edff',28);
+  text(s.question,84,856,34,915,ink,700,2);
+  const prompt=[t('Matches','吻合'),t('Different','不吻合'),t('Not captured','没抓到')][choice];
+  const next=prompt?prompt+'   /   '+[s.yes,s.no,s.miss][choice]:
+    t('Open the case and choose what you observed to get the next check.',
+      '打开案例，按自己的情况选「吻合」「不吻合」或「没抓到」，查看下一步。');
+  text(next,84,962,31,910,link,540,3);
+  text(t('Open the interactive case','扫码打开交互案例'),68,1148,39,645,ink,720);
+  text(t('Public example only. No device events.','二维码只含公开链接，不带本机记录。'),69,1214,29,644,muted);
+  text('a842869143-source.github.io/lastblip/',69,1270,25,644,muted);
+  // Version 5, module size 6 px. Keep four clear modules on all sides.
+  const bits=atob(s.qr);
+  block(741,1059,270,270,'#fff');
+  for (let i=0;i<37*37;i++) if ((bits.charCodeAt(i>>3)&(128>>(i%8)))!==0)
+    block(765+(i%37)*6,1083+Math.floor(i/37)*6,6,6,'#0b1b34');
+  return canvas;
+}
+/* END docs/case-card.js */
+/* BEGIN docs/casebook.js */
+'use strict';
+// Only built-in examples can become links. The offline reader supplies a lane
+// suggestion, never its input, report, search string or selection to sharing.
+const Casebook = (() => {
+  const address = 'https://a842869143-source.github.io/lastblip/';
+  const labels = [['Matches','吻合'],['Different','不吻合'],['Not captured','没抓到']];
+  const outcomes = ['yes','no','miss'];
+  const tracks = [['Focus','焦点'],['Sound','声音'],['Output','输出'],['USB','USB']];
+  const presets = ['', ['Game loses focus','游戏被切出'], ['Mystery chime','莫名提示音'],
+    ['USB drops','USB 反复断开'], ['Headset cuts out','耳机突然无声']];
+  function byId(id) { return lastBlipCases.find(c => c.id === id); }
+  function canonical(c, zh) {
+    return address + '#' + (zh ? 'zh' : 'en') + '/cases/' + byId(c.id).id;
+  }
+  function checklist(id, zh, choice) {
+    const c = byId(id);
+    const w = zh ? c.zh : c.en;
+    const lines = ['### ['+c.no+' · '+w.title+']('+canonical(c,zh)+')', '',
+      '1. '+w.first, '2. '+w.second, '', w.question];
+    if (outcomes[choice]) lines.push('', '**'+labels[choice][+zh]+'** · '+w[outcomes[choice]]);
+    lines.push('',zh?'_LastBlip 排查清单 · 不含本机事件_':'_LastBlip checklist · No device events_');
+    return lines.join('\n');
+  }
+  function search(query, lane) {
+    const terms = query.trim().toLowerCase().split(/\s+/);
+    return lastBlipCases.filter(c=>{
+      const text = [c.no,c.en.title,c.zh.title,c.keys,...tracks[c.lane]].join(' ').toLowerCase();
+      return (lane < 0 || lane === c.lane) && terms.every(term=>text.includes(term));
+    });
+  }
+  // This decoder only reads the twelve embedded demo constants. Tests check
+  // every row against the full offline LB1/LB2 parser and the Windows codec.
+  function sample(id) {
+    const parts = byId(id).code.split(':');
+    const rows = parts.pop().split('/');
+    const head = rows.shift();
+    const events = rows.map(line=>{
+      const [type,a,b] = line.slice(-3);
+      return {ms:+line.slice(0,-3), type,a,b, lane:Math.min(3,'FPOJK'.indexOf(type))};
+    });
+    return {events,index:+head[5],trimmed:head[4]==='T',gaps:parts.length?parts[1].split('.').map(Number):[]};
+  }
+  // Map event shapes to a reading suggestion, never to a diagnosis.
+  function suggest(view, index) {
+    if (!view || !view.events[index]) return byId('game-flash');
+    const rows = view.events, e = rows[index];
+    const has = type=>rows.some(p=>p.type===type);
+    let no;
+    if (e.type==='F') no = tripAt(rows,e) ? view.rhythm?.regular ? 'F02' : 'F01' : 'F03';
+    else if (e.type==='P') no = has('K') ? 'S03' : e.b==='S' ? 'S02' : 'S01';
+    else if (e.type==='O') no = has('K') ? 'O01' : has('J') ? 'O02' : 'O03';
+    else if (rows.filter(p=>p.type==='K').length > 1) no = 'U02';
+    else if (e.type==='J' && !has('K')) no = has('O') ? 'O02' : 'U01';
+    else no = rows.some(p=>p.type==='J' && p.b===e.b && (e.type==='J' || p.ms>e.ms)) ? 'U01' : 'U03';
+    return lastBlipCases.find(c=>c.no===no);
+  }
+
+  function node(tag, cls, value) {
+    const el = document.createElement(tag);
+    if (cls) el.className = 'bk-'+cls;
+    if (value!==undefined) el.textContent = value;
+    return el;
+  }
+  const paths = {
+    photo:'M3 4h18v16H3z M4 17l5-6 4 4 3-3 4 4M14 9h1',
+    book:'M3 4h6q3 0 3 3v14q0-3-3-3H3z M21 4h-6q-3 0-3 3v14q0-3 3-3h6z',
+    find:'M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+    link:'M9 15l6-6m-5 0 4-4a4.25 4.25 0 0 1 6 6l-4 4m-2 0-4 4a4.25 4.25 0 0 1-6-6l4-4',
+    copy:'M9 9h11v12H9zM4 15V3h11', next:'M4 12h16m-6-6 6 6-6 6', more:'M6 9l6 6 6-6',
+    check:'M5 12l4 5L19 6', close:'M6 6l12 12M6 18 18 6', none:'M4 12h16',
+    open:'M6 18 18 6M7 6h11v11', chart:'M2 13h5l3-9 4 16 3-10 2 3h3',
+    0:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6',
+    1:'M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4',
+    2:'M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z',
+    3:'M12 19V4m-3 3 3-4 3 4M5 10v3l7 4 7-5V9m-15 1h2V8H4zm13-1h4V6h-4zm-7 11a2 2 0 1 0 4 0 2 2 0 0 0-4 0'
+  };
+  function icon(name) {
+    const ns='http://www.w3.org/2000/svg';
+    const el=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+    el.setAttribute('viewBox','0 0 24 24');
+    el.setAttribute('aria-hidden','true');
+    path.setAttribute('d',paths[name]);
+    el.append(path);
+    return el;
+  }
+  function btn(cls, text, action, name) {
+    const b=node('button',cls,text);
+    b.type='button';
+    if (name!==undefined) b.prepend(icon(name));
+    b.onclick=action;
+    return b;
+  }
+  function eventText(e, zh) {
+    if (e.type==='F' || e.type==='O') return e.a+' → '+e.b;
+    if (e.type==='P') return e.b==='S' ? zh?'系统声音':'System sounds' : (zh?'应用 ':'App ')+e.b;
+    return e.b+' '+(e.type==='K'? zh?'断开':'left' : zh?'接入':'joined');
+  }
+
+  function mount(host, opts={}) {
+    let zh=false, lane=-1, chosen, choice=-1, list, filter, count, pane, nav, input, toggle;
+    const t=(en,cn)=>zh?cn:en;
+    const words=c=>zh?c.zh:c.en;
+    const name=c=>c.no+' · '+words(c).title;
+    const folded=()=>window.matchMedia('(max-width: 850px)').matches;
+    function expand(show) {
+      nav.classList.toggle('is-open',show);
+      toggle.setAttribute('aria-expanded',show);
+    }
+    function open(c) {
+      if (!search(input.value,lane).includes(c)) { lane=-1;input.value=''; }
+      if (chosen!==c) choice=-1;
+      chosen=c;
+      expand(false);
+      renderList();
+      renderDetail();
+      opts.select?.(c,zh);
+      const title=pane.querySelector('h2');
+      title.focus({preventScroll:true});
+      if (folded() || pane.getBoundingClientRect().top<0) host.scrollIntoView({block:'start'});
+    }
+    function renderList() {
+      filter.replaceChildren(...[-1,0,1,2,3].map(i=>{
+        const b=btn('filter',i<0?t('All','全部'):tracks[i][+zh],()=>{
+          lane=i;
+          renderList();
+          filter.children[i+1].focus({preventScroll:true});
+        });
+        b.setAttribute('aria-pressed',i===lane);
+        return b;
+      }));
+      const hits=search(input.value,lane);
+      count.textContent=t(hits.length+' cases',hits.length+' 个案例');
+      list.replaceChildren(...hits.map(c=>{
+        const b=btn('item','',()=>open(c));
+        const badge=node('span','id',c.no);
+        b.dataset.lane=c.lane;
+        badge.prepend(icon(c.lane));
+        b.append(badge, node('span','item-name',words(c).title));
+        if (chosen===c) b.setAttribute('aria-current','true');
+        return b;
+      }));
+      if (!hits.length) {
+        const msg=node('div','empty',t('No matches. Try “USB” or “chime”.','没找到，试试“USB”或“声音”。'));
+        msg.append(btn('reset',t('Show all cases','显示全部案例'),()=>{
+          input.value='';lane=-1;renderList();input.focus();
+        }));
+        list.append(msg);
+      }
+    }
+
+    function timeline(c) {
+      const data=sample(c.id);
+      const box=node('div','scope');
+      const top=node('div','scope-head');
+      const caption=node('div','caption',t('Sample replay','示例回放'));
+      caption.prepend(icon('chart'));
+      top.append(caption,node('span','fiction',t('Fictional','虚构事件')+
+        (data.trimmed?t(' · Partial',' · 片段不完整'):'')+'   /   ±2 s'));
+      const chart=node('div','chart');
+      const scale=node('div','scale');
+      for (let i=-2;i<=2;i++) scale.append(node('span','tick',(i>0?'+':'')+i+' s'));
+      const plot=node('div','plot');
+      const markers=node('div','marks');
+      const rows=node('div','events');
+      const status=node('p','explain');
+      status.setAttribute('aria-live','polite');
+      function inspect(index) {
+        const ev=data.events[index];
+        [...rows.children].forEach((row,i)=>{
+          row.setAttribute('aria-pressed',i===index);
+          markers.children[i].classList.toggle('is-active',i===index);
+        });
+        const prev=data.events[index-1];
+        const ms=prev?ev.ms-prev.ms:ev.ms;
+        status.textContent=words(c).clue;
+        if (index!==data.index) {
+          const detail=prev ? ms===0 ? t('Same timestamp as previous row','与上一条记录时间相同') :
+            t(ms+' ms after the previous row','距上一条记录 '+ms+' 毫秒') :
+            t(Math.abs(ms)+' ms before the reference','比参照点早 '+Math.abs(ms)+' 毫秒');
+          status.textContent=tracks[ev.lane][+zh]+' · '+eventText(ev,zh)+'   /   '+detail;
+        }
+      }
+      data.events.forEach((e,i)=>{
+        const mark=node('span','mark');
+        mark.dataset.lane=e.lane;
+        mark.style.left=((e.ms+2000)/40)+'%';
+        mark.setAttribute('aria-hidden','true');
+        markers.append(mark);
+        const row=btn('event','',()=>inspect(i));
+        row.dataset.lane=e.lane;
+        const field=node('span','field',tracks[e.lane][+zh]);
+        field.prepend(icon(e.lane));
+        row.append(node('span','ms',(e.ms>0?'+':'')+e.ms+' ms'),field,node('span','flow',eventText(e,zh)));
+        rows.append(row);
+      });
+      plot.append(markers);
+      plot.title=t('Select the nearest event','选择离这里最近的事件');
+      plot.onclick=e=>{
+        const bounds=plot.getBoundingClientRect();
+        const ms=(e.clientX-bounds.left)*4000/bounds.width-2000;
+        const index=data.events.reduce((best,p,i)=>
+          Math.abs(p.ms-ms)<Math.abs(data.events[best].ms-ms)?i:best,0);
+        inspect(index);
+      };
+      chart.append(plot,scale);
+      box.append(top,chart,rows,status);
+      if (data.gaps.length) {
+        box.append(node('div','gaps',t('Capture gaps','捕获间隔')+'   /   '+data.gaps.join(' s  ·  ')+' s'));
+      }
+      inspect(data.index);
+      return box;
+    }
+    function renderDetail() {
+      const c=chosen, w=words(c);
+      const title=node('div','title');
+      const imprint=node('div','imprint');
+      imprint.dataset.lane=c.lane;
+      const meta=node('span','track',tracks[c.lane][+zh]+'   /   '+c.no);
+      meta.prepend(icon(c.lane));
+      imprint.append(meta,node('span','scene',t('Preset','预设')+' · '+presets[c.preset][+zh]));
+      const heading=node('h2','heading',w.title);
+      heading.tabIndex=-1;
+      title.append(imprint,heading);
+      const steps=node('div','steps');
+      steps.append(node('h3','minor',t('Check on your PC','在自己的电脑上核对')));
+      [w.first,w.second].forEach((s,i)=>{
+        const line=node('p','step',s);
+        line.prepend(node('span','num',String(i+1)));
+        steps.append(line);
+      });
+      const branch=node('div','branch');
+      const question=node('h3','question',w.question);
+      const pick=node('div','pick');
+      pick.setAttribute('role','group');
+      pick.setAttribute('aria-label',w.question);
+      const answer=node('div','answer');
+      answer.setAttribute('aria-live','polite');
+      const share=node('div','share');
+      const link=btn('link',t('Copy case link','复制案例链接'),()=>copy(canonical(c,zh),false),'link');
+      const copyList=btn('copy',t('Copy checklist','复制排查清单'),()=>copy(pre.textContent,true),'copy');
+      const details=node('details','details');
+      const pre=node('pre','note');
+      const result=node('span','result');
+      result.setAttribute('role','status');
+      details.append(node('summary','summary',t('Preview Markdown','预览 Markdown')),pre);
+      const notice=node('div','notice',t('Links open only the example. Notes and images include the chosen answer, without device events.','链接只打开示例。清单和排查卡带有所选回答，均不含本机事件。'));
+      const manual=node('input','manual');
+      manual.readOnly=true;
+      manual.hidden=true;
+      manual.setAttribute('aria-label',t('Public case link','公开案例链接'));
+      async function copy(value, note) {
+        try {
+          await navigator.clipboard.writeText(value);
+          result.textContent=note?t('Checklist copied','清单已复制'):t('Link copied','链接已复制');
+          manual.hidden=true;
+        } catch {
+          result.textContent=t('Select and copy below','请手动复制下方内容');
+          if (note) {
+            details.open=true;
+            const range=document.createRange();range.selectNodeContents(pre);
+            const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+          } else {
+            manual.value=value;manual.hidden=false;manual.select();
+          }
+        }
+      }
+      function select(index) {
+        choice=index;
+        [...pick.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===index));
+        answer.hidden=index<0;
+        answer.replaceChildren();
+        if (index>=0) answer.append(node('strong','next',t('Next check','下一步')),node('p','advice',w[outcomes[index]]));
+        pre.textContent=checklist(c.id,zh,choice);
+        result.textContent='';
+        manual.hidden=true;
+      }
+      labels.forEach((s,i)=>pick.append(btn('response',s[+zh],()=>select(i),['check','close','none'][i])));
+      select(choice);
+      branch.append(question,pick,answer);
+      const actions=node('div','actions');
+      const card=btn('copy',t('Case image','排查卡'),()=>{
+        const canvas=caseImage(c.id,zh,choice);
+        const modal=node('dialog','dialog');
+        const title=node('h3','card-title',t('Share a case','分享排查卡'));
+        modal.setAttribute('aria-label',title.textContent);
+        canvas.setAttribute('role','img');
+        canvas.setAttribute('aria-label',pre.textContent);
+        const note=node('p','card-note',t('The QR code opens only the public example.','扫码只会打开这篇公开案例。'));
+        note.setAttribute('role','status');
+        const actions=node('div','card-actions');
+        const done=btn('response',t('Back','返回'),()=>modal.close(),'close');
+        const png=new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        const save=btn('copy',t('Save PNG','保存 PNG'),async()=>{
+          const blob=await png;
+          if (!blob) { note.textContent=t('Image unavailable','未能生成图片');return; }
+          const a=document.createElement('a');
+          a.href=URL.createObjectURL(blob);
+          a.download='LastBlip-'+c.no+'-'+(zh?'zh':'en')+'.png';
+          a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+          note.textContent=t('PNG ready','图片已生成');
+        },'photo');
+        save.classList.add('bk-save');
+        const copyPng=btn('link',t('Copy image','复制图片'),async()=>{
+          try {
+            await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+            note.textContent=t('Image copied','图片已复制');
+          } catch {
+            note.textContent=t('Clipboard unavailable. Save the PNG instead.','无法写入剪贴板，请点「保存 PNG」。');
+          }
+        },'copy');
+        copyPng.hidden=!navigator.clipboard?.write || !window.ClipboardItem;
+        actions.append(copyPng,save,done);
+        modal.append(title,canvas,note,actions);
+        modal.addEventListener('close',()=>{modal.remove();card.focus({preventScroll:true});});
+        share.append(modal);
+        modal.showModal();
+      },'photo');
+      card.classList.add('bk-card');
+      actions.append(link,copyList,card,result);
+      share.append(actions,manual,notice,details);
+      const related=byId(c.related);
+      const foot=node('div','foot');
+      const next=btn('related',t('See also','另查')+'  ·  '+name(related),()=>open(related));
+      next.append(icon('next'));
+      const source=node('a','source',t('Background','问题背景'));
+      source.href=c.source;source.target='_blank';source.rel='noopener noreferrer';
+      source.append(icon('open'));
+      foot.append(next,source);
+      pane.replaceChildren(title,timeline(c),steps,branch,share,foot);
+    }
+    function show(Chinese,id) {
+      zh=Chinese;
+      const target=byId(id)||lastBlipCases[0];
+      if (chosen!==target) choice=-1;
+      chosen=target;
+      lane=-1;
+      const head=node('div','head');
+      const heading=node('h1','name',t('Windows casebook','Windows 异常排查案例库'));
+      heading.prepend(icon('book'));
+      head.append(heading,node('p','intro',t('Pick a symptom, inspect a fictional replay and choose what happened on your PC.',
+        '按症状查找，跟着虚构回放一步步核对。')));
+      const grid=node('div','grid');
+      nav=node('div','nav');
+      const tools=node('div','tools');
+      const index=node('span','index',t('Browse by symptom','按症状查找'));
+      count=node('span','count');
+      count.setAttribute('role','status');
+      tools.append(index,count);
+      const searchbox=node('div','search');
+      input=node('input','query');
+      input.type='search';
+      input.maxLength=80;
+      input.autocomplete='off';
+      input.spellcheck=false;
+      input.placeholder=t('Search “chime”, “USB”…','搜“掉桌面”“外放”“断连”…');
+      input.setAttribute('aria-label',t('Search cases','搜索案例'));
+      input.oninput=renderList;
+      input.onkeydown=e=>{
+        if (e.isComposing) return;
+        if (e.key==='Enter') { e.preventDefault();list.querySelector('.bk-item')?.click(); }
+        if (e.key==='Escape') { input.value='';renderList(); }
+      };
+      searchbox.append(icon('find'),input);
+      filter=node('div','filters');
+      filter.setAttribute('role','group');
+      filter.setAttribute('aria-label',t('Filter track','轨道筛选'));
+      list=node('div','list');
+      nav.append(tools,searchbox,filter,list);
+      pane=node('div','pane');
+      toggle=btn('toggle',t('Search all cases','查找全部案例'),()=>{
+        expand(!nav.classList.contains('is-open'));
+        if (nav.classList.contains('is-open')) input.focus();
+      },'find');
+      toggle.append(icon('more'));
+      expand(!id);
+      grid.append(nav,pane);
+      host.replaceChildren(head,toggle,grid);
+      renderList();
+      renderDetail();
+    }
+    return {show, current:()=>chosen, clear:()=>{host.replaceChildren();chosen=null;choice=-1;}};
+  }
+  return {mount, byId, canonical, sample, suggest, checklist, search};
+})();
+/* END docs/casebook.js */
 
 function looksLikeTwo(raw) {
   if (typeof raw !== 'string' || raw.length>2048) return false;
@@ -699,6 +1772,7 @@ function render() {
   document.documentElement.lang=zh?'zh-CN':'en';
   document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
   set('lang',t('中文','English'));
+  set('readerBook',get('caseHub').hidden?t('Cases','案例库'):t('Replay','回到回放'));
   set('intro',t('Offline replay','离线回放'));
   set('introText',t('Open one report or paste two LB1 or LB2 codes, one per line, to compare matching triggers.', '粘贴一份报告查看回放。也可以分两行粘贴同类触发的 LB1 或 LB2 旧码，直接对照。'));
   set('lbl',t('Replay code or report','回放码或报告'));
@@ -730,6 +1804,9 @@ function render() {
   get('restore').hidden=!page || !page.rhythm || chosen===page.index;
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
   if(!page){for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference','clock'])set(id,'');return;}
+  const guide=Casebook.suggest(page,chosen);
+  set('readerTip',t('Explore ','查阅 ')+guide.no+' · '+(zh?guide.zh:guide.en).title+' →');
+  get('readerTip').onclick=()=>visitBook(guide.id);
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
   set('kind', (pair?'AB'[side]+'   /   ':'')+(page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
   set('clock',t('Original time','原始时间轴'));
@@ -868,7 +1945,29 @@ window.addEventListener('resize',fitLabels);
 get('input').addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey) && e.key==='Enter'){e.preventDefault();openCode(-1);}
 });
-get('lang').onclick=()=>{zh=!zh;render();};
+const book=Casebook.mount(get('caseHub'));
+function visitBook(id) {
+  get('caseHub').hidden=false;
+  get('replayHome').hidden=true;
+  book.show(zh,id);
+  set('readerBook',t('Replay','回到回放'));
+  document.title=t('LastBlip · Offline cases','LastBlip · 离线案例库');
+  window.scrollTo(0,0);
+}
+get('readerBook').onclick=()=>{
+  if (get('caseHub').hidden) visitBook();
+  else {
+    get('caseHub').hidden=true;
+    get('replayHome').hidden=false;
+    book.clear();
+    render();
+  }
+};
+get('lang').onclick=()=>{
+  zh=!zh;
+  render();
+  if (!get('caseHub').hidden) visitBook(book.current().id);
+};
 get('read').onclick=()=>openCode(-1);
 get('relative').onclick=()=>{relative=!relative;render();};
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};

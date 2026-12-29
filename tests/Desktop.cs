@@ -41,6 +41,52 @@ namespace LastBlip
                 string tag=(night ? "-night-" : "-")+suffix;
                 var dialogs=new Dialogs(null,app,w);
                 Slice received=null;
+                Preset setup=Preset.Custom;
+                var guide=dialogs.BookView(Casebook.All[0],s=>received=s,p=>setup=p);
+                SavePanel("book-start"+tag,guide);
+                Press(guide,CaseFile.Answer(w,0));
+                SavePanel("book"+tag,guide);
+                var cardView=dialogs.CardPreview(Casebook.All[0],2);
+                SavePanel("book-card-preview"+tag,cardView);
+                Press(cardView,w.T("Back","返回"));
+                if (!night)
+                    System.IO.File.WriteAllBytes("build/previews/case-card-"+suffix+".png",Art.Encode(CaseCard.ImageOf(Casebook.All[0],w,2)));
+                var search=Child<TextBox>(guide);
+                Check(search!=null && !search.IsUndoEnabled,"guide search does not keep undo");
+                search.Text="does-not-exist"; guide.UpdateLayout();
+                Press(guide,w.T("Show all cases","显示全部案例"));
+                Check(search.Text=="","clear empty guide search");
+                foreach(var caseItem in Casebook.All)
+                {
+                    if(!night)
+                    {
+                        for(int branch=-1;branch<=2;branch++)
+                        {
+                            var png=CaseCard.ImageOf(caseItem,w,branch);
+                            Check(png.PixelWidth==1080 && png.PixelHeight==1350,"portrait case card");
+                            if(Array.IndexOf(Environment.GetCommandLineArgs(),"--cards")>=0)
+                            {
+                                System.IO.Directory.CreateDirectory("build/guide-cards");
+                                System.IO.File.WriteAllBytes("build/guide-cards/"+caseItem.Number+"-"+suffix+"-"+branch+".png",Art.Encode(png));
+                            }
+                        }
+                    }
+                    search.Text=caseItem.Number;
+                    guide.UpdateLayout();
+                    Press(guide,caseItem.Number+" · "+caseItem.Text(w).Title);
+                    for (int index=0;index<3;index++) Press(guide,CaseFile.Answer(w,index));
+                    Press(guide,w.T("Preview Markdown","预览 Markdown"));
+                    Press(guide,w.T("Hide Markdown","收起 Markdown"));
+                    Press(guide,w.T("Use preset","使用预设"));
+                    Check(setup==caseItem.Setup,"preset for "+caseItem.Number);
+                    Press(guide,w.T("Open sample","打开示例"));
+                    Check(received!=null && received.Demo && received.Code==caseItem.Code,"sample "+caseItem.Number);
+                    if (caseItem.Number=="O01" || caseItem.Number=="U02") SavePanel("book-"+caseItem.Number+tag,guide);
+                }
+                var locked=dialogs.BookView(Casebook.All[2],s=>{},null);
+                SavePanel("book-locked"+tag,locked);
+                Check(!FindButton(locked,w.T("Use preset","使用预设")).IsEnabled,"guide preserves an existing watch");
+                received=null;
                 var reader=dialogs.ReaderView(s=>received=s);
                 SavePanel("read-dialog"+tag,reader);
                 var entry=Child<TextBox>(reader);
@@ -241,6 +287,16 @@ namespace LastBlip
             Check(input.Text=="" && !input.CanUndo,"no search value after pause");
             Check(plot.Selected==null && !app.B("Zoom").IsEnabled && app.Log.Items.Count==0,"clear timeline");
             Save("paused-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
+            foreach (int height in new[]{Dashboard.MinHeight,683,684,Dashboard.Height})
+            {
+                var root=app.Root;
+                root.Height=height;root.Measure(new Size(Dashboard.MinWidth,height));
+                root.Arrange(new Rect(0,0,Dashboard.MinWidth,height));root.UpdateLayout();
+                var usb=app.B("UsbFilter");
+                var bottom=usb.TranslatePoint(new Point(0,usb.ActualHeight),root).Y;
+                var top=app.B("DemoButton").TranslatePoint(new Point(0,0),root).Y;
+                Check(usb.ActualHeight>=32 && bottom+5<top,"all five filters fit above footer at "+height);
+            }
         }
     }
 }

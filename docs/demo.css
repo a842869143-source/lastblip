@@ -518,3 +518,17 @@ footer a { flex-shrink:0 }
   #tryPair{font-size:14px;margin-top:4px;grid-column:1/-1;justify-self:start}
   .hero:has(#tryPair:not([hidden])){padding-block:18px 24px}
 }
+.hero-links { display:flex; align-items:center; gap:22px; margin-top:20px; flex-wrap:wrap; align-self:flex-start; max-width:68% }
+.hero-links #tryPair { margin-top:0; align-self:center }
+#openBook { border-radius:8px; padding:10px 16px; min-height:42px; color:#fff; background:#214ec6; font-size:15px; box-shadow:0 2px 5px #112a621a }
+#openBook:hover { text-decoration:none; background:#153da7 }
+#readCase { color:var(--blue);display:flex; width:fit-content; margin-top:12px }
+@media(max-width:850px) {
+  .hero-links { gap:8px 15px }
+  #openBook,.hero-links #tryPair { font-size:14px }
+}
+@media(max-width:620px) {
+  .hero-links { grid-column:1/-1; max-width:none; margin-top:8px; gap:6px 14px }
+  #openBook { font-size:13px; padding:8px 10px; gap:6px }
+  .hero-links #tryPair { font-size:13px; gap:4px }
+}

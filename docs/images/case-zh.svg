@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="374" viewBox="0 0 1200 374" role="img" aria-labelledby="case">
+  <title id="case">F01   /   焦点 · 游戏突然闪到桌面？ 420 毫秒后，焦点又回来了。 跟着排查.</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".25">
+      <stop stop-color="#0a182e"/><stop offset=".52" stop-color="#112444"/><stop offset="1" stop-color="#162d53"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#417afa" stop-opacity=".6"/><stop offset="1" stop-color="#11479b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sky" x2=".22" y2="1">
+      <stop stop-color="#0d4097"/><stop offset=".5" stop-color="#356ceb"/><stop offset="1" stop-color="#61d8e5"/>
+    </linearGradient>
+    <linearGradient id="cap" x2=".85" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#c4dbff"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".9" y2=".4">
+      <stop stop-color="#d1e8ff"/><stop offset="1" stop-color="#4c92ff"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.4" fill="#8facce" opacity=".38"/></pattern>
+    <filter id="sh" x="-50%" y="-55%" width="200%" height="240%"><feDropShadow dx="-2" dy="17" stdDeviation="12" flood-color="#020b21" flood-opacity=".55"/></filter>
+    <clipPath id="frame"><rect x="9" y="9" width="361" height="184" rx="11"/></clipPath>
+    <clipPath id="edge"><rect width="1200" height="374" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)" font-family="Segoe UI, Helvetica Neue, Arial, Microsoft YaHei, PingFang SC, sans-serif">
+    <path d="M0 0h1200v374H0z" fill="url(#bg)"/>
+    <g transform="translate(580 0)">
+      <ellipse cx="322" cy="156" rx="364" ry="292" fill="url(#aura)"/>
+      <path d="M28 12h600v288H28z" fill="url(#dots)"/>
+      <g transform="translate(69 54) rotate(-6 190 101)" filter="url(#sh)">
+        <rect x="0" y="4" width="379" height="202" rx="19" fill="#264783"/>
+        <rect width="379" height="202" rx="19" fill="#102855" stroke="url(#glass)" stroke-width="2.2"/>
+        <g clip-path="url(#frame)">
+          <path d="M9 9h361v184H9z" fill="url(#sky)"/>
+          <circle cx="247" cy="81" r="53" fill="#affcfb" opacity=".1"/>
+          <circle cx="247" cy="81" r="37" fill="#eefcfd"/>
+          <path d="M9 125 82 69l57 46 38-17 54 27 72-69 67 30v107H9z" fill="#659cef"/>
+          <path d="M9 158 126 62l70 62 44-25 51 36 79-71v129H9z" fill="#285ee0"/>
+          <path d="m126 62-40 33 29-7 12 10 7-9 32 9z" fill="#e9faff"/>
+          <path d="m9 112 65 17 52 26 54-32 49 24 87-36 54 26v56H9z" fill="#163e98"/>
+          <path d="M9 136q87 12 125 36l72-35 65 16 99-12v52H9z" fill="#0c285a"/>
+          <path d="M204 143q-62 14-32 19t-31 31h88q15-19-21-25t-4-25" fill="#77d8f3"/>
+          <rect x="24" y="24" width="75" height="25" rx="8" fill="#0b244e" opacity=".8"/>
+          <g fill="white" font-weight="640" font-size="15"><text x="39" y="42">应用 A</text></g>
+          <g fill="#fff" opacity=".9"><circle cx="118" cy="36" r="2"/><circle cx="152" cy="44" r="1.5"/><circle cx="209" cy="29" r="1.6"/><circle cx="317" cy="31" r="2"/></g>
+        </g>
+      </g>
+      <g transform="translate(286 134) rotate(6 121 56)" filter="url(#sh)">
+        <rect x="0" y="4" width="262" height="111" rx="19" fill="#6b96da"/>
+        <rect width="262" height="111" rx="19" fill="url(#cap)" stroke="#f3fbff" stroke-width="2"/>
+        <rect x="19" y="23" width="65" height="65" rx="17" fill="#2659e6"/>
+        <path d="M45 40h-9v10m22-10h9v10M36 61v10h9m22-10v10h-9M45 55.5h13m-6.5-6v12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="104" y="46" font-size="24" font-weight="700" fill="#10234b">应用 B</text>
+        <path d="M106 61h126m-126 15h85" fill="none" stroke-linecap="round" stroke-width="6" stroke="#97b4e1"/>
+        <circle cx="234" cy="26" r="7" fill="#1c9e95"/>
+      </g>
+      <g transform="translate(82 307)">
+        <path d="M0 0h448" stroke="#95b2d5" opacity=".7"/>
+        <g stroke="#6988b3"><path d="M0 0v12"/><path d="M14 0v6"/><path d="M28 0v6"/><path d="M42 0v6"/><path d="M56 0v12"/><path d="M70 0v6"/><path d="M84 0v6"/><path d="M98 0v6"/><path d="M112 0v12"/><path d="M126 0v6"/><path d="M140 0v6"/><path d="M154 0v6"/><path d="M168 0v12"/><path d="M182 0v6"/><path d="M196 0v6"/><path d="M210 0v6"/><path d="M224 0v12"/><path d="M238 0v6"/><path d="M252 0v6"/><path d="M266 0v6"/><path d="M280 0v12"/><path d="M294 0v6"/><path d="M308 0v6"/><path d="M322 0v6"/><path d="M336 0v12"/><path d="M350 0v6"/><path d="M364 0v6"/><path d="M378 0v6"/><path d="M392 0v12"/><path d="M406 0v6"/><path d="M420 0v6"/><path d="M434 0v6"/><path d="M448 0v12"/></g>
+        <path d="M111 0v-8h226v16H111z" fill="#4adacb" opacity=".25"/>
+        <path d="M111-11v22M337-11v22" stroke="#6af1d7" stroke-width="4" stroke-linecap="round"/>
+        <text x="224" y="-20" font-weight="650" font-size="25" fill="#84fae4" text-anchor="middle">420 ms</text>
+        <g font-size="20" font-weight="600" fill="#bdd6fd" text-anchor="middle">
+          <text x="42" y="38">A</text><text x="224" y="38" fill="#7ff5dd">B</text><text x="407" y="38">A</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(56 65)">
+      <g fill="none" stroke="#63edd1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0-3h7l4-12 6 24 6-16 4 4h8"/></g>
+      <text x="50" y="4" fill="#76f5d8" font-size="19" font-weight="680" letter-spacing="1">F01   /   焦点</text>
+      <text x="493" y="4" text-anchor="end" fill="#a6bedf" font-size="16" font-weight="550" letter-spacing="1.1">虚构示例</text>
+      <text x="-2" y="93" font-size="52" font-weight="720" letter-spacing="-1.1" fill="white">游戏突然闪到桌面？</text>
+      <text x="0" y="151" font-size="31" font-weight="540" fill="#c1d8ff">420 毫秒后，焦点又回来了。</text>
+      <g transform="translate(0 202)">
+        <rect width="190" height="58" rx="29" fill="#73f2d9"/>
+        <text x="28" y="37" font-weight="690" font-size="24" fill="#052743">跟着排查</text>
+        <path transform="translate(137 29)" d="M0 0h24m-9-9 9 9-9 9" fill="none" stroke="#052743" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

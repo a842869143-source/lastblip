@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="50" viewBox="0 0 202 50" role="img" aria-label="浏览 12 个案例">
+  <rect x="3" y="1" width="196" height="46" rx="10" fill="#214fdb" stroke="#416ae3"/>
+  <path d="M31 15h7q3 0 3 3v16q0-3-3-3h-7Z M51 15h-7q-3 0-3 3v16q0-3 3-3h7Z" fill="none" stroke="white" stroke-width="1.75" stroke-linejoin="round"/>
+  <text x="116" y="29.5" fill="white" font-size="16" font-weight="600" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">浏览 12 个案例</text>
+</svg>

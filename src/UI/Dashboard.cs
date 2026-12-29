@@ -105,6 +105,14 @@ namespace LastBlip
                 var rail = (ColumnDefinition)Root.FindName("RailColumn");
                 if (w!=null) OrderLabel();
                 rail.Width = new GridLength(Root.ActualWidth < 1080 ? 180 : 198);
+                // Leave space for every filter when Try demo is visible at
+                // the minimum height. Keep generous targets in taller windows.
+                bool shortRail = Root.ActualHeight < 684;
+                Get<StackPanel>("RailBrand").Height=shortRail?64:77;
+                foreach(string id in new[]{"MinuteTab","RepeatTab","ReadButton","BookButton","DemoButton","Help"})
+                    B(id).Height=shortRail?35:39;
+                foreach(string id in new[]{"All","FocusFilter","SoundFilter","OutputFilter","UsbFilter"})
+                    B(id).Height=shortRail?32:36;
                 var chart = (RowDefinition)Root.FindName("ChartRow");
                 chart.Height = new GridLength(Math.Max(186,Math.Min(286,Root.ActualHeight*.315)));
             };
@@ -280,6 +288,7 @@ namespace LastBlip
                 preview ? Art.Brush(colors.Night?"#33264B":"#F2ECFC") : paused ? colors.Rail : colors.Chosen;
             Icons.Label(B("DemoButton"), T("Try demo","看演示"),"demo",18);
             Visible("DemoButton",mode!=Mode.Demo);
+            Icons.Label(B("BookButton"),T("Casebook","排查案例库"),"book",18);
             Icons.Label(B("ReadButton"),T("Read code","读取回放码"),"code",18);
             Icons.Label(B("Language"),T("中文","English"),"globe",17);
             Icons.Label(B("Theme"),colors.Night ? T("Light theme","浅色模式") : T("Dark theme","深色模式"),colors.Night ? "sun":"moon",18,true);

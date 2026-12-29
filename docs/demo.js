@@ -64,7 +64,7 @@ const labels = {
   before:['Unzip LastBlip and start it before the next interruption. Press','提前解压并运行 LastBlip。异常出现后按'],
   after:['to pin the last minute. Windows 10/11 x64, .NET Framework 4.8+. The portable app is unsigned.',
     '固定最近一分钟。支持 Windows 10/11 x64，需要 .NET Framework 4.8 或更高版本。便携程序尚未签名。'],
-  release:['Release notes & checksums','版本说明与校验值'], cases:['Four case guides','四个排查案例'],
+  release:['Release notes & checksums','版本说明与校验值'], cases:['Case index & walkthroughs','案例索引与详解'],
   offlineTitle:['Have a replay code?','已经有回放码了？'],
   offlineNote:['Download the HTML reader and open it locally. You can try it with the code for this example.',
     '下载 HTML 回放页，在本地浏览器里粘贴回放码。也可以先复制当前示例的回放码试试。'],
@@ -178,6 +178,10 @@ const pointsFor = list => list.map(e => ({ms:e.ms,lane:e.lane,type:e.type[0],a:e
 function summarize(index) {
   put('summaryTime',index < 0 ? tr(['Before the first event','首条记录之前']) : timeLabel(events[index].ms));
   const points=pointsFor(events);
+  const tip=Casebook.suggest({events:points,rhythm:{regular:comparing()}},index);
+  $('readCase').hidden=index<0;
+  $('readCase').href='#'+lang+'/cases/'+tip.id;
+  put('readCase',tr(['Explore ','查阅 '])+tip.no+' · '+tip[lang].title+' →');
   const b=index < 0 ? null : automaticBrief(points,index,lang==='zh');
   put('finding',b ? b.title : tr(['No event selected yet','还没有选中事件']));
   put('observed',b ? b.observation : tr(['Choose a mark or press Play to follow the events in order.','点选一个标记，或按播放顺序查看。']));
@@ -278,6 +282,8 @@ function labelsAndButtons() {
   $('scrub').setAttribute('aria-label',tr(['Time relative to the selected example','相对时间']));
   put('headline',tr(scene.headline));
   put('intro',tr(scene.intro));
+  $('openBook').href='#'+lang+'/cases';
+  put('openText',tr(['12 Windows cases','12 个排查案例']));
 
   $('scenarios').replaceChildren(...examples.map(ex => {
     const b = action(ex.icon,tr(ex.name));
@@ -614,7 +620,39 @@ function matchTriggers(points,mask) {
     return mask & ({P:8,O:4,K:2}[e.type] || 0);
   });
 }
+function bookTitle(c) {
+  document.title=c[lang].title+' · '+c.no+' · LastBlip';
+  put('report',tr(['Contribute a case','贡献排查案例'])+'  ·  '+c.no+'  ↗');
+  $('report').href=repo+'/issues/new?template=case.yml&case_number='+c.no;
+  const route=c.no==='F02'?'repeat':c.preset===4?'usb/360':c.preset===3?'usb/0?on=usb':c.preset===2?'sound':'switch';
+  $('caseHub').querySelector('.bk-back').href='#'+lang+'/'+route;
+}
+const book=Casebook.mount($('caseHub'),{select(c) {
+  const hash='#'+lang+'/cases/'+c.id;
+  if (location.hash!==hash) history.pushState(null,'',hash);
+  bookTitle(c);
+}});
 function route() {
+  const guide=location.hash.match(/^#(en|zh)\/cases(?:\/([a-z-]{2,38}))?$/);
+  const showBook=!!(guide && (!guide[2] || Casebook.byId(guide[2])));
+  const departing=!$('caseHub').hidden && !showBook;
+  $('caseHub').hidden=!showBook;
+  $('demoHome').hidden=document.querySelector('.hero').hidden=showBook;
+  if (showBook) {
+    if (frame) stop();
+    lang=guide[1];
+    scene=examples[0];
+    labelsAndButtons();
+    book.show(lang==='zh',guide[2]);
+    const nav=element('a','bk-back',tr(['Try the timeline →','打开四轨演示 →']));
+    $('caseHub').querySelector('.bk-head').append(nav);
+    bookTitle(book.current());
+    window.scrollTo(0,0);
+    return;
+  }
+  book.clear();
+  $('report').href=repo+'/issues/new/choose';
+  if (departing) window.scrollTo(0,0);
   const [address,settings,extra] = location.hash.split('?');
   const [,locale,id,ms,num,view,ref,lane,inspect] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one|pair\/([1-4])\/(focus|sound|output|usb)(\/a)?))?)?)?)?$/) || [];
   lang=locale || language();
@@ -663,7 +701,11 @@ $('swapAB').onclick=()=>adaptPair(capture,dual.ref,dual.lane,dual.side);
 $('signal').onchange=()=>adaptPair(dual.ref,capture,+$('signal').value,dual.side);
 for(const side of ['A','B']) $('inspect'+side).onclick=()=>adaptPair(dual.ref,capture,dual.lane,side);
 $('copyMD').onclick=copyReport;
-$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position,capture,aligned,undefined,dual);};
+$('lang').onclick=()=>{
+  lang=lang==='en'?'zh':'en';
+  if (!$('caseHub').hidden) location.hash='#'+lang+'/cases/'+book.current().id;
+  else openScene(scene,position,capture,aligned,undefined,dual);
+};
 $('link').onclick=()=>copy(true);
 $('shareTrial').onclick=()=>copy(true,true);
 $('code').onclick=()=>copy(false);

@@ -8,33 +8,35 @@
 </p>
 
 <p align="center">
-  <strong>刚才谁把游戏切到后台了？</strong><br>
-  回看 Windows 最近一分钟的变化。对照两次异常，把脱敏后的片段发给帮你排查的人。
+  <strong>刚才那一下，发生了什么？</strong><br>
+  固定 Windows 最近一分钟，找到异常，对照案例，把下一步发给朋友。
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a"><img src="https://a842869143-source.github.io/lastblip/images/try-pair-zh.svg" alt="在线对照两次虚构的切窗" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/cases"><img src="https://a842869143-source.github.io/lastblip/images/try-cases-zh.svg" alt="在线浏览 12 个 Windows 排查案例" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
 </p>
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="docs/cases.zh-CN.md">排查案例</a> &nbsp;·&nbsp;
+  <a href="docs/cases.zh-CN.md">案例索引</a> &nbsp;·&nbsp;
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">版本下载</a>
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/cases/game-flash">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/duet-mobile-zh.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/duet-zh.svg" width="100%" alt="两段虚构切窗，只有 A 记录到音频输出切换，比切回晚 460 毫秒。点图换两段试试。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/case-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/case-zh.svg" width="100%" alt="F01。游戏闪到桌面，420 毫秒后又切回。点击打开交互案例。">
     </picture>
   </a>
 </p>
 
-**每次切回游戏，声音输出都会变吗？** [打开这两段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a)，A 的输出在切回后 **460 毫秒**发生变化，B 里没看到。[把 B 换成第 1 段](https://a842869143-source.github.io/lastblip/#zh/repeat/0/1/pair/3/output)，输出变化就落到了切回之前。相对于各自的切回时刻，B 比 A 早 **1,180 毫秒**。
+**游戏自己切回来了吗？** 在 [F01](https://a842869143-source.github.io/lastblip/#zh/cases/game-flash) 里选「没抓到」试试。默认预设等的是两秒内切回。如果你得自己点任务栏才能回来，按 [F03](https://a842869143-source.github.io/lastblip/#zh/cases/game-stays-out) 选中游戏名，就能在切出时捕获。
 
-示例都是虚构的。[单独看一次切窗](https://a842869143-source.github.io/lastblip/#zh/switch/0)可阅读自动摘要，再点开[事件依据](docs/images/evidence-zh.png)逐条核对。时间先后不能证明因果。
+也可以从[莫名响一声](https://a842869143-source.github.io/lastblip/#zh/cases/mystery-chime)、[耳机突然外放](https://a842869143-source.github.io/lastblip/#zh/cases/headset-speakers)或[键鼠一起掉线](https://a842869143-source.github.io/lastblip/#zh/cases/hub-burst)查起。[全部 12 个案例](https://a842869143-source.github.io/lastblip/#zh/cases)都用虚构事件，点开就能试。
+
+**帮朋友排查时**，复制案例链接，或者发一张[带二维码的排查卡](docs/images/case-card-zh.png)。清单和图片会写上你选的回答，链接和二维码只打开公开示例。三种方式都不附带本机事件。[Windows 客户端](docs/images/book-zh.png)和[离线 HTML 回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)里也有整套案例。
 
 ## 下次再闪，怎么抓住它？
 
@@ -47,13 +49,13 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=060">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=060">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=060">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=060" width="100%" alt="Windows 版演示。从自动摘要打开场景预设，预览并对照四次切窗，再打开两段对照预览。">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/book-night-zh.png?v=070">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/book-zh.png?v=070">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=070">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=070" width="100%" alt="Windows 演示。打开排查案例库，选「没抓到」，预览可扫码的排查卡。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.6.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub>Windows v0.7.0 &nbsp;·&nbsp; <a href="docs/images/book-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/book-night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
 
 ## 来不及按快捷键时，先选一个场景
 
@@ -69,6 +71,10 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 拿[同一段耳机记录](https://a842869143-source.github.io/lastblip/#zh/usb)试试。「USB 反复断开」只命中一次。换成[「耳机突然无声」](docs/images/preset-headset-zh.png)，还能抓到 **360 毫秒后**的输出变化。在线演示只用虚构记录。点「复制条件链接」，别人可以看到相同的示例、时刻和勾选项。
 
 ## 把差别发给别人看
+
+**每次切回游戏，声音输出都会变吗？** [打开这两段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a)，A 的输出在切回后 **460 毫秒**发生变化，B 里没看到。[把 B 换成第 1 段](https://a842869143-source.github.io/lastblip/#zh/repeat/0/1/pair/3/output)，输出变化就落到了切回之前。相对于各自的切回时刻，B 比 A 早 **1,180 毫秒**。
+
+示例都是虚构的。[单独看一次切窗](https://a842869143-source.github.io/lastblip/#zh/switch/0)可阅读自动摘要，再点开[事件依据](docs/images/evidence-zh.png)逐条核对。时间先后不能证明因果。
 
 1. 在[重复观察](docs/images/repeats-zh.png)里选中一段和一条轨道，点「两段对照」。这段就是 B。软件会推荐一段 A，优先找出一段有记录、另一段未见的情况。也可以[自行选择两段](docs/images/pair-zh.png)。
 2. 核对[图片](docs/images/pair-card-zh.png)或点「预览 Markdown」。聊天可发 PNG，反馈问题可复制带 LB3 码的 Markdown 表格。两段都可能包含**所有四条轨道**的事件，代号分开编号。回放码不含捕获间隔、其他片段、本机名称和实际钟点。
