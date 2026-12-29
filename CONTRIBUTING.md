@@ -6,11 +6,13 @@ The [casebook](docs/cases.md) separates public symptom reports, fictional replay
 
 ## Browser demo
 
-Open [docs/index.html](docs/index.html) in a browser to preview the four fictional cases. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout.
+Open [docs/index.html](docs/index.html) in a browser to preview the four fictional cases. The published page uses the same samples as the offline reader. Use the URL fragment to open a case at a specific time, for example [the USB output switch at +360 ms](https://a842869143-source.github.io/lastblip/#en/usb/360). Copying a link always uses the public site address, even from a local checkout. A non-default trigger selection adds an allowlisted fragment suffix like `?on=usb` or `?on=usb,output,sound`. A link never carries a replay code. Both link buttons include the time and switches. Copying the sample code is independent of those switches.
 
 The README images use this repository's Pages URLs so GitHub can cache them through its image proxy. Keep the files in `docs/images/` and link to the published URL, never to a generated proxy URL. The Node.js checks resolve each image back to its source, including filename case.
 
 Keep this page limited to demo cases. Private codes belong in the offline reader. Run the Node.js checks below after changing either set of samples. Check narrow screens, keyboard navigation, playback, language switching and the manual copy fallback in a browser.
+
+The event summary runs in [C#](src/Core/Brief.cs) and [plain JavaScript](docs/brief.js). Keep the JavaScript section embedded in the offline reader identical to that file so the reader stays self-contained. The Node test checks the embedded source and compares the observation, suggested check and limitation in both languages with Windows output. To test the browser's preset preview, try USB drops and Headset cuts out on the same USB example. Expect one and two matches respectively. Check that editing a checkbox changes the matches without changing the copied code.
 
 ## Local build
 

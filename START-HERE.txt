@@ -1,18 +1,22 @@
-LastBlip 0.4.0     Windows x64     English / 简体中文
+LastBlip 0.5.0     Windows x64     English / 简体中文
 
 Open LastBlip.exe before the next interruption. No installation or admin rights.
 Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
 
-Select a mark, then choose ±2 s to compare nearby events. Use 60 s to zoom out.
+Select a mark for a local Summary. Use Evidence to check the nearby rows.
+Choose ±2 s to compare nearby events. Use 60 s to zoom out.
 Use Ctrl+F to find an app, a device or an alias. Enter and Shift+Enter move
 between matches. In live mode the first Enter pins the minute. Esc clears.
 Sharing includes nearby events even when a filter hides them. Check the preview.
 Select Newest first to reverse the event order. The sun or moon switches
 the theme for this session. On launch, the app uses the Windows app theme.
 
-Too fast to pin? Open Repeats. Choose triggers for a one-hour watch.
+Too fast to pin? Open Repeats or choose View preset from a summary.
+Pick Game loses focus, Mystery chime, USB drops or Headset cuts out.
+Edit the triggers. Preview example uses fictional events only.
+Select Watch for 1 hour to start.
 If the app stays minimized, select it from the Focus drop-down after
 switching to it and back. Clips can include all four tracks within two
 seconds of a match. Memory only, up to 12 groups of 8 clips. They expire
@@ -22,7 +26,8 @@ Each row shows the closest extra change on that track. * marks partial data.
 Choose One clip to see the gaps and the full excerpt. Uncheck gaps to share
 with v0.1. Only the selected clip is included.
 
-Select a row to keep it. Review Share safely before copying text or a PNG.
+Share safely recalculates the summary from the masked clip alone.
+Choose Preview copied text to see the report and code before copying.
 Paste the code into Read code or open LastBlip-Replay.html in a browser.
 In the HTML reader, select an event and choose Measure from selection.
 Time order is approximate. A meter reading does not prove audibility.
@@ -34,14 +39,17 @@ LastBlip.exe --demo 在关闭观察的状态下试用。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
 
-点选时间线标记，再点“前后 2 秒”查看细节。点“60 秒”回到总览。
+点选时间线标记看“自动摘要”，切到“事件依据”核对。点“前后 2 秒”查看细节。点“60 秒”回到总览。
 按 Ctrl+F 搜应用、设备或代号。Enter 和 Shift+Enter 切换结果，Esc 清除。
 实时状态首次按 Enter 会固定这一分钟。分享时仍可能包含被筛掉的附近事件，
 请先核对预览。
 点击“最新在前”可切换顺序。启动时跟随 Windows 应用配色，左下角
 的太阳或月亮可单独切换本次使用的主题。
 
-来不及按快捷键？在“重复观察”中选择触发条件，观察一小时。如果切走后不会
+来不及按快捷键？在“重复观察”或摘要的“查看场景预设”中选择场景。
+可选游戏被切出、莫名提示音、USB 反复断开、耳机突然无声，再手动调整条件。
+“预览示例”只用虚构记录。点“观察 1 小时”开始自动保留片段。
+如果切走后不会
 自动切回，先切到目标应用再回来，从焦点下拉框中选择它。每段可能包含触发
 前后各两秒内四条轨道的变化。内存最多保留 12 组，每组 8 段，停止一小时后
 清除。“暂停并清空”也会释放手动固定的记录。分享时可选附上间隔。取消勾选后
@@ -49,7 +57,8 @@ LastBlip.exe --demo 在关闭观察的状态下试用。
 同组至少有两段时，用“对齐对照”选一条轨道。每行显示离触发最近的额外变化，
 星号表示片段不完整。点一行后切到“单段详情”，可以查看间隔和片段内的事件。
 
-点一行可固定当前画面。点“脱敏分享”，确认预览后复制文字或保存图片。
+“脱敏分享”只用替换名称后的片段重新生成摘要。可先点“预览复制的文字”，
+核对将要发出的报告和回放码，再复制文字或保存图片。
 在“读取回放码”中粘贴，也可以在浏览器中打开 LastBlip-Replay.html。
 在离线回放页选一条事件，点“相对选中事件”即可查看其余记录与它的时间差。
 时序为近似值，电平不代表实际听到声音。无法查看启动前的事件。

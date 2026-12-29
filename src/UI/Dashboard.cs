@@ -87,6 +87,8 @@ namespace LastBlip
             Get<ContentControl>("Brand").Content = new Image { Source = Art.Logo() };
             Get<Grid>("PlotHost").Children.Add(plot);
             Repeats = new WatchPanel(Get<Grid>("WatchHost"),Get<Grid>("WatchSide"),Get<Grid>("WatchActions"));
+            B("AutoBrief").Click += delegate { SwitchDetails(false); };
+            B("EvidenceTab").Click += delegate { SwitchDetails(true); };
             input = Get<TextBox>("Search");
             input.TextChanged += delegate
             {
@@ -241,7 +243,7 @@ namespace LastBlip
 
         public void Show(Words words, Frame frame, PointEvent selected, Track? filter,
                          Mode mode, bool running, bool bound, string health, bool synthetic,
-                         Slice received = null, Watch watch = null, bool open = false, long now = 0, EventSearch query = null)
+                         Slice received = null, Watch watch = null, bool open = false, long now = 0, EventSearch query = null, bool canConfigure = true)
         {
             bool langChange = w != words;
             bool replay = mode == Mode.Replay;
@@ -251,6 +253,7 @@ namespace LastBlip
             if (live || paused || open || replay || mode != current || selected == null) zoom=false;
             w = words;
             bool changed = current!=mode || langChange || colored;
+            var previousMode = current;
             current = mode;
             search = open || paused ? EventSearch.Empty : query ?? EventSearch.Empty;
             changing = true;
@@ -316,7 +319,16 @@ namespace LastBlip
             Text("SpacingNote").Text = spacing == null ? "" : w.Pattern(spacing) + "\n" + w.Intervals(spacing) + "\n" + w.Example(spacing);
             Text("FilterTitle").Text=T("Filter by track","筛选轨道");
             Text("LogTitle").Text=T("Events","事件记录");
-            Text("Inspector").Text=search.Active && selected==null ? T("Search tips","搜索提示") : selected==null ? T("Getting started","快速上手") : T("Details","事件详情");
+            Text("Inspector").Text=search.Active && selected==null ? T("Search tips","搜索提示") : T("Getting started","快速上手");
+            if (selected == null || mode != previousMode) rowsVisible = false;
+            SetDetails(selected!=null);
+            bool presets = selected != null && canConfigure && (mode == Mode.Demo || watch == null || !watch.HasSession);
+            Visible("UsePreset",presets);
+            if (presets)
+            {
+                Icons.Label(B("UsePreset"),T("View preset","查看场景预设"),"repeat",14);
+                B("UsePreset").ToolTip = T("Review a preset without starting a watch.","查看对应的观察条件，需手动确认后才会开始。");
+            }
             Visible("Share",selected!=null);
             Icons.Label(B("Overview"),T("60 s","60 秒"),null,0);
             Icons.Label(B("Zoom"),T("±2 s","前后 2 秒"),"zoom",14);
@@ -458,24 +470,64 @@ namespace LastBlip
                 "只保留观察期间的变化。不截屏、不录音、不记录按键。");
         }
 
+        private bool rowsVisible;
+
+        private void SwitchDetails(bool showRows)
+        {
+            rowsVisible = showRows;
+            SetDetails(lastDetail != null);
+            Get<ScrollViewer>("DetailsScroller").ScrollToHome();
+        }
+
+        private void SetDetails(bool hasMark)
+        {
+            Visible("EmptyHeading",!hasMark);
+            Visible("ReadModes",hasMark);
+            Visible("Reading",hasMark && !rowsVisible);
+            Visible("Sources",!hasMark || rowsVisible);
+            Icons.Label(B("AutoBrief"),T("Summary","自动摘要"),"document",15);
+            Icons.Label(B("EvidenceTab"),T("Evidence","事件依据"),null,0);
+            foreach (string id in new []{"AutoBrief","EvidenceTab"})
+            {
+                var b = B(id);
+                bool active = (id == "EvidenceTab") == rowsVisible;
+                Tab(b,active);
+                b.Background = active ? colors.Canvas : Brushes.Transparent;
+                b.BorderBrush = active ? colors.Line : Brushes.Transparent;
+                b.Foreground = active ? colors.Accent : colors.Muted;
+            }
+            if (!hasMark)
+            {
+                Text("Observation").Text = Text("NextStep").Text = "";
+                B("UsePreset").ToolTip = null;
+            }
+        }
+
         private void Evidence(Frame frame, PointEvent selected, bool masked)
         {
+            var brief = w.Describe(frame,selected);
             Text("Finding").Text = w.Title(frame, selected);
             Text("Detail").Text = w.Detail(frame, selected, masked);
-            Text("Hint").Text = w.Hint(frame, selected);
+            Text("Observation").Text = brief.Observation;
+            Text("FollowLabel").Text = T("Next check","下一步排查");
+            Text("NextStep").Text = brief.Check;
+            Text("Hint").Text = brief.Limit;
             var box = Get<StackPanel>("Near");
             box.Children.Clear();
-            var trip = frame.ReturnAt(selected);
-            var nearby = frame.Nearby(selected).Where(e => e != selected &&
-                (trip == null || (e != trip.Out && e != trip.Back))).ToArray();
-            Text("Around").Text = T("Nearby events  ·  ±2 s", "附近变化  ·  前后 2 秒") + (nearby.Length > 3 ?
-                T("  ·  nearest 3 of ", "  ·  最近 3 条，共 ") + nearby.Length + T("", " 条") : "");
-            if (nearby.Length == 0)
-                box.Children.Add(new TextBlock { Text = T("No other changes observed.", "没有观察到其他变化。"), Foreground = colors.Muted });
-            foreach (var e in nearby.OrderBy(x => Math.Abs(x.At - selected.At)).Take(3).OrderBy(x => x.At))
+            var nearby = frame.Nearby(selected);
+            Text("Around").Text = T("All tracks  ·  ±2 s from selection","全部轨道  ·  相对选中事件前后 2 秒");
+            // Bound WPF row creation during dense bursts while keeping all
+            // evidence used in the text and the selected round trip.
+            if (nearby.Length > Slice.MaxEvents)
             {
-                box.Children.Add(EventLine(w,e,selected.At,masked,false,colors));
+                var trip = frame.ReturnAt(selected);
+                nearby = nearby.OrderBy(e=>e==selected || brief.Evidence.Contains(e) ||
+                    (trip!=null && (e==trip.Out || e==trip.Back)) ? -1L : Math.Abs(e.At-selected.At))
+                    .Take(Slice.MaxEvents).OrderBy(e=>e.At).ToArray();
+                Text("Around").Text += T("  ·  9 shown","  ·  显示其中 9 条");
             }
+            foreach (var e in nearby)
+                box.Children.Add(EventLine(w,e,selected.At,masked,e==selected,colors));
         }
 
         internal static FrameworkElement EventLine(Words words, PointEvent e, long at, bool aliases, bool current, Palette palette)

@@ -3,10 +3,11 @@ namespace LastBlip
     internal static class Demo
     {
         // A time-compressed, synthetic hour using the same classifier as live watches.
-        public static Watch Patterns()
+        public static Watch Patterns(Triggers options = Triggers.Focus | Triggers.Disconnect | Triggers.Sound,
+                                     bool named = false)
         {
             var watch = new Watch();
-            watch.Start(0, Triggers.Focus | Triggers.Disconnect | Triggers.Sound);
+            watch.Start(0, options, named ? "OrbitRacer.exe" : null);
             var game = new Subject("p1", "OrbitRacer.exe");
             var player = new Subject("p2", "ChatDesk.exe");
             var usb = new Subject("u1", "USB Headset");

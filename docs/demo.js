@@ -7,14 +7,9 @@ const examples = [
     id: 'switch', code: 'LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA',
     name: ['Lost focus','游戏切出'],
     headline: ['Which app took focus?','谁切到了前台？'],
-    intro: ['Step through four seconds on Windows. Watch the blue track as App B comes forward and App A returns.',
-      '回放这四秒，看蓝色轨道上的应用 A 和应用 B 何时切换。'],
+    intro: ['Select a mark to read its summary. Then try a preset to see what Windows would catch.',
+      '点选时间线上的标记，看看这四秒里发生了什么。再试试哪种预设能捕捉到它。'],
     icon: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6',
-    title: ['Focus returned in 420 ms','切窗只持续了 420 毫秒'],
-    observation: ['USB A disconnected first. The default audio output changed 360 ms later. App B came forward after the sound meter rose. Those times alone cannot tell you what caused the switch.',
-      'USB 设备 A 先断开，360 毫秒后默认音频输出发生变化。随后系统声音电平升高，应用 B 切到前台。仅凭这些时间还无法断定谁触发了切窗。'],
-    test: ['Pin the last minute the next time the game blinks. Look for the same foreground app, including when the USB track is quiet.',
-      '下次游戏闪动时固定最近一分钟。留意 USB 没有变化时，是否也有同一个应用切到前台。']
   },
   {
     id: 'repeat', code: 'LB23:600.599.601:LB1DN1/-420FAB/0FBA',
@@ -23,11 +18,6 @@ const examples = [
     intro: ['Line up four focus returns at zero. Choose a row to see when the audio output switched, or open one clip.',
       '四次切窗，音频输出也跟着变了吗？选一行看详情，或切到单段回放。'],
     icon: 'M4 10V8a3 3 0 0 1 3-3h13l-3-3M20 5l-3 3M20 14v2a3 3 0 0 1-3 3H4l3 3M4 19l3-3',
-    title: ['Three output changes, four focus returns','四次焦点切回，三次输出变化'],
-    observation: ['The output changed before the first two focus returns and after the third. No output change was recorded in the fourth. These four fictional clips are separate examples. A replay code contains only the selected clip and the gaps.',
-      '前两次，音频输出在焦点切回前改变，第三次发生在切回之后，第四段未见变化。这里有四段独立的虚构记录。复制的回放码只含选中片段和三次间隔。'],
-    test: ['In Repeats, choose quick focus returns. Avoid manual switches around the next ten-minute mark and see which app appears.',
-      '打开“重复观察”，选择短暂切窗。快到十分钟时先别主动切换窗口，看看是哪个应用到了前台。']
   },
   {
     id: 'usb', code: 'LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A',
@@ -36,11 +26,6 @@ const examples = [
     intro: ['Select the USB disconnect, then the output change. How far apart were they?',
       '先点 USB 断开的记录，再点默认输出改变的记录，看看两个时刻相隔多久。'],
     icon: 'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v8H5a2 2 0 0 1-2-2Zm18 0h-4v8h2a2 2 0 0 0 2-2Z',
-    title: ['The output switched 360 ms later','USB 断开 360 毫秒后，默认输出从 A 切到 B'],
-    observation: ['USB A reappeared 1.45 seconds after it vanished. A device reset can look like a disconnect. USB and audio outputs use separate aliases.',
-      'USB 设备 A 在 1.45 秒后重新出现。设备重置也可能留下这样的记录。USB 和音频输出分别编号，同一个字母不一定代表同一件设备。'],
-    test: ['Check the output selected inside the app as well as the Windows default. Compare a second interruption before blaming a cable.',
-      '分别查看应用内选择的输出和 Windows 默认输出。再观察一次，确认每次断开时是否都会切换。']
   },
   {
     id: 'sound', code: 'LB23:38.82.144:LB1DN0/0P-A',
@@ -49,11 +34,6 @@ const examples = [
     intro: ['Check which playback meter rose and compare the gaps. This demo uses level changes and plays no sound.',
       '看看哪个应用的播放电平升高了，再对照四次记录的间隔。演示只显示电平变化，不会播放声音。'],
     icon: 'M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4',
-    title: ['A playback meter rose, with no clear rhythm','四次播放电平升高，间隔并不固定'],
-    observation: ['The gaps were 38, 82 and 144 seconds. The last clip shows a rise in App A. A moving meter alone cannot tell you whether a sound was audible.',
-      '四次记录分别相隔 38 秒、82 秒和 144 秒。最后一段里，应用 A 的播放电平升高了。单看电平无法判断当时是否能听见声音。'],
-    test: ['Compare the named app on your PC with Windows Volume Mixer. Check again during the next chime. This browser demo plays no sound.',
-      '在自己的电脑上对照 Windows 音量混合器。下次响铃时，核对是不是同一个应用的电平又升高了。网页演示不会播放声音。']
   }
 ];
 
@@ -66,6 +46,10 @@ const repeated = [
   examples[1].code
 ];
 const labels = {
+  shareTrial:['Copy preset link','复制条件链接'],trialLabel:['Copy the link with these triggers','请复制带触发条件的链接'],
+  summaryHead:['Auto summary','自动摘要'],
+  labTitle:['Which events would trigger a clip?','哪些事件会触发捕获？'],
+  labNote:['Preset preview · Fictional data only','场景预设试用 · 只使用虚构数据'],
   align:['Compare','对齐对照'], single:['One clip','单段回放'],
   returned:['Focus returned','焦点切回'], routed:['Output changed','输出变化'],
   fiction:['Fictional events · No sensors','虚构示例 · 不读取本机活动'],
@@ -156,6 +140,121 @@ function action(icon, text) {
   return b;
 }
 
+
+// The rehearsal only evaluates a fictional clip. The four switches can
+// travel in its link but never change the underlying sample replay code.
+const profiles = [
+  {mask:7, name:['General','综合观察'], icon:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12M8 4v4m5 2v4m-8 2v4',
+    hint:['Catch quick focus returns, USB disconnects and default output changes.',
+      '捕捉短时切窗往返、USB 断开和默认输出变化。']},
+  {mask:1, name:['Game loses focus','游戏被切出'], icon:'M8 8h13v11H8zM5 15H3V4h13v1M8 11h13',
+    hint:['Catch a switch away and back within 2 s. If the game stays minimized, choose it in the Windows app’s Focus menu.',
+      '捕捉 2 秒内切出又切回的情况。如果游戏一直停在后台，在桌面版的焦点菜单里选中它。']},
+  {mask:8, name:['Mystery chime','莫名提示音'], icon:examples[3].icon,
+    hint:['Keep a clip when a playback meter rises. A muted app can also trigger it.',
+      '播放电平升高时保留片段。静音的应用也可能触发。']},
+  {mask:2, name:['USB drops','USB 反复断开'], icon:'M8 9V3h8v6M6 9h12v5q0 4-4 4h-4q-4 0-4-4zM12 18v4M11 6v.5M14 6v.5',
+    hint:['Catch a USB disconnect. A nearby connection is context and does not start a second clip.',
+      'USB 断开时保留片段。附近的设备接入会作为上下文显示，接入本身不会触发。']},
+  {mask:6, name:['Headset cuts out','耳机突然无声'], icon:examples[2].icon,
+    hint:['Watch for an output switch or USB disconnect. Silence alone will not trigger this preset.',
+      '默认输出切换或 USB 断开都会触发。如果两者都没变，单纯没声音不会触发。']}
+];
+const triggers = [
+  [1,['Focus back within 2 s','2 秒内切回']],
+  [2,['USB disconnect','USB 断开']],
+  [4,['Default output change','默认输出变化']],
+  [8,['Meter rise','播放电平升高']]
+];
+let mask = 1;
+const trialMask = () => scene.id === 'usb' ? 6 : scene.id === 'sound' ? 8 : 1;
+const suggestion = () => selected < 0 ? trialMask() : [1,8,6,2][events[selected].lane];
+const pointsFor = list => list.map(e => ({ms:e.ms,lane:e.lane,type:e.type[0],a:e.type[1],b:e.type[2]}));
+
+function summarize(index) {
+  put('summaryTime',index < 0 ? tr(['Before the first event','首条记录之前']) : timeLabel(events[index].ms));
+  const points=pointsFor(events);
+  const b=index < 0 ? null : automaticBrief(points,index,lang==='zh');
+  put('finding',b ? b.title : tr(['No event selected yet','还没有选中事件']));
+  put('observed',b ? b.observation : tr(['Choose a mark or press Play to follow the events in order.','点选一个标记，或按播放顺序查看。']));
+  put('probe',b ? b.check : tr(['Move the playhead forward to see the next check.','向前移动播放头，查看对应的排查建议。']));
+  put('caveat',b ? b.limit : '');
+  $('across').hidden=!comparing();
+  if (comparing()) {
+    const clips=repeated.map(code=>unpack(code).events);
+    const changes=clips.map(c=>c.find(p=>p.lane===2)?.ms);
+    const before=changes.filter(t=>t<0).length, after=changes.filter(t=>t>0).length;
+    const missing=changes.filter(t=>t===undefined).length;
+    const durations=clips.map(c=>-c.find(p=>p.type==='FAB').ms);
+    const span=Math.min(...durations)+'–'+Math.max(...durations);
+    put('across',tr(['Across four clips, time away was '+span+' ms. Output changed before '+before+' returns and after '+after+'. No change was recorded in '+missing+' clip.',
+      '四段中切出持续 '+span+' 毫秒。默认输出有 '+before+' 次在切回前变化，'+after+' 次在切回后变化，另有 '+missing+' 段未见变化。']));
+  }
+  const name=tr(profiles.find(p=>p.mask===suggestion()).name);
+  put('tryPreset',tr(['Try “'+name+'”','试用「'+name+'」预设']));
+}
+
+function initLab() {
+  $('profiles').setAttribute('aria-label',tr(['Scenario presets','场景预设']));
+  $('checks').setAttribute('aria-label',tr(['Edit triggers','调整触发条件']));
+  $('profiles').replaceChildren(...profiles.map(p=>{
+    const b=action(p.icon,tr(p.name));
+    b.onclick=()=>{mask=p.mask;runTrial();};
+    return b;
+  }));
+  $('checks').replaceChildren(...triggers.map(([flag,name])=>{
+    const label=element('label');
+    const input=element('input');
+    input.type='checkbox';
+    input.onchange=()=>{mask=input.checked ? mask|flag : mask&~flag;runTrial();};
+    label.append(input,document.createTextNode(tr(name)));
+    return label;
+  }));
+  runTrial();
+}
+
+function runTrial() {
+  $('fallback').hidden=true;
+  $('trialFallback').hidden=true;
+  put('shareTrial',tr(labels.shareTrial));
+  put('linkText',tr(labels.linkText));
+  const current=profiles.find(p=>p.mask===mask);
+  [...$('profiles').children].forEach((b,i)=>b.setAttribute('aria-pressed',profiles[i]===current));
+  $('checks').querySelectorAll('input').forEach((input,i)=>input.checked=!!(mask&triggers[i][0]));
+  put('setting',current ? tr(current.name) : tr(['Custom triggers','自定义触发条件']));
+  put('guide',current ? tr(current.hint) : tr(['Any checked event can trigger a clip. Try changing one condition at a time.',
+    '勾选的任一条件都可以触发记录。试着每次改一个条件，看看结果有什么不同。']));
+  const points=pointsFor(events);
+  const hits=matchTriggers(points,mask);
+  put('testing',tr(['In the selected clip','当前样例'])+'  ·  '+tr(scene.name)+(comparing()?'  /  0'+(capture+1):''));
+  put('matchTitle',!mask ? tr(['Choose a trigger','请勾选触发条件']) :
+    hits.length ? tr([hits.length+(hits.length===1?' matching event':' matching events'),hits.length+' 个触发点']) :
+    tr(['No matching events','没有匹配的事件']));
+  $('matches').replaceChildren(...hits.map(e=>{
+    const button=element('button',types[e.lane]);
+    button.type='button';
+    button.append(element('i','blip'),element('span','',tr(trackNames[e.lane])),
+      element('span','hitTime',timeLabel(e.ms)),element('span','jump','↗'));
+    button.onclick=()=>{
+      stop();seek(e.ms);
+      const row=rows[points.indexOf(e)];
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+    };
+    return button;
+  }));
+  put('context',hits.length ? tr(['Select a match to inspect it. LastBlip keeps up to 2 s on either side from all four tracks.',
+    '点触发点回看。桌面版会保留该点前后各 2 秒内四条轨道的变化。']) :
+    tr(['Try another preset or example. No watch runs in this browser.','换个预设或示例试试。网页不会启动本机观察。']));
+}
+
+$('suggest').onclick=()=>{
+  stop();mask=suggestion();runTrial();
+  const btn=$('profiles').querySelector('[aria-pressed=true]');
+  btn.focus({preventScroll:true});
+  $('labTitle').scrollIntoView({block:'center'});
+};
+
 function labelsAndButtons() {
   const zh = lang === 'zh';
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
@@ -175,9 +274,7 @@ function labelsAndButtons() {
   $('scrub').setAttribute('aria-label',tr(['Time relative to the selected example','相对时间']));
   put('headline',tr(scene.headline));
   put('intro',tr(scene.intro));
-  put('finding',tr(scene.title));
-  put('observed',tr(scene.observation));
-  put('probe',tr(scene.test));
+
   $('scenarios').replaceChildren(...examples.map(ex => {
     const b = action(ex.icon,tr(ex.name));
     b.setAttribute('aria-pressed',ex === scene);
@@ -342,6 +439,7 @@ function seek(ms) {
       marks[i].setAttribute('aria-pressed', i===index);
     });
     selected=index;
+    summarize(index);
   }
   $('playhead').style.left = percent(position);
   if (comparing()) $('comparison').style.setProperty('--cursor',percent(position));
@@ -349,6 +447,7 @@ function seek(ms) {
   $('scrub').value = position;
   $('scrub').setAttribute('aria-valuetext',timeLabel(position));
   put('time',timeLabel(position));
+  $('trialFallback').hidden = true;
   $('fallback').hidden = true;
 }
 
@@ -377,8 +476,10 @@ function play() {
   frame=requestAnimationFrame(step);
 }
 
-function openScene(ex,ms,index=3,compare=true) {
+function openScene(ex,ms,index=3,compare=true,flags=undefined) {
+  const other = scene !== ex;
   scene=ex;
+  if (other || flags!==undefined) mask=flags ?? trialMask();
   capture=index;
   showView(compare);
   const fixture=unpack(currentCode());
@@ -388,35 +489,64 @@ function openScene(ex,ms,index=3,compare=true) {
   labelsAndButtons();
   draw();
   drawGaps(fixture.gaps);
+  initLab();
   seek(ms === undefined ? events[fixture.index].ms : ms);
   $('codeFallback').hidden=true;
   put('notice','');
 }
+// URL fragments can carry these four switches and nothing from the local app.
+// Keep every v0.4 link valid and omit the suffix for the usual selection.
+const switches = ['focus','usb','output','sound'];
+function selectedFlags(value) {
+  return switches.filter((_,i)=>value & (1<<i)).join(',') || 'none';
+}
+function readFlags(value) {
+  if (value==='none') return 0;
+  if (!value || value.length>22) return null;
+  const parts=value.split(',');
+  if (parts.length>4 || new Set(parts).size!==parts.length || !parts.every(n=>switches.includes(n))) return null;
+  return parts.reduce((n,key)=>n | (1<<switches.indexOf(key)),0);
+}
+function matchTriggers(points,mask) {
+  let prev=null;
+  return points.filter(e=>{
+    if(e.type==='F'){
+      const back=prev && e.ms-prev.ms<=2000 && prev.a===e.b && prev.b===e.a;
+      prev=back ? null : e;
+      return back && (mask&1);
+    }
+    return mask & ({P:8,O:4,K:2}[e.type] || 0);
+  });
+}
 function route() {
-  const [,locale,id,ms,num,view] = location.hash.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one))?)?)?)?$/) || [];
+  const [address,settings,extra] = location.hash.split('?');
+  const [,locale,id,ms,num,view] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one))?)?)?)?$/) || [];
   lang=locale || language();
-  const ex=examples.find(item=>item.id===id && (!num || id==='repeat')) || examples[0];
-  openScene(ex,ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,num ? Number(num)-1 : 3,view!=='one');
+  const ex=examples.find(item=>item.id===id && (!num || id==='repeat'));
+  const flags=ex && extra===undefined && settings?.startsWith('on=') ? readFlags(settings.slice(3)) : null;
+  openScene(ex || examples[0],ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,
+    num && ex ? Number(num)-1 : 3,view!=='one',flags);
 }
 
 let feedback;
-async function copy(link) {
+async function copy(link,lab=false) {
   if (link && frame) stop(true);
   const suffix=comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
-  const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position+suffix;
+  const config=mask===trialMask() ? '' : '?on='+selectedFlags(mask);
+  const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position+suffix+config;
   const text = link ? url : currentCode();
-  const id = link ? 'linkText' : 'code';
+  const id = lab ? 'shareTrial' : link ? 'linkText' : 'code';
   clearTimeout(feedback);
-  put('linkText',tr(labels.linkText)); put('code',tr(labels.code));
-  $('fallback').hidden=true; $('codeFallback').hidden=true;
+  for (const label of ['linkText','code','shareTrial']) put(label,tr(labels[label]));
+  $('fallback').hidden=true; $('codeFallback').hidden=true; $('trialFallback').hidden=true;
   try {
     await navigator.clipboard.writeText(text);
     const msg=tr(['Copied','已复制']);
     put(id,msg); put('notice',msg);
     feedback=setTimeout(()=>{put(id,tr(labels[id]));put('notice','');},2100);
   } catch {
-    const input = $(link?'address':'copyCode');
-    $(link?'fallback':'codeFallback').hidden=false;
+    const input = $(lab?'trialLink':link?'address':'copyCode');
+    $(lab?'trialFallback':link?'fallback':'codeFallback').hidden=false;
     input.value=text; input.focus(); input.select();
   }
 }
@@ -426,6 +556,7 @@ $('align').onclick=()=>showView(true);
 $('single').onclick=()=>showView(false);
 $('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position,capture,aligned);};
 $('link').onclick=()=>copy(true);
+$('shareTrial').onclick=()=>copy(true,true);
 $('code').onclick=()=>copy(false);
 document.addEventListener('visibilitychange',()=>{if (document.hidden && frame) stop(true);});
 window.addEventListener('hashchange',route);

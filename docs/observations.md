@@ -14,6 +14,29 @@ Ctrl+F searches the current minute or received excerpt. It matches part of an ap
 
 Typing leaves live observation running. Enter first pins the displayed frame in live mode. Subsequent Enter and Shift+Enter follow the event list and wrap. Esc clears the query. Switching to Repeats, re-pinning via the global shortcut, changing previews, hiding, minimizing, clearing or pausing also clears it. Text-box undo is disabled. The app does not save or export search terms. Focus analysis and sharing use the unfiltered frame. Review the masked excerpt, which can include events hidden by a search or track filter.
 
+## How a summary is built
+
+Selecting a mark runs [local rules](../src/Core/Brief.cs). There is no account, web request, external model or downloaded knowledge base. **Summary** separates a recorded timing relationship, one check you can try and a limitation. **Evidence** shows up to nine rows from all tracks within ±2 s of the selected event. Under load the selected edge, its partner and the rows used for the observation take priority. The full minute stays available in the event list.
+
+- A quick return can be selected at either edge. The timing in the observation is relative to the selected edge. The duration range counts matching foreground pairs in the available view, which can span more than the nearby evidence rows.
+- For USB and default output events the summary prefers the other of those two tracks. Otherwise it takes the nearest event on another track, breaking ties toward the earlier record. Equal timestamps carry no order. After a USB removal it also checks the next later record with the same model key for an arrival. That label cannot identify an individual unit.
+- A group summary uses the nearest extra event on the chosen track per retained clip. When matches fall on both sides it reports each count, including clips without matches. When matches consistently fall on one side it can give the measured range. Missing evidence in a partial clip is unknown.
+- A shared summary is recomputed after masking and clipping. The code contains no prose. The offline reader recomputes the explanation from its parsed rows even when pasted text claims something different. Gaps cannot supply a missing clip.
+
+## Scenario presets
+
+Choose a profile in **Repeats** or open the suggested one from **Summary**. Selecting a profile resets the Focus menu to quick returns and replaces the checkboxes. Editing them is allowed. A named app makes the setup custom. **Preview example** uses fictional input with the chosen triggers. It never starts monitoring. A previously running live minute continues in the background.
+
+| Preset | Quick focus return | USB removal | Default output | Meter rise |
+| --- | :---: | :---: | :---: | :---: |
+| General | Yes | Yes | Yes | — |
+| Game loses focus | Yes | — | — | — |
+| Mystery chime | — | — | — | Yes |
+| USB drops | — | Yes | — | — |
+| Headset cuts out | — | Yes | Yes | — |
+
+The [browser rehearsal](https://a842869143-source.github.io/lastblip/#en/usb) highlights matching events in **one fictional clip**. It has no named-app mode, sensor access or capture history. A count of matching events is not a prediction of the number of distinct clips retained in a full hour.
+
 ## Optional one-hour watch
 
 Open **Repeats** and start a watch explicitly. The default selection catches quick returns, USB removals and default output changes. You can also opt in to playback meter rises. Unchecking a trigger does not turn off that sensor. All four tracks can supply context. No pin, earlier event, demo or replay is fed into a new watch.

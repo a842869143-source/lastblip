@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const html = fs.readFileSync('web/LastBlip-Replay.html', 'utf8');
 const codec = html.match(/<script id="codec">([\s\S]+?)<\/script>/)[1];
+const rules = fs.readFileSync('docs/brief.js','utf8').replace(/\r/g,'').trim();
+assert.ok(codec.replace(/\r/g,'').includes(rules), 'offline reader and demo must run the same rules');
 const api = {};
 vm.runInNewContext(codec, api);
 const examples = [...html.matchAll(/'((?:LB2[0-7]:[0-9.]+:)?LB1DN[^']+)'/g)].map(m => m[1]);
@@ -14,10 +16,15 @@ assert.ok(api.parseSlice(examples[0]).rhythm.regular);
 const cases = fs.readFileSync('build/replay-cases.tsv', 'utf8').trim().split(/\r?\n/);
 assert.equal(cases.length, 300);
 for (const row of cases) {
-    const [code, count, duration] = row.split('\t');
+    const [code, count, duration, ...expected] = row.split('\t');
     const data = api.parseSlice(code);
     assert.ok(data, code);
     assert.equal(data.events.length, +count);
+    const results = [false,true].flatMap(zh => {
+        const b = api.automaticBrief(data.events,data.index,zh,data.trimmed);
+        return [b.observation,b.check,b.limit];
+    });
+    assert.deepEqual(results,expected,'bilingual summary mismatch for '+code);
     assert.equal(data.events[data.index].ms, 0);
     assert.equal(data.trimmed, code[4] === 'T');
     assert.equal(data.demo, code[3] === 'D');
@@ -58,7 +65,7 @@ for (const bad of [null, '', 'LB1RN9/0P-A', 'LB1RN0/0P-Z', 'LB1RN0/-0P-A', 'LB1R
 assert.ok(!html.includes('innerHTML'));
 assert.ok(html.includes("connect-src 'none'"));
 assert.ok(!/(<script[^>]+src=|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)/i.test(html));
-console.log('PASS: 300 LB1 clips and 400 LB2 series matched Windows exports. 4 demos and negative cases passed.');
+console.log('PASS: 600 automatic summaries, 300 LB1 clips and 400 LB2 series matched Windows exports. 4 demos and negative cases passed.');
 
 // GitHub serves case-sensitive paths even when the local Windows checkout does not.
 const path = require('node:path').posix;
@@ -102,6 +109,21 @@ for (const [,id,code] of samples) {
     assert.ok(parsed.demo, id);
     assert.ok(parsed.events.every(e=>e.ms % 10 === 0), id);
 }
+// Test the same fixture trigger rules and link allowlist that run in the demo.
+const triggerMath = demo.slice(demo.indexOf('const switches ='),demo.indexOf('function route()'));
+const online = {};
+vm.runInNewContext(triggerMath,online);
+const masks = [...demo.matchAll(/\{mask:(\d+), name:/g)].map(m=>+m[1]);
+assert.deepEqual(masks,[7,1,8,2,6]);
+for (let i=0;i<=15;i++) assert.equal(online.readFlags(online.selectedFlags(i)),i);
+for (const invalid of ['', 'usb,usb','usb,unknown','none,usb','FOCUS','x','sound,output,','%3Cimg%3E'])
+    assert.equal(online.readFlags(invalid),null);
+const counts = {switch:[3,1,1,1,2], repeat:[1,1,0,0,0], usb:[2,0,0,1,2], sound:[0,0,1,0,0]};
+for (const [,id,code] of samples) {
+    const {events}=api.parseSlice(code);
+    assert.deepEqual(masks.map(m=>online.matchTriggers(events,m).length),counts[id]);
+}
+console.log('PASS: five preset masks on four examples, all trigger combinations and fragment validation.');
 // A comparison requires four explicit native exports, never inferred events.
 const aligned = fs.readFileSync('build/aligned-cases.txt','utf8').trim().split(/\r?\n/);
 const extra = [...demo.match(/const repeated = \[([\s\S]*?)\];/)[1].matchAll(/'(LB2[^']+)'/g)].map(m=>m[1]);
@@ -122,7 +144,8 @@ const policy = site.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(policy.startsWith("default-src 'none';"));
 assert.ok(!/(?:connect-src|object-src|unsafe-inline|unsafe-eval)/.test(policy));
 assert.ok(policy.includes("script-src 'self';"));
-assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo));
+assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo+rules));
+assert.ok(site.indexOf('src="brief.js"') > 0 && site.indexOf('src="brief.js"') < site.indexOf('src="demo.js"'));
 assert.ok(!/<(?:iframe|form|textarea)\b/i.test(site));
 for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
     assert.ok(fs.statSync('docs/' + src[1]).isFile(),src[1]);
@@ -138,7 +161,13 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         if (href.startsWith(artwork)) continue; // Checked against the local Pages source above.
         const url = new URL(href);
         assert.equal(url.origin + url.pathname, demoUrl.href, href);
-        const [lang, id, ms, ...extra] = url.hash.slice(1).split('/');
+        const [fragment,triggerQuery,unknown] = url.hash.slice(1).split('?');
+        assert.equal(unknown,undefined);
+        if (triggerQuery) {
+            assert.ok(triggerQuery.startsWith('on='));
+            assert.notEqual(online.readFlags(triggerQuery.slice(3)),null);
+        }
+        const [lang, id, ms, ...extra] = fragment.split('/');
         assert.equal(lang, locale, href);
         assert.ok(sceneEvents.has(id), href);
         let points = sceneEvents.get(id);

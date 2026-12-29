@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 416" width="776" height="832" role="img" aria-labelledby="title desc">
+<title id="title">Focus returned in 420 ms</title>
+<desc id="desc">Fictional events. The system sounds meter rose 740 ms before the return. App A briefly switched to App B.</desc>
+<defs><linearGradient id="night" x2="1" y2=".48"><stop stop-color="#162a4b"/><stop offset=".63" stop-color="#101e36"/><stop offset="1" stop-color="#11233e"/></linearGradient></defs>
+<style>text{font-family:"Segoe UI",Arial,"PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" rx="15" fill="url(#night)"/>
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M22 31h4l3-8 4 15 3-10 2 3h4" stroke="#62ead5" stroke-width="2.4" fill="none"/></g>
+<text x="52" y="36" font-size="14" fill="#77ebd5" font-weight="650" text-anchor="start" >Auto summary</text>
+<text x="366" y="36" font-size="13" fill="#adc1dd" font-weight="500" text-anchor="end" >Fictional events</text>
+<text x="22" y="91" font-size="51" fill="#fafcff" font-weight="700" text-anchor="start" letter-spacing="-2">420</text>
+<text x="115" y="91" font-size="22" fill="#aacdff" font-weight="600" text-anchor="start" >ms</text>
+<text x="177" y="87" font-size="19" fill="#f6faff" font-weight="620" text-anchor="start" >Focus returned</text>
+<text x="22" y="122" font-size="14.3" fill="#d0dff5" font-weight="450" text-anchor="start" >The meter rose 740 ms before focus returned.</text>
+<path d="M22 142H366" stroke="#324968" stroke-width="1" fill="none"/>
+<path d="M89 178V346" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="89" y="170" font-size="12" fill="#afc5e0" font-weight="500" text-anchor="middle" >−1500</text>
+<path d="M169 178V346" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="169" y="170" font-size="12" fill="#afc5e0" font-weight="500" text-anchor="middle" >−1000</text>
+<path d="M248 178V346" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="248" y="170" font-size="12" fill="#afc5e0" font-weight="500" text-anchor="middle" >−500</text>
+<path d="M328 178V346" stroke="#729aca" stroke-width="1.5" fill="none"/>
+<text x="328" y="170" font-size="12" fill="#afc5e0" font-weight="500" text-anchor="middle" >0 ms</text>
+<path d="M89 197H367" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="22" y="202" font-size="13" fill="#8bbdff" font-weight="600" text-anchor="start" >Focus</text>
+<rect x="89" y="184" width="278" height="26" rx="5" fill="#203d64"/>
+<rect x="261" y="184" width="67" height="26" fill="#37649e"/>
+<rect x="255.5" y="191.5" width="11" height="11" rx="2.5" fill="#8bbdff" stroke="#112542" stroke-width="1.5"/>
+<rect x="322.5" y="191.5" width="11" height="11" rx="2.5" fill="#8bbdff" stroke="#112542" stroke-width="1.5"/>
+<text x="175" y="202" font-size="13" fill="#e5f0ff" font-weight="600" text-anchor="middle" >App A</text>
+<text x="294.5" y="202" font-size="13" fill="#e5f0ff" font-weight="600" text-anchor="middle" >B</text>
+<text x="347.5" y="202" font-size="13" fill="#e5f0ff" font-weight="600" text-anchor="middle" >A</text>
+<path d="M89 240H367" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="22" y="245" font-size="13" fill="#59e1c5" font-weight="600" text-anchor="start" >Sound</text>
+<rect x="220" y="228" width="138" height="24" rx="4" fill="#11223d"/>
+<circle cx="210" cy="240" r="6" fill="#59e1c5"/>
+<text x="225" y="245" font-size="13" fill="#59e1c5" font-weight="530" text-anchor="start" >System  −740 ms</text>
+<path d="M89 283H367" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="22" y="288" font-size="13" fill="#c5a4ff" font-weight="600" text-anchor="start" >Output</text>
+<rect x="185" y="271" width="138" height="24" rx="4" fill="#11223d"/>
+<path d="M175 275l8 8-8 8-8-8z" fill="#c5a4ff"/>
+<text x="190" y="288" font-size="13" fill="#c5a4ff" font-weight="530" text-anchor="start" >Switch  −960 ms</text>
+<path d="M89 326H367" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="22" y="331" font-size="13" fill="#ffb565" font-weight="600" text-anchor="start" >USB</text>
+<rect x="128" y="314" width="138" height="24" rx="4" fill="#11223d"/>
+<path d="M118 319l8 14h-16z" fill="#ffb565"/>
+<text x="133" y="331" font-size="13" fill="#ffb565" font-weight="530" text-anchor="start" >Dropped  −1320 ms</text>
+<path d="M22 360H366" stroke="#324968" stroke-width="1" fill="none"/>
+<text x="22" y="391" font-size="15" fill="#9ac5ff" font-weight="600" text-anchor="start" >Replay this moment</text>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M194 386h16m-6-6 6 6-6 6" stroke="#9ac5ff" stroke-width="1.9" fill="none"/></g>
+</svg>

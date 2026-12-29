@@ -104,20 +104,21 @@ namespace LastBlip
             }
             return null;
         }
-        public int Repeats(Trip trip)
+        public int Repeats(Trip trip) { return ReturnDurations(trip).Length; }
+        public long[] ReturnDurations(Trip trip)
         {
-            if (trip == null) return 0;
-            int count = 0;
+            if (trip == null) return new long[0];
+            var durations = new List<long>();
             PointEvent prev = null;
             foreach (PointEvent e in Events)
             {
                 if (e.Kind != Kind.Focus) continue;
                 if (prev != null && e.At - prev.At <= 2000 &&
                     Subject.Same(prev.From, trip.Out.From) && Subject.Same(prev.To, trip.Out.To) &&
-                    Subject.Same(e.From, trip.Back.From) && Subject.Same(e.To, trip.Back.To)) count++;
+                    Subject.Same(e.From, trip.Back.From) && Subject.Same(e.To, trip.Back.To)) durations.Add(e.At - prev.At);
                 prev = e;
             }
-            return count;
+            return durations.ToArray();
         }
         public PointEvent[] Nearby(PointEvent chosen)
         {

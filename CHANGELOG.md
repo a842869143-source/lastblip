@@ -1,5 +1,14 @@
 # Releases
 
+## 0.5.0
+
+- **Read the selected moment.** A [local summary](docs/images/demo-en.png) shows timing, a suggested check and what the evidence cannot establish. Switch to [Evidence](docs/images/evidence-en.png) to inspect the nearby rows. Group summaries show duration ranges, differences in order and incomplete evidence.
+- **Start with a symptom.** [Repeats](docs/images/preset-headset-en.png) has four editable scenarios plus General. Preview a fictional example first. Selecting a preset never starts the one-hour watch.
+- **Check the outgoing text.** Both the PNG and the copied report use the masked clip. Preview the exact text, with or without gaps. The single-file reader regenerates the summary locally. Existing LB1 and LB2 codes remain compatible.
+- **Rehearse a preset online.** [Try the headset example](https://a842869143-source.github.io/lastblip/#en/usb). Toggle triggers, jump from a match to the event that would start a clip, or copy a link with those selections. The public demo uses only published examples.
+
+The sensors, memory bounds and retention times are unchanged. No external model, sign-in or telemetry was added. The portable Windows executable remains unsigned.
+
 ## 0.4.0
 
 - **Find an interruption.** Press Ctrl+F in the [timeline](docs/images/search-en.png) to find apps, devices, tracks or replay aliases. Enter and Shift+Enter follow the displayed sort order. The first Enter in live mode pins the visible minute. Esc clears the search.

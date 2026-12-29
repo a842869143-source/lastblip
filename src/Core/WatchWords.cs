@@ -49,35 +49,6 @@ namespace LastBlip
                 default: return Actor(e.To,e.Lane,false);
             }
         }
-        public string Advice(Series group, Clip clip)
-        {
-            var e = clip.Mark;
-            if (e.Kind == Kind.Focus)
-            {
-                if (group.Departure)
-                    return T("Zero marks the switch away. A switch needs no quick return here. Check if it happens without touching the controls.",
-                        "0 毫秒标记切走的时刻。本模式无需在 2 秒内切回。试试不操作键鼠时能否复现。");
-                var durations = group.Clips.Select(c => c.Context.ReturnAt(c.Mark)).Where(t => t != null).Select(t => t.Duration).ToArray();
-                string range = "";
-                if (durations.Length > 1)
-                {
-                    string span = durations.Min() == durations.Max() ? durations.Min().ToString() : durations.Min() + "–" + durations.Max();
-                    range = T("Time away was " + span + " ms across these clips. ", "这组切窗持续了 " + span + " 毫秒。");
-                }
-                return range + T("Try a hands-off run. A manual switch can look identical. Different processes can share a name.",
-                    "不主动切窗再试一次。手动切换也能产生相同记录，同名程序可能对应不同进程。");
-            }
-            if (e.Kind == Kind.UsbOut)
-            {
-                int paired = group.Clips.Count(c => c.Context.Events.Any(p => p.Kind == Kind.Output));
-                if (paired > 0)
-                    return T(paired + " of " + group.Count + " clips include an output change. Check the selected output independently.",
-                        group.Count + " 段里有 " + paired + " 段同时出现输出变化。请单独核对应用使用的输出设备。");
-            }
-            if (e.Kind == Kind.Peak)
-                return T("Check Volume mixer and test one app at a time. A rise can be ongoing music or a muted stream.",
-                    "在音量混合器中逐个核对。音乐、静音的会话也可能产生电平变化。");
-            return Hint(clip.Context,e);
-        }
+
     }
 }

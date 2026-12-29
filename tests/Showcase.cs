@@ -114,17 +114,19 @@ namespace LastBlip
         {
             var w = new Words(lang=="zh");
             var demo=Demo.Example();
-            var watch=Demo.Patterns();
+            var watch=Demo.Patterns(Triggers.Focus);
             var app=new Dashboard();
             app.SetTheme(night);
             Action<bool> show = repeat => app.Show(w,demo,demo.Suggest(null),null,Mode.Demo,false,false,
                 w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,watch,repeat);
             show(false);
             var overview=Scene(Screen(app),night);
-            var zoom=Location(app.Root,app.B("Zoom"));
-            app.B("Zoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            var closeup=Scene(Screen(app),night);
-            var tab=Location(app.Root,app.B("RepeatTab"));
+            var profile=Location(app.Root,app.B("UsePreset"));
+            app.Show(w,new Frame(0,new PointEvent[0]),null,null,Mode.Paused,false,false,
+                w.T("Sensors off   ·   Memory only","未开启观察   ·   仅在内存中保留"),false,null,new Watch(),true);
+            app.Repeats.ApplyPreset(Preset.Game);
+            var setup=Scene(Screen(app),night);
+            var preview=Location(app.Root,app.Repeats.B("Examples"));
             show(true);
             var fourth=Screen(app);
             var regular=Scene(fourth,night);
@@ -138,9 +140,9 @@ namespace LastBlip
             app.Root.UpdateLayout();
             var share=Location(app.Root,app.Repeats.B("ExportClip"));
             var summary=Scene(fourth,night,ShareCard.ImageOf(app.Repeats.Selected(),w));
-            var points=new [] {new Point(Width*.75,Height*.42),zoom,tab,first,last,share};
-            var cuts=new [] {20,46,66,86,106};
-            var scenes=new [] {overview,closeup,regular,earlier,regular,summary};
+            var points=new [] {new Point(Width*.72,Height*.57),profile,preview,first,last,share};
+            var cuts=new [] {24,53,73,90,110};
+            var scenes=new [] {overview,setup,regular,earlier,regular,summary};
             string name=lang+(night ? "-night" : "");
             for (int frame=0;frame<144;++frame)
             {

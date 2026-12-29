@@ -22,6 +22,14 @@ In a [WSLg report](https://github.com/microsoft/wslg/issues/894), users identifi
 
 [Grafana Explore](https://grafana.com/docs/grafana/latest/visualizations/explore/get-started-with-explore/) can synchronize time across views. For an event that happens minutes apart on one PC, an elapsed-time comparison is useful. In [this fictional example](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), lining up four returns reveals a difference that interval labels alone would hide. The audio output changes before two returns, after another and is absent in the fourth clip.
 
+## From a symptom to a check
+
+[Windows Performance Recorder](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/built-in-recording-profiles) offers scenario-specific recording profiles. LastBlip borrows the idea of starting with a problem someone recognizes. The profiles here are editable trigger selections. They never install a trace provider or alter the four sensors.
+
+A [game focus report in PowerToys](https://github.com/microsoft/PowerToys/issues/16410) illustrates why it helps to keep the departure, return and other nearby changes together. A quick round trip might be intentional. You can check the individual timestamps and repeat the test without manually switching windows.
+
+The [Windows audio guide](https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows) distinguishes app volume and per-app output from system settings. That is why a meter rise prompts a mixer check and an output switch prompts a routing check. The headset preset explicitly accepts either a USB removal or a default output change. A quiet application can leave neither trace.
+
 ## When another tool fits better
 
 This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.

@@ -28,8 +28,9 @@ namespace LastBlip
         private AudioWorker audio;
         private bool bound, closing, repeatOpen;
         private readonly Watch examples = Demo.Patterns();
+        private Watch scenario;
         private int captureRevision;
-        private Watch DisplayWatch { get { return session.Mode == Mode.Demo ? examples : session.Capture; } }
+        private Watch DisplayWatch { get { return session.Mode == Mode.Demo ? scenario ?? examples : session.Capture; } }
         private int generation;
         private string previousHealth;
         private string T(string en, string zh) { return w.T(en, zh); }
@@ -137,7 +138,25 @@ namespace LastBlip
                 session.Capture.Start(Clock.Now, panel.Options, panel.FocusSource);
                 Refresh();
             };
-            panel.B("Examples").Click += delegate { session.ShowDemo(); Refresh(); };
+            // Only carry a symptom across the boundary, never a name from a
+            // pasted code, the demo, an old pin or the search field.
+            dash.B("UsePreset").Click += delegate
+            {
+                var selected = session.Selection(visible);
+                if (selected == null || session.Capture.HasSession) return;
+                var preset = Presets.For(selected.Kind);
+                session.ClosePreview();
+                repeatOpen = true;
+                Refresh();
+                panel.ApplyPreset(preset);
+            };
+            panel.B("Examples").Click += delegate
+            {
+                if (panel.Options == LastBlip.Triggers.None || session.Capture.HasSession) return;
+                scenario = Demo.Patterns(panel.Options, panel.FocusSource != null);
+                session.ShowDemo();
+                Refresh();
+            };
             panel.B("Stop").Click += delegate { session.Capture.Stop(Clock.Now); Refresh(); };
             panel.B("ClearClips").Click += delegate { session.Capture.Clear(); Refresh(); };
             panel.B("Leave").Click += delegate { session.ClosePreview(); Refresh(); };
@@ -293,11 +312,12 @@ namespace LastBlip
 
         private void Paint(Frame frame, string health)
         {
+            if (session.Mode != Mode.Demo) scenario = null;
             visible = repeatOpen ? new Frame(0, new PointEvent[0]) : frame;
             previousHealth = health;
             dash.Show(w, visible, session.Selection(visible), session.Filter,
                 session.Mode, session.Running, bound, health, session.Synthetic,
-                session.Received, DisplayWatch, repeatOpen, Clock.Now, session.Search);
+                session.Received, DisplayWatch, repeatOpen, Clock.Now, session.Search, !session.Capture.HasSession);
         }
 
         private void Refresh()

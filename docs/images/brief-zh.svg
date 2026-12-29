@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 302" width="1820" height="604" role="img" aria-labelledby="title desc">
+<title id="title">焦点在 420 毫秒后切回</title>
+<desc id="desc">虚构示例。切回前 740 毫秒，系统声音电平升高。应用 A 短暂切到应用 B，又切回 A。</desc>
+<defs><linearGradient id="night" x2="1" y2=".48"><stop stop-color="#162a4b"/><stop offset=".63" stop-color="#101e36"/><stop offset="1" stop-color="#11233e"/></linearGradient></defs>
+<style>text{font-family:"Segoe UI",Arial,"PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" rx="19" fill="url(#night)"/>
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M32 31h4l3-8 4 15 3-10 2 3h4" stroke="#62ead5" stroke-width="2.4" fill="none"/></g>
+<text x="62" y="36" font-size="15" fill="#77ebd5" font-weight="650" text-anchor="start" >自动摘要</text>
+<text x="880" y="36" font-size="14" fill="#adc1dd" font-weight="500" text-anchor="end" >虚构事件</text>
+<text x="29" y="114" font-size="79" fill="#f6faff" font-weight="700" text-anchor="start" letter-spacing="-3">420</text>
+<text x="171" y="114" font-size="34" fill="#a6cbff" font-weight="620" text-anchor="start" >ms</text>
+<text x="32" y="156" font-size="25" fill="#f8fbff" font-weight="640" text-anchor="start" >焦点切回应用 A</text>
+<text x="32" y="193" font-size="17" fill="#c8d9f3" font-weight="450" text-anchor="start" >切回前 740 毫秒，</text>
+<text x="32" y="217" font-size="17" fill="#c8d9f3" font-weight="450" text-anchor="start" >系统声音电平升高。</text>
+<path d="M345 30V272" stroke="#314d70" stroke-width="1" fill="none"/>
+<text x="377" y="36" font-size="15" fill="#bbd0ed" font-weight="550" text-anchor="start" >相对焦点切回的时间</text>
+<path d="M464 68V242" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="464" y="60" font-size="13" fill="#afc5e0" font-weight="500" text-anchor="middle" >−1500</text>
+<path d="M588 68V242" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="588" y="60" font-size="13" fill="#afc5e0" font-weight="500" text-anchor="middle" >−1000</text>
+<path d="M713 68V242" stroke="#2b4263" stroke-width="1" fill="none"/>
+<text x="713" y="60" font-size="13" fill="#afc5e0" font-weight="500" text-anchor="middle" >−500</text>
+<path d="M837 68V242" stroke="#729aca" stroke-width="1.5" fill="none"/>
+<text x="837" y="60" font-size="13" fill="#afc5e0" font-weight="500" text-anchor="middle" >0 ms</text>
+<path d="M464 87H881" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="377" y="92" font-size="15" fill="#8bbdff" font-weight="600" text-anchor="start" >焦点</text>
+<rect x="464" y="74" width="417" height="26" rx="5" fill="#203d64"/>
+<rect x="733" y="74" width="104" height="26" fill="#37649e"/>
+<rect x="727.5" y="81.5" width="11" height="11" rx="2.5" fill="#8bbdff" stroke="#112542" stroke-width="1.5"/>
+<rect x="831.5" y="81.5" width="11" height="11" rx="2.5" fill="#8bbdff" stroke="#112542" stroke-width="1.5"/>
+<text x="598.5" y="92" font-size="14" fill="#e5f0ff" font-weight="600" text-anchor="middle" >应用 A</text>
+<text x="785" y="92" font-size="14" fill="#e5f0ff" font-weight="600" text-anchor="middle" >应用 B</text>
+<text x="859" y="92" font-size="14" fill="#e5f0ff" font-weight="600" text-anchor="middle" >A</text>
+<path d="M464 132H881" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="377" y="137" font-size="15" fill="#59e1c5" font-weight="600" text-anchor="start" >声音</text>
+<rect x="663" y="120" width="210" height="24" rx="4" fill="#11223d"/>
+<circle cx="653" cy="132" r="6" fill="#59e1c5"/>
+<text x="668" y="137" font-size="15" fill="#59e1c5" font-weight="530" text-anchor="start" >系统声音  −740 ms</text>
+<path d="M464 177H881" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="377" y="182" font-size="15" fill="#c5a4ff" font-weight="600" text-anchor="start" >输出</text>
+<rect x="608" y="165" width="210" height="24" rx="4" fill="#11223d"/>
+<path d="M598 169l8 8-8 8-8-8z" fill="#c5a4ff"/>
+<text x="613" y="182" font-size="15" fill="#c5a4ff" font-weight="530" text-anchor="start" >切换输出  −960 ms</text>
+<path d="M464 222H881" stroke="#304d71" stroke-width="1" fill="none"/>
+<text x="377" y="227" font-size="15" fill="#ffb565" font-weight="600" text-anchor="start" >USB</text>
+<rect x="519" y="210" width="210" height="24" rx="4" fill="#11223d"/>
+<path d="M509 215l8 14h-16z" fill="#ffb565"/>
+<text x="524" y="227" font-size="15" fill="#ffb565" font-weight="530" text-anchor="start" >设备断开  −1320 ms</text>
+<text x="32" y="277" font-size="16" fill="#9ac5ff" font-weight="600" text-anchor="start" >回放这一刻</text>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M130 272h16m-6-6 6 6-6 6" stroke="#9ac5ff" stroke-width="1.9" fill="none"/></g>
+<text x="377" y="277" font-size="14" fill="#b2c8e6" font-weight="450" text-anchor="start" >手动切窗也可能留下相同的记录。</text>
+</svg>

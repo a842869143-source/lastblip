@@ -63,7 +63,8 @@ namespace LastBlip
             }
             switch (e.Kind)
             {
-                case Kind.Focus: return T("Foreground changed", "前台应用变了");
+                case Kind.Focus: return e.From == null ? T("Foreground observed","记录到前台应用") :
+                    T("Foreground changed", "前台应用变了");
                 case Kind.Peak: return T("Playback meter rose", "检测到播放电平上升");
                 case Kind.Output: return T("Default output changed", "默认输出变了");
                 case Kind.UsbOut: return T("USB disconnected", "USB 设备断开");
@@ -76,32 +77,6 @@ namespace LastBlip
             var trip = frame.ReturnAt(e);
             if (trip == null) return Flow(e, masked);
             return Flow(trip.Out, masked) + " → " + Actor(trip.Back.To, Track.Focus, masked);
-        }
-        public string Hint(Frame frame, PointEvent e)
-        {
-            var trip = frame.ReturnAt(e);
-            if (trip != null)
-            {
-                int n = frame.Repeats(trip);
-                string repeats = n < 2 ? "" : T("Same trip " + n + " times. ", "相同往返出现 " + n + " 次。");
-                return repeats + T("Try again without switching apps. A manual switch looks the same.",
-                    "不主动切窗再试一次。手动切换也会留下同样的记录。");
-            }
-            switch (e.Kind)
-            {
-                case Kind.Focus:
-                    return T("Check for the same switch while your hands are off the controls. Intent is unknown.",
-                        "试试不操作键鼠时能否复现。前台变化本身无法说明是谁发起的。");
-                case Kind.Peak:
-                    return T("Check this app in Volume mixer. A meter can rise even if you heard nothing.",
-                        "在音量混合器中核对这个应用。电平上升不代表实际听到了声音。");
-                case Kind.Output:
-                    return T("Check Sound settings. An app can use a different output from the multimedia default.",
-                        "检查声音设置。单个应用可能使用与默认多媒体设备不同的输出。");
-                default:
-                    return T("Compare with one device at a time. A reset can look like unplugging. Identical models share a label.",
-                        "逐个核对外设。设备重置也可能表现为断开。同型号设备共用标识。");
-            }
         }
         public static string Offset(long delta)
         {
@@ -121,6 +96,11 @@ namespace LastBlip
         {
             var result = new StringBuilder();
             result.AppendLine("LastBlip | " + ShareTitle(slice));
+            var brief = Describe(slice.View,slice.Center);
+            result.AppendLine(Detail(slice.View,slice.Center,true));
+            result.AppendLine(brief.Observation);
+            result.AppendLine(T("Next check · ","下一步排查 · ") + brief.Check);
+            result.AppendLine(brief.Limit);
             if (slice.Rhythm != null)
             {
                 result.AppendLine(Pattern(slice.Rhythm));
@@ -130,7 +110,6 @@ namespace LastBlip
             foreach (var e in slice.View.Events)
                 result.AppendLine((e == slice.Center ? "* " : "  ") + Offset(e.At - slice.Center.At) +
                     " | " + Lane(e.Lane) + " | " + Flow(e, true));
-            if (slice.View.Trimmed) result.AppendLine(T("Some events omitted.", "部分事件已省略。"));
             result.AppendLine(T("Names replaced. Timing alone cannot establish cause.",
                                 "名称已替换。时间接近不能证明因果。"));
             result.Append(slice.Code);

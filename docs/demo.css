@@ -346,6 +346,90 @@ footer a { flex-shrink:0 }
   .row { gap:4px }
   .axis { font-size:10px }
 }
+/* Keep the explanation and its source side by side with the same column
+   rhythm as the player. The dark lower surface is a simulation, not a watch. */
+.reading { padding:29px 0 31px; gap:0; grid-template-columns:minmax(0,1.59fr) minmax(378px,1fr) }
+.byline,.labHead,#profiles,#checks,#checks label { display:flex; align-items:center }
+.byline { gap:8px; font-size:14px; color:var(--blue); font-weight:650; margin-bottom:9px }
+.byline svg { width:17px; height:17px; stroke-width:1.8 }
+#summaryTime { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; font-weight:500 }
+#summaryTime::before { content:"/"; margin:0 10px 0 3px; color:var(--muted); opacity:.6 }
+#finding { font-size:clamp(24px,2.35vw,32px); font-variant-numeric:tabular-nums }
+.facts { padding-left:3px }
+.probe { padding:1px 0 0 27px; border-left:1px solid var(--line) }
+#suggest { margin-top:8px }
+#suggest svg { width:15px; height:15px }
+#caveat,#across { font-size:14px; color:var(--muted); margin-top:7px }
+#caveat:empty { display:none }
+.lab { border-top:1px solid var(--line); padding:31px 0 35px }
+.labHead { justify-content:space-between; gap:12px; margin-bottom:19px }
+#labNote { color:var(--muted); font-size:14px }
+#profiles { border-bottom:1px solid var(--line); gap:12px }
+#profiles button { color:var(--muted); position:relative; justify-content:center; padding:11px 16px 15px; font-size:15px; border-radius:6px 6px 0 0 }
+#profiles button:hover,#checks label:hover { background:var(--hover) }
+#profiles button[aria-pressed=true] { color:var(--blue) }
+#profiles button[aria-pressed=true]::after { content:""; position:absolute; inset:auto 0 -1px; height:3px; background:currentColor; border-radius:3px }
+.experiment { padding-top:23px; display:grid; grid-template-columns:minmax(0,1.59fr) minmax(378px,1fr) }
+.experiment > div:first-child { padding:5px 34px 0 3px }
+#setting { font-size:21px }
+#shareTrial { margin-top:10px }
+#trialFallback { color:var(--muted); font-size:14px }
+#guide { color:var(--copy); margin-block:7px 13px; font-size:15px; max-width:61ch; text-wrap:pretty }
+#checks { display:grid; grid-template-columns:1fr 1fr; gap:5px 14px; margin-inline:-6px 0 }
+#checks label { padding:5px 6px; cursor:pointer; gap:10px; min-height:38px; border-radius:6px; font-size:15px; font-weight:500 }
+#checks input { cursor:pointer; margin:0; width:17px; height:17px; accent-color:var(--blue); flex:none }
+.trial { background:#111e36; color:#f4f8ff; border-radius:14px; padding:21px 25px; position:relative }
+.trial small { color:#b5c6e1; font-weight:550 }
+#matchTitle { font-size:21px; font-weight:650; letter-spacing:-.02em; margin:3px 0 10px; font-variant-numeric:tabular-nums }
+#context { margin-top:10px; color:#b5c6e1; font-size:14px; line-height:1.55; text-wrap:pretty }
+#matches button { width:100%; gap:10px; justify-content:start; padding:7px 4px; min-height:38px; border-top:1px solid #2b4160; color:var(--event); font-size:14px }
+#matches button:hover { background:#233958 }
+#matches .blip { width:10px; height:10px }
+.hitTime { margin-left:auto; font-weight:500; font-variant-numeric:tabular-nums; color:#e0eafe }
+.jump { color:#bacce8 }
+@media(max-width:980px) {
+  #profiles { justify-content:space-between; gap:3px }
+  #profiles button { font-size:14px; padding-inline:7px }
+  .experiment { grid-template-columns:1.27fr 1fr }
+  #checks label { font-size:14px }
+  .experiment > div:first-child { padding-right:20px }
+}
+@media(max-width:850px) {
+  .experiment,.reading { grid-template-columns:minmax(0,1fr); gap:20px }
+  .reading { padding:24px 0 }
+  .experiment > div:first-child { padding:0 }
+  .probe { border-left:0; padding:0 }
+  .facts { padding-left:0 }
+  .lab { padding:24px 0 }
+  .labHead { flex-direction:column; align-items:flex-start; gap:6px }
+  #profiles { justify-content:flex-start; flex-wrap:wrap; gap:4px 5px; border:none }
+  #profiles button { border-radius:7px; border:1px solid var(--line); padding:9px 10px; font-size:14px }
+  #profiles button[aria-pressed=true] { background:var(--active); color:var(--selected); border-color:currentColor }
+  #profiles button[aria-pressed=true]::after { display:none }
+  #profiles svg { width:16px; height:16px }
+}
+@media(max-width:620px) {
+  #profiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #profiles button:first-child { grid-column:1/-1 }
+  #profiles button { font-size:13px; padding:9px 6px; gap:6px }
+  #checks { grid-template-columns:1fr; gap:1px; margin:0 }
+  #checks label { padding-left:0 }
+  .trial { padding:16px 19px }
+  #summaryTime { font-size:12px }
+  .reading > .facts,.install > :first-child { padding-right:0 }
+}
+@media(min-width:851px) and (max-height:860px) {
+  header { min-height:64px }
+  .hero { min-height:152px; padding:13px 0 27px }
+  .art { height:98%; width:32%; top:45% }
+  h1 { font-size:clamp(35px,3.6vw,48px) }
+  #intro { margin-top:9px; font-size:16px }
+  .choose { margin:13px 0 10px }
+  .scope,.log { padding-block:18px }
+  .reading { padding-top:20px }
+  .byline { margin-bottom:5px }
+  .reading p { margin-top:6px }
+}
 @media(prefers-color-scheme:dark) {
   :root {
     color-scheme:dark;

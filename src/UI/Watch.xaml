@@ -16,32 +16,38 @@
     </StackPanel>
 
     <Grid x:Name="Setup">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="23"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Border CornerRadius="12" Background="{DynamicResource PanelBrush}" Padding="24,18">
-            <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="325"/></Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="SetupTitle" Margin="0,0,0,7" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="SetupDescription" TextWrapping="Wrap" Margin="0,0,24,0" LineHeight="21" Foreground="{DynamicResource MutedBrush}"/>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="20"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel>
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock x:Name="ProfileState" DockPanel.Dock="Right" Style="{DynamicResource minorTitle}"/>
+                <TextBlock x:Name="SetupTitle" FontWeight="SemiBold" FontSize="17"/>
+            </DockPanel>
+            <Border Background="#111E36" CornerRadius="12" Padding="13,12,13,12">
+                <StackPanel>
+                    <UniformGrid x:Name="ProfileRow" Columns="5" Rows="1" Height="39">
+                        <Button x:Name="General" Padding="2,6" Margin="1,0"/>
+                        <Button x:Name="Game" Padding="2,6" Margin="1,0"/>
+                        <Button x:Name="Chime" Padding="2,6" Margin="1,0"/>
+                        <Button x:Name="Usb" Padding="2,6" Margin="1,0"/>
+                        <Button x:Name="Headset" Padding="2,6" Margin="1,0"/>
+                    </UniformGrid>
+                    <Border BorderBrush="#2B4265" BorderThickness="0,1,0,0" Margin="4,10,4,0" Padding="6,10,4,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="SetupDescription" VerticalAlignment="Center" Foreground="#E1EBFC" LineHeight="21"
+                                Margin="0,0,14,0" TextWrapping="Wrap" FontSize="14"/>
+                            <Grid Grid.Column="1">
+                                <TextBlock x:Name="SetupExample" VerticalAlignment="Top" Foreground="#A9BEDB" FontSize="12" TextAlignment="Center"/>
+                                <Grid Margin="0,20,0,0" Height="46">
+                                    <Border Height="1.5" Background="#47638B" Margin="24,0,24,25"/>
+                                    <UniformGrid x:Name="Diagram" Rows="1"/>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
                 </StackPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="SetupExample" FontSize="12.5" TextAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                    <Grid Margin="10,7,10,7" Height="33">
-                        <Border Height="1.4" Background="{DynamicResource ScrollBrush}" Margin="14,0"/>
-                        <UniformGrid Rows="1" Columns="7">
-                            <Border BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource CanvasBrush}" BorderThickness="2" Width="11" Height="11" CornerRadius="6"/>
-                            <TextBlock Text="10:00" FontSize="13" VerticalAlignment="Center" TextAlignment="Center" Background="{DynamicResource PanelBrush}"/>
-                            <Border BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource CanvasBrush}" BorderThickness="2" Width="11" Height="11" CornerRadius="6"/>
-                            <TextBlock Text="9:59" FontSize="13" VerticalAlignment="Center" TextAlignment="Center" Background="{DynamicResource PanelBrush}"/>
-                            <Border BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource CanvasBrush}" BorderThickness="2" Width="11" Height="11" CornerRadius="6"/>
-                            <TextBlock Text="10:01" FontSize="13" VerticalAlignment="Center" TextAlignment="Center" Background="{DynamicResource PanelBrush}"/>
-                            <Border Background="{DynamicResource ActionBrush}" Width="13" Height="13" CornerRadius="7"/>
-                        </UniformGrid>
-                    </Grid>
-                    <TextBlock x:Name="ExampleResult" TextAlignment="Center" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+            </Border>
+        </StackPanel>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="56*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="44*"/></Grid.ColumnDefinitions>
             <DockPanel Margin="0,1,24,2">
@@ -155,7 +161,7 @@
                         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                             <StackPanel Margin="6,0,6,0">
                                 <TextBlock x:Name="Suggestion" Style="{DynamicResource subTitle}" Margin="0,0,0,8"/>
-                                <TextBlock x:Name="Advice" Style="{DynamicResource quiet}"/>
+                                <TextBlock x:Name="Advice" Foreground="{DynamicResource InkBrush}" LineHeight="21" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="Caution" Style="{DynamicResource quiet}" Margin="0,7,0,0"/>
                             </StackPanel>
                         </ScrollViewer>

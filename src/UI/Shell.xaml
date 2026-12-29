@@ -398,12 +398,18 @@
             </DockPanel>
             <Border Grid.Column="1" Background="{DynamicResource LineBrush}" Margin="0,3,0,1"/>
             <DockPanel Grid.Column="2" Margin="23,0,0,0">
-                <DockPanel DockPanel.Dock="Top" Height="39" Margin="0,0,0,9">
+                <DockPanel DockPanel.Dock="Top" Height="39" Margin="0,0,0,13" LastChildFill="False">
                     <Button DockPanel.Dock="Right" x:Name="Share" Style="{StaticResource outline}" Padding="11,7" VerticalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="EmptyHeading" Orientation="Horizontal" VerticalAlignment="Center">
                         <ContentControl x:Name="DetailIcon" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBlock x:Name="Inspector" Style="{StaticResource subTitle}"/>
                     </StackPanel>
+                    <Border x:Name="ReadModes" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="AutoBrief" Style="{StaticResource switch}" Padding="9,3" FontSize="13"/>
+                            <Button x:Name="EvidenceTab" Style="{StaticResource switch}" Padding="9,3" FontSize="13"/>
+                        </StackPanel>
+                    </Border>
                 </DockPanel>
                 <ScrollViewer x:Name="DetailsScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel Margin="0,0,7,3">
@@ -412,9 +418,23 @@
                             Margin="0,5,0,0" FontSize="14" LineHeight="21"/>
                         <TextBlock x:Name="SpacingNote" Visibility="Collapsed" TextWrapping="Wrap" FontSize="13"
                             Margin="0,9,0,0" LineHeight="19" Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock x:Name="Around" Margin="0,18,0,5" Style="{StaticResource minorTitle}"/>
-                        <StackPanel x:Name="Near"/>
-                        <Border Margin="0,14,0,0" Background="{DynamicResource PanelBrush}" Padding="12,10" CornerRadius="8">
+                        <StackPanel x:Name="Reading" Margin="0,12,0,0">
+                            <TextBlock x:Name="Observation" TextWrapping="Wrap" LineHeight="22" FontSize="14.5"/>
+                            <Border Margin="0,11,0,0" Padding="0,9,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="UsePreset" Padding="5,3" DockPanel.Dock="Right" Foreground="{DynamicResource AccentBrush}" FontSize="13"/>
+                                        <TextBlock x:Name="FollowLabel" Style="{StaticResource minorTitle}"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="NextStep" Margin="0,4,0,0" LineHeight="21" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel x:Name="Sources">
+                            <TextBlock x:Name="Around" Margin="0,13,0,5" Style="{StaticResource minorTitle}" TextWrapping="Wrap"/>
+                            <StackPanel x:Name="Near"/>
+                        </StackPanel>
+                        <Border Margin="0,11,0,0" Background="{DynamicResource PanelBrush}" Padding="11,8" CornerRadius="8">
                             <DockPanel>
                                 <ContentControl x:Name="HintIcon" VerticalAlignment="Top" Margin="0,2,9,0"/>
                                 <TextBlock x:Name="Hint" Style="{StaticResource quiet}"/>

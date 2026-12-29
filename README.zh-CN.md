@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>刚才是哪个窗口闪了一下？</strong><br>
-  在 Windows 上查找切走的应用，按触发时刻对照多次异常。
+  自动摘要帮你回看 Windows 最近一分钟的变化。选好场景，留住下一次异常。
 </p>
 
 <p align="center">
@@ -24,15 +24,15 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/3">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/0">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-zh.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/compare-zh.svg" width="100%" alt="四次虚构的切窗。音频输出两次在切回前变化，一次在切回后变化，第四段未见变化。点此对照四段。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/brief-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/brief-zh.svg" width="100%" alt="虚构事件。应用 A 切到 B，420 毫秒后切回。切回前 740 毫秒，系统声音电平升高。点此回放。">
     </picture>
   </a>
 </p>
 
-每次切回游戏，声音也跟着变了吗？[点开第三段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)，紫色菱形出现在蓝色方块之后，晚了 **460 毫秒**。[第四段](https://a842869143-source.github.io/lastblip/#zh/repeat)同样切了窗，却没记录到输出变化。这些虚构记录可以帮你找出差别，不能单凭先后认定原因。
+**这四秒发生了什么？** 选中切回时刻，摘要显示系统声音电平在[**740 毫秒前**](https://a842869143-source.github.io/lastblip/#zh/switch/0)升高。选中切出时刻，同一条电平记录与它只差[**320 毫秒**](https://a842869143-source.github.io/lastblip/#zh/switch/-420)。打开[「事件依据」](docs/images/evidence-zh.png)就能逐条核对。仅凭先后顺序无法认定原因。
 
 ## 下次再闪，怎么抓住它？
 
@@ -45,25 +45,45 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=040">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=040">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=040">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=040" width="100%" alt="Windows 版演示。放大到切窗前后两秒，比较四次捕获，再分享选中的片段和间隔。">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=050">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=050">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=050">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=050" width="100%" alt="Windows 版演示。从自动摘要打开场景预设，预览并对照四次切窗，再分享一段脱敏记录。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.4.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub>Windows v0.5.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
 
-## 总是来不及按快捷键？
+## 来不及按快捷键时，先选一个场景
 
-打开[**重复观察**](docs/images/watch-zh.png)，选好触发条件，点“观察 1 小时”。同组有两段后，[对齐对照](docs/images/repeats-zh.png)把每次触发放在零点。点一条轨道，看每段最接近零点的额外变化。点一行，再选[单段详情](docs/images/individual-zh.png)，可以查看所有保留的事件和捕获间隔。
+打开[**重复观察**](docs/images/watch-zh.png)，或在摘要里点「查看场景预设」。触发条件可以改。点「预览示例」先看虚构数据，点「观察 1 小时」才开始自动留片段。
 
-- [**每隔十分钟，窗口就闪一下。**](https://a842869143-source.github.io/lastblip/#zh/repeat) 看每次出现的前台应用是否相同。如果游戏切出去就没再回来，在焦点设置里[选中游戏名](docs/images/target-zh.png)，单次切出也能捕获。
-- [**耳机没声了，声音跑到外放。**](https://a842869143-source.github.io/lastblip/#zh/usb/360) 这个示例里，USB 断开 360 毫秒后，默认输出才改变。记得也检查游戏里选的输出设备。
-- [**听到提示音，却没看到通知。**](https://a842869143-source.github.io/lastblip/#zh/sound) 看看当时哪个应用的播放电平升高。单看电平，还无法确定你听到的声音来自哪里。
+| 试用场景 | 哪些变化能触发 | 值得核对的细节 |
+| --- | --- | --- |
+| [游戏被切出](https://a842869143-source.github.io/lastblip/#zh/switch) | 2 秒内切出又切回 | 切走后一直没回来，可以[指定游戏名](docs/images/target-zh.png)，单次切出就能捕获。 |
+| [莫名提示音](https://a842869143-source.github.io/lastblip/#zh/sound) | 播放电平升高 | 在音量混合器里核对应用。静音时电平也可能变化。 |
+| [USB 反复断开](https://a842869143-source.github.io/lastblip/#zh/usb/0?on=usb) | USB 断开 | 看看是否有相同标识的设备接入。设备重置也可能显示为断开。 |
+| [耳机突然无声](https://a842869143-source.github.io/lastblip/#zh/usb/360) | 默认输出改变或 USB 断开 | 核对应用实际使用的设备，可能与系统默认输出不同。 |
+
+拿[同一段耳机记录](https://a842869143-source.github.io/lastblip/#zh/usb)试试。「USB 反复断开」只命中一次。换成[「耳机突然无声」](docs/images/preset-headset-zh.png)，还能抓到 **360 毫秒后**的输出变化。在线演示只用虚构记录。点「复制条件链接」，别人可以看到相同的示例、时刻和勾选项。
+
+## 每次都这样吗？
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/3">
+    <picture>
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/compare-zh.svg" width="100%" alt="四次虚构的切窗。音频输出两次在切回前变化，一次在切回后变化，第四段未见变化。点此对照四段。">
+    </picture>
+  </a>
+</p>
+
+每次切回游戏，声音也跟着变了吗？[点开第三段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)，紫色菱形出现在蓝色方块之后，晚了 **460 毫秒**。[第四段](https://a842869143-source.github.io/lastblip/#zh/repeat)同样切了窗，却没记录到输出变化。这些虚构记录可以帮你找出差别，不能单凭先后认定原因。
+
+同组有两段后，[「对齐对照」](docs/images/repeats-zh.png)会把触发时刻放在零点。分组摘要只统计每段中所选轨道上最近的一次额外变化，也会统计有几段没看到变化。[「单段详情」](docs/images/individual-zh.png)可以查看单次记录和捕获间隔。
 
 ## 只分享选中的一段
 
-点“脱敏分享”或“分享这一段”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
+点“脱敏分享”或“分享这一段”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。摘要只按这段脱敏记录重新生成。「预览复制的文字」能查看完整报告和回放码。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
 
 <p align="center">
   <a href="docs/images/timing-zh.png">

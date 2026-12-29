@@ -56,7 +56,12 @@ namespace LastBlip
                 var box=Child<CheckBox>(share);
                 Check(box!=null && box.IsChecked==true,"sharing has spacing opt out");
                 Check(Child<TextBox>(share).Text==sample.Code,"share code in preview");
+                Press(share,w.T("Preview copied text","预览复制的文字"));
+                Check(Child<TextBox>(share).Text==w.Summary(sample),"full masked summary matches clipboard");
                 box.IsChecked=false;
+                share.UpdateLayout();
+                Check(Child<TextBox>(share).Text==w.Summary(sample.WithSpacing(null)),"no gaps after opt out");
+                Press(share,w.T("Show image preview","预览图片"));
                 share.UpdateLayout();
                 Check(Child<TextBox>(share).Text==sample.WithSpacing(null).Code,"LB1 in preview");
                 box.IsChecked=true;

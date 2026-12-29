@@ -171,8 +171,19 @@ namespace LastBlip
                     Check(slice.View.Events.Length <= 9 && !slice.Code.Contains("private") &&
                         slice.View.Events.All(e=>Math.Abs(e.At - slice.Center.At)<=2000), "bounded private clip");
                     Check(Slice.Create(slice.View,slice.Center,slice.Demo).Code == slice.Code, "canonical re-encode");
+                    string facts = "";
+                    foreach (bool zh in new []{false,true})
+                    {
+                        var words = new Words(zh);
+                        var brief = words.Describe(slice.View,slice.Center);
+                        facts += "\t"+brief.Observation+"\t"+brief.Check+"\t"+brief.Limit;
+                        Slice pasted;
+                        string summary = words.Summary(slice);
+                        Check(!summary.Contains("private") && Slice.TryPaste(summary,out pasted) && pasted.Code == slice.Code,
+                            "recomputed masked report round trip");
+                    }
                     records.Add(slice.Code + "\t" + slice.View.Events.Length + "\t" +
-                        (trip == null ? "none" : trip.Duration.ToString(CultureInfo.InvariantCulture)));
+                        (trip == null ? "none" : trip.Duration.ToString(CultureInfo.InvariantCulture)) + facts);
                 }
             }
             finally { System.Threading.Thread.CurrentThread.CurrentCulture = before; }

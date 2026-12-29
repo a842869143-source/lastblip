@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Replay four seconds or line up four Windows interruptions. Compare focus, sound, output and USB changes in fictional examples.">
+  <meta name="description" content="Inspect a Windows interruption in four seconds. Read the local summary and test scenario presets on fictional events.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Line up four focus returns or replay one moment. Try four fictional cases in your browser.">
+  <meta property="og:description" content="Read an event summary or test a preset on four fictional Windows cases. No installation needed.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -18,6 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/pulse.svg" type="image/svg+xml">
   <link rel="stylesheet" href="demo.css">
+  <script src="brief.js" defer></script>
   <script src="demo.js" defer></script>
 </head>
 <body>
@@ -36,7 +37,7 @@
     <div class="hero wrap">
       <div class="art" aria-hidden="true"></div>
       <h1 id="headline">Which app took focus?</h1>
-      <p id="intro">Step through four seconds on Windows. Watch the blue track as App B comes forward and App A returns.</p>
+      <p id="intro">Select a mark to read its summary. Then try a preset to see what Windows would catch.</p>
     </div>
   </div>
   <main class="wrap">
@@ -101,14 +102,47 @@
     </section>
     <div id="fallback" hidden><label for="address" id="fallbackText"></label><input type="text" readonly id="address"></div>
     <span class="sr" id="notice" role="status"></span>
-    <section class="reading">
-      <div>
+    <section class="reading" aria-labelledby="summaryHead">
+      <div class="facts">
+        <div class="byline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h4"/></svg>
+          <span id="summaryHead">Auto summary</span>
+          <span id="summaryTime"></span>
+        </div>
         <h2 id="finding"></h2>
         <p id="observed"></p>
+        <p id="across" hidden></p>
       </div>
-      <div>
+      <div class="probe">
         <h3 id="testTitle">What to check next</h3>
         <p id="probe"></p>
+        <p id="caveat"></p>
+        <button type="button" id="suggest" class="text">
+          <span id="tryPreset">Try this preset</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </section>
+    <section class="lab" aria-labelledby="labTitle">
+      <div class="labHead">
+        <h2 id="labTitle">Which events would trigger a clip?</h2>
+        <span id="labNote"></span>
+      </div>
+      <div id="profiles" role="group"></div>
+      <div class="experiment">
+        <div>
+          <h3 id="setting"></h3>
+          <p id="guide"></p>
+          <div id="checks" role="group"></div>
+          <button type="button" class="text" id="shareTrial"></button>
+          <div id="trialFallback" hidden><label for="trialLink" id="trialLabel"></label><input type="text" readonly id="trialLink"></div>
+        </div>
+        <div class="trial">
+          <small id="testing"></small>
+          <div id="matchTitle" role="status"></div>
+          <div id="matches"></div>
+          <p id="context"></p>
+        </div>
       </div>
     </section>
     <section class="install">

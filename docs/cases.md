@@ -4,6 +4,8 @@
 
 These are **public reports from Windows users** paired with **fictional LastBlip examples**. The posts describe the original symptoms. The examples illustrate what you could look for on your own PC. None of the authors supplied telemetry or endorsed LastBlip.
 
+Open **Summary** to see an observation and a check you can try. Use **Evidence** to verify the relative times. **View preset** opens a form and leaves the decision to start the watch to you.
+
 ## A window flashes every ten minutes
 
 A [Windows Help user](https://www.reddit.com/r/WindowsHelp/comments/pqp3rf/conhost_takes_window_focus/) saw a console flash too quickly to read. Another [Windows user](https://www.reddit.com/r/techsupport/comments/vbe8tv/windows_11_active_window_losing_focus_periodically/) described very short losses with inconsistent spacing.
@@ -18,7 +20,7 @@ In the online demo, [clip 3](https://a842869143-source.github.io/lastblip/#en/re
 
 The gaps in this code are close to ten minutes. The shared clip shows App A → App B → App A in 420 ms. You have one excerpt and three intervals. The names and contents of the other three clips remain on the original PC.
 
-**Check next.** Start **Repeats → Focus → Quick returns within 2 s**. Keep your usual app in front and avoid switching manually around the expected time. Use Ctrl+F on the timeline to find both ends of a switch by app name. In **Compare**, pick a track and look for a clip that breaks the pattern. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
+**Check next.** Open **Repeats → Game loses focus**, then start the watch. Keep your usual app in front and avoid switching manually around the expected time. Use Ctrl+F on the timeline to find both ends of a switch by app name. In **Compare**, pick a track and look for a clip that breaks the pattern. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
 
 ## A game stays minimized
 
@@ -26,7 +28,7 @@ A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/281
 
 **Why the default can miss it.** The normal trigger waits for a quick return. A one-way departure never completes that pair.
 
-**Check next.** Open LastBlip normally. Switch to the game and back. In Repeats, open the **Focus** menu, pick [**Any switch away from** the game](images/target-en.png) and start the watch. Hide LastBlip, return to the game and see which process came forward. If the game isn't listed, try the manual hotkey. Protected windows and changes inside one process can be invisible.
+**Check next.** Open LastBlip normally. Switch to the game and back. In Repeats, choose **Game loses focus**, open the **Focus** menu, pick [**Any switch away from** the game](images/target-en.png) and start the watch. Hide LastBlip, return to the game and see which process came forward. If the game isn't listed, try the manual hotkey. Protected windows and changes inside one process can be invisible.
 
 ## The headset cuts out and audio moves to the speakers
 
@@ -42,7 +44,7 @@ LB22:692.503:LB1DN0/0K-A/360OAB/1450J-A
 
 In [this synthetic clip](images/disconnect-en.png), a USB interface disappears, the default output changes 360 ms later and a matching model reappears after 1.45 seconds. USB A and Output A use separate label sets.
 
-**Check next.** Look at the selected output in the app and in Windows. Compare several clips. Does the route change every time? If it doesn't, keep that observation. The sound could come from a different device. Avoid unplugging storage devices during transfers.
+**Check next.** Try [**Headset cuts out**](images/preset-headset-en.png) to catch either a USB removal or an output switch. Compare with **USB drops** for removals alone. Check the [app volume and output in Windows](https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows). Compare several clips. Does the route change every time? If it doesn't, keep that observation. The sound could come from a different device. Avoid unplugging storage devices during transfers.
 
 ## A chime has no visible notification
 
@@ -56,7 +58,7 @@ LB23:38.82.144:LB1DN0/0P-A
 
 The gaps vary from 38 to 144 seconds. Four captures alone don't establish a period.
 
-**Check next.** Opt in to **Playback level rises**. Check the named session in Volume mixer. If appropriate, temporarily mute one candidate inside its own settings, repeat the task and restore the setting. Record whether you still hear the sound. A meter may still move while muted. A missed peak or a stream on another output can leave this track empty.
+**Check next.** Choose **Mystery chime** to enable **Playback level rises**. Check the named session in Volume mixer. If appropriate, temporarily mute one candidate inside its own settings, repeat the task and restore the setting. Record whether you still hear the sound. A meter may still move while muted. A missed peak or a stream on another output can leave this track empty.
 
 ---
 

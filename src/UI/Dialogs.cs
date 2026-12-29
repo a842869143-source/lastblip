@@ -83,15 +83,35 @@ namespace LastBlip
         internal Border ShareView(Slice slice)
         {
             var page = new StackPanel {Width=ShareCard.Width+2};
-            var preview = new Border {Child=ShareCard.Compose(slice,w,true),BorderBrush=Colors.Line,BorderThickness=new Thickness(1)};
+            var preview = new Border {BorderBrush=Colors.Line,BorderThickness=new Thickness(1)};
+            var toggle = new Button { Padding=new Thickness(10,5,10,5), Foreground=Colors.Accent,
+                HorizontalAlignment=HorizontalAlignment.Left, Margin=new Thickness(0,0,0,8) };
+            bool textMode=false;
+            Action updatePreview=delegate
+            {
+                Icons.Label(toggle,textMode ? T("Show image preview","预览图片") : T("Preview copied text","预览复制的文字"),
+                    textMode ? "photo" : "document",16);
+                if (textMode)
+                {
+                    var field=new TextBox { IsReadOnly=true, Text=w.Summary(slice), TextWrapping=TextWrapping.Wrap,
+                        FontSize=14, Width=ShareCard.Width, Padding=new Thickness(18,14,18,14),
+                        Background=Colors.Canvas, Foreground=Colors.Ink, BorderThickness=new Thickness(0) };
+                    System.Windows.Automation.AutomationProperties.SetName(field,T("Text to copy","将复制的文字"));
+                    preview.Child=field;
+                }
+                else preview.Child=ShareCard.Compose(slice,w,true);
+            };
+            page.Children.Add(toggle);
+            updatePreview();
             var scroller = new ScrollViewer {Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
-                MaxHeight=Math.Max(260,SystemParameters.WorkArea.Height-295),Focusable=false};
+                MaxHeight=Math.Max(260,SystemParameters.WorkArea.Height-340),Focusable=false};
             // Keep the complete preview at a readable size with the actions in reach.
-            if (ShareCard.Height(slice)+2>scroller.MaxHeight)
+            if (ShareCard.Height(slice,w)+2>scroller.MaxHeight)
                 page.Width+=SystemParameters.VerticalScrollBarWidth;
             preview.HorizontalAlignment=HorizontalAlignment.Left;
             page.Children.Add(scroller);
+            toggle.Click+=delegate { textMode=!textMode; updatePreview(); scroller.ScrollToHome(); };
             string explanation=T("Up to 9 events within ±2 s. Copied text includes the code. Nothing is sent automatically.",
                 "仅分享前后各 2 秒内的最多 9 条事件。文字包含回放码，不会自动发送。");
             var status=Note(explanation);
@@ -103,7 +123,8 @@ namespace LastBlip
                 RoutedEventHandler change=delegate
                 {
                     slice=include.IsChecked==true ? original : original.WithSpacing(null);
-                    preview.Child=ShareCard.Compose(slice,w,true);
+                    updatePreview();
+                    scroller.ScrollToHome();
                     status.Text=slice.Rhythm==null ? T("Single clip only. This LB1 code works with LastBlip v0.1.",
                         "仅保留选中的片段。此 LB1 回放码可用于 LastBlip v0.1。") : explanation;
                     status.Foreground=Colors.Muted;
@@ -220,7 +241,11 @@ namespace LastBlip
                 "点选标记或记录即可固定片段，切到「前后 2 秒」可看清时间差。焦点轨道的色带连接相邻且匹配的切换。返回实时会释放固定片段。")));
             text.Children.Add(Note(T("Ctrl+F searches the current view for an app, device, event or alias. Enter and Shift+Enter move through matches. In live view Enter first pins the minute. Esc clears. The query is never shared. A shared clip can include nearby events hidden by the search.",
                 "按 Ctrl+F 搜索当前视图中的应用、设备、事件或代号。Enter 和 Shift+Enter 切换结果。实时状态下首次按 Enter 固定这一分钟。Esc 清除。搜索词不会被分享，附近被筛掉的事件仍可能出现在分享片段中。")));
+            text.Children.Add(Note(T("Summary uses local rules on the selected event. Evidence includes nearby tracks, even when filtered. Sharing recalculates the summary from the masked clip alone. Check Preview copied text first.",
+                "自动摘要按本机规则生成。「事件依据」包含附近其他轨道，即使已被筛掉。分享时只用替换名称后的片段重新计算，可先点「预览复制的文字」。")));
             text.Children.Add(Note(T("Catch repeats","来不及按快捷键时"),true));
+            text.Children.Add(Note(T("Choose a symptom in Repeats, adjust triggers, then start the watch explicitly. Preview example uses fictional events. If a game stays minimized, select it from recent apps in Focus.",
+                "在「重复观察」选择场景，调整触发条件，再点「观察 1 小时」。「预览示例」只用虚构事件。如果游戏切走后一直没回来，在焦点菜单里选择最近用过的游戏。")));
             text.Children.Add(Note(T("Repeats can save clips from all four tracks within ±2 seconds of a trigger for an hour. Up to 12 groups of 8 clips expire one hour after stopping. Sleep stops the watch. Clear or pause to remove the clips and your pin.",
                 "重复观察会在一小时内保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
             text.Children.Add(Note(T("Compare aligns each trigger at zero. Select a track to see its nearest extra event per clip. The trigger and its required departure are excluded. * means partial data. A missing mark only describes the saved events. Select One clip for all retained events and gaps.",

@@ -78,13 +78,14 @@ namespace LastBlip
             for (int i = 0; i < checks.Length; ++i)
             {
                 var box = new CheckBox { IsChecked = (Triggers.Usual & flags[i]) != 0,
-                    Padding = new Thickness(6,0,0,0), Height = 42, FontSize = 14,
+                    Padding = new Thickness(6,0,0,0), Height = 38, FontSize = 14,
                     Foreground = Art.Ink, VerticalContentAlignment = VerticalAlignment.Center };
                 RoutedEventHandler changed = delegate
                 {
                     B("Start").IsEnabled = Options != Triggers.None;
                     focusMode.IsEnabled = checks[0].IsChecked == true;
                     if (!focusMode.IsEnabled) focusMode.SelectedIndex = 0;
+                    UpdatePreset();
                 };
                 box.Checked += changed;
                 box.Unchecked += changed;
@@ -99,6 +100,8 @@ namespace LastBlip
                 }
                 else slots.Children.Add(box);
             }
+            BindPresets();
+            focusMode.SelectionChanged += delegate { UpdatePreset(); };
             focusMode.DropDownOpened += delegate { FillSources(true); };
             focusMode.DropDownClosed += delegate
             {
@@ -165,25 +168,20 @@ namespace LastBlip
 
         private void Setup()
         {
-            Text("SetupTitle").Text = T("Catch brief interruptions", "自动留住一闪而过的变化");
-            Text("SetupDescription").Text = T("Pick a trigger for the next hour. Compare clips at the same moment and check the gaps between captures.",
-                "选择触发条件，接下来一小时内自动保留短片段。对齐同类片段，查看前后变化和每次捕获的间隔。");
-            Text("SetupExample").Text = T("Example gaps  ·  minutes and seconds", "示例间隔  ·  分钟和秒");
-            Text("ExampleResult").Text = T("4 focus returns · about 10 min apart", "4 次焦点切回 · 间隔约 10 分钟");
-            Text("TriggerPrompt").Text = T("What should start a clip?", "哪些变化会触发捕捉？");
+            Text("SetupTitle").Text = T("What did you notice?", "遇到了什么情况？");
+            Text("TriggerPrompt").Text = T("Capture a clip when…", "触发条件");
             for (int i = 0; i < checks.Length; ++i) checks[i].Content = TriggerName(flags[i]);
             checks[0].Content = w.Lane(Track.Focus);
             AutomationProperties.SetName(focusMode,T("Focus trigger", "焦点触发条件"));
             focusMode.ToolTip = T("Pick a recent app to catch a switch even if focus never returns.",
                 "选择最近用过的应用，切走后即使不切回也能捕获。");
-            Text("FocusHelp").Text = running ? T("Stays minimized? Pick a recent app in the Focus menu.",
-                "切走后没回来？可在焦点下拉框中选择最近用过的应用。") : "";
             FillSources(false);
+            UpdatePreset();
             Text("Consent").Text = (running ? "" : T("Starts live monitoring. ", "同时开启实时观察。")) +
                 T("Each clip can include changes on all four tracks, up to 2 seconds before and after the trigger.",
                   "每段可能包含所有四条轨道的变化，范围为触发前后各 2 秒。");
             Icons.Label(B("Start"),T("Watch for 1 hour","观察 1 小时"),"clock",16);
-            Icons.Label(B("Examples"),T("Try examples","试试示例"),"demo",16);
+            Icons.Label(B("Examples"),T("Preview example","预览示例"),"demo",16);
             Text("PrivacyTitle").Text = T("What stays on this PC", "本机会保留什么？");
             Text("ScopeTitle").Text = T("Event details only", "仅保留事件信息");
             Text("Scope").Text = T("Local clips show app and device names. No screenshots, audio recordings or keystrokes.",
@@ -253,7 +251,8 @@ namespace LastBlip
                 T("Timing is a clue. It cannot identify the cause.", "时间和间隔只能提供线索，无法确定原因。");
             if (!watch.Groups.Contains(group))
             {
-                group = watch.Ordered()[0];
+                group = demo ? watch.Ordered().FirstOrDefault(g=>g.Latest.Mark.Kind == Presets.Example(watch.Options)) : null;
+                if (group == null) group = watch.Ordered()[0];
                 associated = null;
             }
             if (!group.Clips.Contains(clip)) clip = group.Latest;
@@ -415,12 +414,15 @@ namespace LastBlip
                 rows.Children.Add(Dashboard.EventLine(w,e,clip.Mark.At,false,e==clip.Mark,colors));
             if (comparison!=null)
             {
-                Text("Suggestion").Text=T("Across these clips","这组片段的差异");
-                Text("Advice").Text=w.TimingSummary(comparison) + " " +
-                    (comparison.Partial>0 ? T("* Partial clips can miss events.","* 片段不完整，可能遗漏事件。") :
-                     T("The closest extra event on this track counts once per clip.","每段只统计这条轨道上离触发最近的一次额外变化。"));
+                Text("Suggestion").Text=T("Group summary","分组摘要");
+                Text("Advice").Text=w.Across(group,comparison);
             }
-            else Text("Advice").Text=w.Advice(group,clip);
+            else
+            {
+                Text("Suggestion").Text=T("Clip summary","片段摘要");
+                var brief=w.Describe(clip.Context,clip.Mark);
+                Text("Advice").Text=brief.Observation+w.T(" ","")+brief.Check;
+            }
             Get<ScrollViewer>("Excerpt").ScrollToHome();
         }
     }

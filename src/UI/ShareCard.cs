@@ -14,9 +14,23 @@ namespace LastBlip
         public const int Width = 600;
         private const int LineLength = 64, Row = 36, RhythmHeight = 98;
         private static int Lines(Slice slice) { return 1 + (slice.Code.Length-1) / LineLength; }
-        public static int Height(Slice slice)
+        private static TextBlock Observation(Slice slice,Words w)
         {
-            return 104 + (slice.Rhythm==null ? 0 : RhythmHeight) + slice.View.Events.Length*Row
+            var t = Text(w.Describe(slice.View,slice.Center).Observation,14,Art.Muted);
+            t.Margin=new Thickness(24,0,24,10);
+            t.Width=Width-48;
+            t.FontFamily=new FontFamily("Segoe UI, Microsoft YaHei UI");
+            t.TextWrapping=TextWrapping.Wrap;
+            t.LineHeight=21;
+            t.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;
+            TextOptions.SetTextFormattingMode(t,TextFormattingMode.Display);
+            return t;
+        }
+        public static int Height(Slice slice,Words w)
+        {
+            var fact = Observation(slice,w);
+            fact.Measure(new Size(Width,double.PositiveInfinity));
+            return 104 + (int)Math.Ceiling(fact.DesiredSize.Height) + (slice.Rhythm==null ? 0 : RhythmHeight) + slice.View.Events.Length*Row
                 + 24 + 44 + Lines(slice)*20 + 62;
         }
         private static TextBlock Text(string value, double size, Brush color, bool bold = false)
@@ -131,10 +145,11 @@ namespace LastBlip
 
         public static Grid Compose(Slice slice,Words w,bool selectable = false)
         {
-            var card=new Grid {Width=Width,Height=Height(slice),Background=Brushes.White,UseLayoutRounding=true};
+            var card=new Grid {Width=Width,Height=Height(slice,w),Background=Brushes.White,UseLayoutRounding=true};
             System.Windows.Documents.TextElement.SetFontFamily(card,new FontFamily("Segoe UI, Microsoft YaHei UI"));
             var page=new StackPanel();
             page.Children.Add(Header(slice,w));
+            page.Children.Add(Observation(slice,w));
             if (slice.Rhythm!=null) page.Children.Add(Rhythm(slice.Rhythm,w));
             var rows=new StackPanel {Margin=new Thickness(14,10,14,14)};
             foreach (var e in slice.View.Events) rows.Children.Add(Event(e,slice.Center,w));
@@ -151,7 +166,7 @@ namespace LastBlip
         }
         public static BitmapSource ImageOf(Slice slice,Words w)
         {
-            return Art.Render(Compose(slice,w),Width,Height(slice),2);
+            return Art.Render(Compose(slice,w),Width,Height(slice,w),2);
         }
     }
 }

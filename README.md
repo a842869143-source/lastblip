@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Which window just flashed?</strong><br>
-  Search the last minute on Windows. Line up repeat interruptions to see what changed.
+  Get an automatic summary of the last minute on Windows. Pick a preset to catch the next interruption.
 </p>
 
 <p align="center">
@@ -24,15 +24,15 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/3">
+  <a href="https://a842869143-source.github.io/lastblip/#en/switch/0">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-en.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/compare-en.svg" width="100%" alt="Compare four fictional focus returns. Audio output changed twice before the return and once after it. No change was recorded in the fourth clip.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/brief-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/brief-en.svg" width="100%" alt="Fictional switch from App A to App B and back in 420 ms. The system sounds meter rose 740 ms before the return. Open the replay.">
     </picture>
   </a>
 </p>
 
-Did the audio output change every time the game lost focus? In [clip 3](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), the purple diamond lands **460 ms after** the game came back. [Clip 4](https://a842869143-source.github.io/lastblip/#en/repeat) shows another switch with no output change. These fictional examples illustrate a difference you can check on your PC.
+**What happened in those four seconds?** Select the return. The system sounds meter rose [**740 ms earlier**](https://a842869143-source.github.io/lastblip/#en/switch/0). Select the departure and that same rise was [**320 ms earlier**](https://a842869143-source.github.io/lastblip/#en/switch/-420). Open [Evidence](docs/images/evidence-en.png) to check the order. Timing alone cannot identify the cause.
 
 ## Catch the next one
 
@@ -45,25 +45,45 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=040">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=040">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=040">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=040" width="100%" alt="Windows demo. Zoom in on a switch, compare four captures and share one clip with its intervals.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=050">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=050">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=050">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=050" width="100%" alt="Windows demo. Open a preset from the summary, preview repeated switches and share one masked clip.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.4.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Windows v0.5.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
-## Too quick to catch?
+## Pick a symptom before it happens
 
-Open [**Repeats**](docs/images/watch-en.png), choose a trigger and select **Watch for 1 hour**. Once a group has two clips, [Compare](docs/images/repeats-en.png) lines up their triggers at zero. Pick a track to see the closest extra event in each clip. Select a row and choose [One clip](docs/images/individual-en.png) to inspect its events and the gaps between captures.
+Open [**Repeats**](docs/images/watch-en.png), or choose **View preset** in a summary. Edit the triggers, then choose **Preview example** for fictional data or **Watch for 1 hour** on your PC.
 
-- [**A window flashes every ten minutes.**](https://a842869143-source.github.io/lastblip/#en/repeat) Look for the same app across captures. If the game stays minimized, [pick it by name](docs/images/target-en.png) to catch switches away from it, even without a quick return.
-- [**The headset goes quiet.**](https://a842869143-source.github.io/lastblip/#en/usb/360) The default output changed 360 ms after a USB disconnect. Check the game's own audio settings too.
-- [**A chime has no notification.**](https://a842869143-source.github.io/lastblip/#en/sound) Check which playback meter rose. The meter alone can't tell you what was audible.
+| Try a preset | What starts a clip | What to check |
+| --- | --- | --- |
+| [Game loses focus](https://a842869143-source.github.io/lastblip/#en/switch) | Switch away and back within 2 s | If the game stays minimized, [pick it by name](docs/images/target-en.png) to catch a one-way switch. |
+| [Mystery chime](https://a842869143-source.github.io/lastblip/#en/sound) | Playback meter rises | Check the app in Volume mixer. A meter can move when muted. |
+| [USB drops](https://a842869143-source.github.io/lastblip/#en/usb/0?on=usb) | USB disconnects | Watch for a matching label coming back. A reset can look like unplugging. |
+| [Headset cuts out](https://a842869143-source.github.io/lastblip/#en/usb/360) | Default output changes or USB disconnects | Compare the app’s own output with the Windows default. |
+
+On the [headset example](https://a842869143-source.github.io/lastblip/#en/usb), **USB drops** matches one event. [**Headset cuts out**](docs/images/preset-headset-en.png) also matches the output change **360 ms later**. Use **Copy preset link** under the player to share the example and your trigger choices. The page uses fictional events only.
+
+## Did it happen every time?
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/3">
+    <picture>
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/compare-en.svg" width="100%" alt="Compare four fictional focus returns. Audio output changed twice before the return and once after it. No change was recorded in the fourth clip.">
+    </picture>
+  </a>
+</p>
+
+Did the audio output change every time the game lost focus? In [clip 3](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), the purple diamond lands **460 ms after** the game came back. [Clip 4](https://a842869143-source.github.io/lastblip/#en/repeat) shows another switch with no output change. These fictional examples illustrate a difference you can check on your PC.
+
+With two or more clips, [Compare](docs/images/repeats-en.png) aligns triggers at zero. The group summary counts the closest extra event on a track once per clip and includes missing observations. Select [One clip](docs/images/individual-en.png) for individual events and gaps.
 
 ## Share one clip
 
-Choose **Share safely** or **Share this clip** and [check the preview](docs/images/timing-en.png). App and device names become labels. Send text, a PNG or a replay code. Include the intervals if they help. The other clips stay on your PC.
+Choose **Share safely** or **Share this clip** and [check the preview](docs/images/timing-en.png). The summary is regenerated from the masked clip. **Preview copied text** shows the exact report and code. Share text, a PNG or just the code. Include the intervals if they help. The other clips stay on your PC.
 
 <p align="center">
   <a href="docs/images/timing-en.png">

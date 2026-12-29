@@ -8,6 +8,8 @@ LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA
 
 The example is fictional. It contains a USB removal, an output change, a system sounds meter rise and a 420 ms focus trip. Event 4, counting from zero, is the selected return.
 
+Starting in 0.5, Windows and the single-file reader independently summarize parsed events. A code carries neither human commentary nor a machine diagnosis. The reader ignores all lines above the final code. A summary can change when you select a different event or when the masked clip has less context than the original minute. An LB2 header cannot establish which other tracks changed in the omitted clips.
+
 ## LB2 · One clip with optional gaps
 
 ```text

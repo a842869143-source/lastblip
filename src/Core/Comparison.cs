@@ -74,12 +74,12 @@ namespace LastBlip
                 noun + "中有 " + c.Hits + " 段记录到" + (same ? "额外的" : "") + subject);
         }
 
-        public string TimingSummary(Comparison c)
+        public string TimingSummary(Comparison c, bool missingOnly = false)
         {
             var parts = new System.Collections.Generic.List<string>();
-            if (c.Before>0) parts.Add(c.Before + T(" before"," 次在触发前"));
-            if (c.Together>0) parts.Add(c.Together + T(" at zero"," 次同时"));
-            if (c.After>0) parts.Add(c.After + T(" after"," 次在触发后"));
+            if (!missingOnly && c.Before>0) parts.Add(c.Before + T(" before"," 次在触发前"));
+            if (!missingOnly && c.Together>0) parts.Add(c.Together + T(" at zero"," 次同时"));
+            if (!missingOnly && c.After>0) parts.Add(c.After + T(" after"," 次在触发后"));
             if (c.Missing>0) parts.Add(c.Missing + T(" with none seen"," 段未见"));
             if (c.Unknown>0) parts.Add(c.Unknown + T(" unknown"," 段未知"));
             return string.Join(T(", ","，"),parts) + T(".","。");

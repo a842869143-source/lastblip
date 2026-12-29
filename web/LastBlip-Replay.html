@@ -120,8 +120,14 @@ h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margi
 .row .dot{width:8px;height:8px}
 .time{font-size:13px;font-variant-numeric:tabular-nums}
 .row[aria-pressed=true] .time{color:var(--accent)}
-#details{margin-top:17px;padding:18px 0 0;border-top:1px solid var(--line)}
-#tip{font-size:14px;margin:6px 0}
+#details{margin-top:19px;border-bottom:1px solid var(--line);padding:0 0 15px;line-height:1.58}
+#detailHead{display:flex;gap:8px 14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+#summaryLabel{color:var(--accent);font-size:13px;font-weight:650}
+#observation{font-size:15px;font-variant-numeric:tabular-nums;text-wrap:pretty}
+#tip{font-size:14px;margin:10px 0 4px}
+#tip b{color:var(--ink);font-weight:600;margin-right:9px}
+#untrusted{margin:12px 0 0}
+#limit{color:var(--muted);font-size:13px}
 footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-wrap:wrap}
 #blank{padding:62px 24px;min-height:220px;border:1px dashed var(--rule);border-radius:14px;text-align:center;color:var(--muted)}
 [hidden]{display:none!important}
@@ -190,9 +196,15 @@ LastBlip</div>
 <small id="example"></small>
 </section>
 <button type="button" id="restore" hidden></button>
+<section id="details">
+  <div id="detailHead"><span id="summaryLabel"></span><strong id="chain"></strong></div>
+  <p id="observation"></p>
+  <p id="tip"><b id="checkLabel"></b><span id="check"></span></p>
+  <p id="limit"></p>
+</section>
 <div id="basis"><span id="reference"></span><button type="button" id="relative" aria-controls="rows" aria-pressed="false"></button></div>
 <div id="rows"></div>
-<div id="details"><strong id="chain"></strong><p id="tip"></p><p id="untrusted"></p></div>
+<p id="untrusted"></p>
 </div>
 </article>
 </div>
@@ -246,6 +258,89 @@ function tripAt(events, selected) {
     prev = e;
   }
   return null;
+}
+
+// Keep this exact section in the offline codec. tests/reader.cjs checks the
+// standalone file and the embedded copy against the Windows implementation.
+function automaticBrief(events, index, zh, trimmed = false) {
+  const t = (en,cn) => zh ? cn : en;
+  const duration = n => n + t(' ms',' 毫秒');
+  const m = events[index], trip = tripAt(events,m);
+  const facts = [];
+  const distance = e => Math.abs(e.ms - m.ms);
+  const near = events.filter(e => e !== m && !trip?.includes(e) && distance(e) <= 2000)
+    .sort((x,y) => distance(x)-distance(y));
+  if (trip) {
+    const away = [];
+    let prev;
+    for (const e of events) {
+      if (e.type !== 'F') continue;
+      if (prev && prev.a === trip[0].a && prev.b === trip[0].b &&
+          e.a === trip[1].a && e.b === trip[1].b && e.ms-prev.ms <= 2000)
+        away.push(e.ms-prev.ms);
+      prev = e;
+    }
+    if (away.length > 1) {
+      const lo = Math.min(...away), hi = Math.max(...away);
+      const span = (lo === hi ? '' : lo+'–') + duration(hi);
+      facts.push(t(away.length+' matching round trips lasted '+span+'.',
+        '记录到 '+away.length+' 次相同往返，切出持续 '+span+'。'));
+    }
+  }
+  const pair = m.lane === 2 ? 3 : m.lane === 3 ? 2 : -1;
+  const other = near.find(e => e.lane === pair) || near.find(e => e.lane !== m.lane);
+  if (other) {
+    const anchor = trip ? m === trip[1] ? t('focus returned','切回') : t('focus left','切出') :
+      {K:t('the disconnect','断开'), J:t('the connection','接入'), O:t('the output change','输出变化'),
+       P:t('the meter rise','电平上升'), F:t('this focus event','这次前台记录')}[m.type];
+    const what = {
+      O:t('The default output changed','默认输出发生变化'),
+      K:t('A USB disconnect was logged','记录到 USB 断开'),
+      J:t('A USB connection was logged','记录到 USB 接入'),
+      F:t('A foreground event was logged','记录到前台活动'),
+      P:other.b === 'S' ? t('The system sounds meter rose','系统声音电平升高') : t('A playback meter rose','播放电平升高')
+    }[other.type];
+    const d = other.ms-m.ms, by = duration(Math.abs(d));
+    facts.push(d === 0
+      ? t(what+' at the same recorded millisecond.', what+'，与所选事件记录在同一毫秒。')
+      : t(what+' '+by+(d < 0 ? ' before ' : ' after ')+anchor+'.',
+          anchor+(d < 0 ? '前 ' : '后 ')+by+'，'+what+'。'));
+  }
+  if (m.type === 'K') {
+    const next = near.find(e => e.lane === 3 && e.ms > m.ms && e.b === m.b);
+    if (next?.type === 'J') {
+      const delay = duration(next.ms - m.ms);
+      facts.push(t('A matching USB label appeared '+delay+' after the disconnect.',
+        '断开 '+delay+' 后，记录到相同标识的设备接入。'));
+    }
+  }
+  if (!facts.length) facts.push(!near.length
+    ? t('No other changes in the available 2 seconds on either side.','在前后各 2 秒的可用记录中，未见其他变化。')
+    : t('Only this track has other events within ±2 s ('+near.length+' more).',
+        '前后各 2 秒内仅这条轨道有其他记录，共 '+near.length+' 条。'));
+  const check = [
+    trip ? t('See if the same app returns when you leave the controls alone.','不主动切窗再试一次，看是否仍是同一应用切到前台。')
+      : t('To catch a switch that lasts, choose the app you leave in Repeats.','若切走后不再回来，在重复观察中选定被切出的应用。'),
+    m.b === 'S' ? t('Compare System Sounds in Volume mixer the next time this happens.','下次出现时，在音量混合器核对“系统声音”。')
+      : t('In Volume mixer, check the app volume and its output device.','在音量混合器中核对应用音量和输出设备。'),
+    t('Compare the app output in Volume mixer with the Windows default.','在音量混合器中对照应用输出和系统默认输出。'),
+    other?.lane === 2 ? t('Check which device the app used before and after the switch.','核对输出变化前后，应用实际使用的设备。')
+      : t('Compare one peripheral at a time and note whether a hub is involved.','逐个核对外设，并留意是否经过扩展坞。')
+  ][m.lane];
+  const limit = (trimmed ? t('Partial record. ','记录不完整。') : '') + [
+    t('A manual switch can look identical.','手动切换也会留下相同记录。'),
+    t('A meter rise does not prove a sound was audible.','电平升高不能说明实际听到了声音。'),
+    t('An app can use a different output.','应用可以单独选择输出设备。'),
+    t('A reset can look like a disconnect. Identical models can share a label.','设备重置也可能显示为断开，同型号设备可能共用标识。')
+  ][m.lane];
+  const span = trip && trip[1].ms-trip[0].ms;
+  const title = trip ? (span ? t('Focus returned in '+span+' ms','焦点在 '+span+' 毫秒后切回')
+    : t('Focus returned in one tick','焦点在同一计时刻度内切回')) : {
+    F:m.a === '-' ? t('Foreground observed','记录到前台应用') : t('Foreground changed','前台应用变了'),
+    O:t('Default output changed','默认输出变了'), P:t('Playback meter rose','检测到播放电平上升'),
+    K:t('USB disconnected','USB 设备断开'), J:t('USB connected','USB 设备接入')
+  }[m.type];
+  return {title, observation:facts.join(t(' ','')), check, limit};
 }
 </script>
 <script>
@@ -374,7 +469,7 @@ function render() {
   displayTiming(page && chosen===page.index ? page.rhythm : null);
   get('restore').hidden=!page || !page.rhythm || chosen===page.index;
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
-  if(!page){for(const id of ['kind','headline','chain','tip','untrusted','reference','clock'])set(id,'');return;}
+  if(!page){for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference','clock'])set(id,'');return;}
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
   set('kind', (page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
   set('clock',t('Original time','原始时间轴'));
@@ -384,15 +479,14 @@ function render() {
   set('reference',relative ? t('Zero at ','零点为 ')+signedTime(target.ms) : t('From the original event','相对原始事件'));
   const origin=relative ? target.ms : 0;
   const delta=trip ? trip[1].ms-trip[0].ms : null;
-  const titles={F:t('Foreground changed','前台应用变了'),O:t('Default output changed','默认输出变了'),P:t('Playback meter rose','播放电平上升'),K:t('USB disconnected','USB 设备断开'),J:t('USB connected','USB 设备接入')};
-  set('headline',trip?(delta?t('Focus returned in '+delta+' ms','焦点在 '+delta+' 毫秒后切回'):t('Focus returned in one tick','焦点在同一计时刻度内切回')):titles[target.type]);
+  const brief=automaticBrief(events,chosen,zh,page.trimmed);
+  set('headline',brief.title);
+  set('summaryLabel',t('Auto summary','自动摘要'));
   set('chain',trip?flow(trip[0])+' → '+actor(trip[1],trip[1].b):flow(target));
-  set('tip',[
-    t('A manual switch looks the same. Check whether this happens without switching apps.', '手动切换也会留下相同的记录。可以在不主动切窗时尝试复现。'),
-    t('Check Volume mixer on the original PC. A meter reading does not prove a sound was audible.', '在原电脑的音量混合器中核对。检测到电平不等于实际听到声音。'),
-    t('Compare the default output with the one selected inside the app.', '比较系统默认输出和应用里指定的输出。'),
-    t('Identical models share a label. Check one device at a time. A reset can look like a disconnect.', '相同型号共用代号。逐一检查设备，重置也可能表现为断开。')
-  ][target.lane]);
+  set('observation',brief.observation);
+  set('checkLabel',t('Next check','下一步排查'));
+  set('check',brief.check);
+  set('limit',brief.limit);
   set('untrusted',t('Codes can be edited. Nearby events do not prove cause.', '回放码可以被编辑。时间接近不能证明因果。'));
   const ticks=el('div','ticks');
   for(let j=-2;j<=2;j++){

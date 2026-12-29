@@ -9,6 +9,42 @@ namespace LastBlip
 {
     internal static partial class Checks
     {
+        private static void PresetViews(Dashboard app, Words w, Watch watch, string suffix)
+        {
+            var panel = app.Repeats;
+            foreach (var p in new [] {Preset.Game, Preset.Chime, Preset.Usb, Preset.Headset})
+            {
+                var b=panel.B(p.ToString());
+                b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                app.Root.UpdateLayout();
+                Check(panel.Options==Presets.Options(p) && panel.FocusSource==null &&
+                    !watch.HasSession && !watch.Active && panel.Selected()==null, "preset only edits the form");
+                Check(AutomationProperties.GetItemStatus(b)==w.T("Selected","已选中") &&
+                    panel.B("Examples").IsEnabled && panel.B("Start").IsEnabled, "preset announces selection");
+                if (p==Preset.Game || p==Preset.Headset)
+                    Save("preset-"+p.ToString().ToLowerInvariant()+"-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
+                var fake=Demo.Patterns(panel.Options);
+                app.Navigate(fake,true,true,false,0);
+                Check(panel.Selected().Demo && panel.Selected().Center.Kind==Presets.Example(Presets.Options(p)),
+                    "selected preset opens the right synthetic event");
+                app.Navigate(watch,true,false,true,0);
+                Check(panel.Options==Presets.Options(p) && !watch.Active,"preview cannot start capture");
+            }
+            app.SetTheme(true);
+            app.Navigate(watch,true,false,true,0);
+            Save("preset-night-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
+            app.SetTheme(false);
+            app.Navigate(watch,true,false,true,0);
+            panel.ApplyPreset(Preset.Game);
+            var cb = Child<CheckBox>(app.Root);
+            Check(cb!=null && cb.IsChecked==true,"focus enabled");
+            cb.IsChecked=false;
+            Check(panel.Options==Triggers.None && !panel.B("Start").IsEnabled &&
+                !panel.B("Examples").IsEnabled, "empty custom trigger disables capture and preview");
+            panel.ApplyPreset(Preset.General);
+            Check(panel.Options==Triggers.Usual,"reset general trigger mask");
+        }
+
         private static void Render()
         {
             Directory.CreateDirectory("build/previews");
@@ -26,14 +62,23 @@ namespace LastBlip
                     w.T("Fictional events   ·   Sensors off", "示例数据   ·   未开启观察"), true);
                 Save("demo-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 Check(app.Log.Items.Count == 18, "demo list items");
+                Check(app.Get<TextBlock>("Observation").Text.Contains("740") &&
+                    app.Get<TextBlock>("Observation").Text.Contains("420–560"),"summary on launch");
+                app.B("EvidenceTab").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Save("evidence-"+suffix,app.Root,Dashboard.Width,Dashboard.Height);
+                Check(app.Get<StackPanel>("Near").Children.Count==5 &&
+                    app.Get<StackPanel>("Reading").Visibility==Visibility.Collapsed,"evidence includes selection");
+                app.B("AutoBrief").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 app.Show(w, demo, demo.Last(Track.Output), Track.Output, Mode.Demo, false, false,
                     w.T("Fictional events   ·   Sensors off", "示例数据   ·   未开启观察"), true);
                 Save("output-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 Check(app.Log.Items.Count == 2, "output filter");
+                Check(app.Get<TextBlock>("Observation").Text.Contains("360"),"hidden tracks still inform the brief");
                 app.Show(w, slice.View, slice.Center, null, Mode.Replay, false, false,
                     w.T("Sensors off   ·   Memory only", "未开启观察   ·   仅在内存中保留"), true);
                 Save("replay-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 Check(app.Log.Items.Count == 5, "shared row count");
+                Check(!app.Get<TextBlock>("Observation").Text.Contains("560"),"replay does not retain local brief");
                 foreach (var row in app.Log.Items)
                     Check(!row.ToString().Contains("Orbit") && !row.ToString().Contains("Headset"), "masked UI");
                 app.Show(w, new Frame(0, new PointEvent[0]), null, null, Mode.Live, true, true,
@@ -44,6 +89,7 @@ namespace LastBlip
                 app.Navigate(watch, true, false, true, 0);
                 Save("watch-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 Save("watch-compact-" + suffix, app.Root, Dashboard.MinWidth, Dashboard.MinHeight);
+                PresetViews(app,w,watch,suffix);
                 var menu = FindCombo(app.Root);
                 app.Repeats.FillSources(true);
                 Check(menu != null && menu.Items.Count == 3, "two observed apps and quick mode");
@@ -53,6 +99,10 @@ namespace LastBlip
                 Save("target-" + suffix, app.Root, Dashboard.Width, Dashboard.Height);
                 Check(menu.SelectionBoxItem is string && ((string)menu.SelectionBoxItem).Contains("OrbitRacer.exe"),
                     "selected name remains visible with list closed");
+                app.Repeats.ApplyPreset(Preset.Game);
+                Check(app.Repeats.FocusSource==null && app.Repeats.Options==Triggers.Focus,"preset drops named target");
+                app.Repeats.FillSources(true);
+                menu.SelectedIndex=1;
                 watch.Clear();
                 app.Navigate(watch,true,false,true,0);
                 Check(app.Repeats.FocusSource == null && menu.Items.Count == 1, "cleared picker forgets app");
