@@ -8,7 +8,35 @@ LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA
 
 The example is fictional. It contains a USB removal, an output change, a system sounds meter rise and a 420 ms focus trip. Event 4, counting from zero, is the selected return.
 
-Starting in 0.5, Windows and the single-file reader independently summarize parsed events. A code carries neither human commentary nor a machine diagnosis. The reader ignores all lines above the final code. A summary can change when you select a different event or when the masked clip has less context than the original minute. An LB2 header cannot establish which other tracks changed in the omitted clips.
+Starting in 0.5, Windows and the single-file reader independently summarize parsed events. A code carries neither human commentary nor a machine diagnosis. For ordinary text reports, the reader uses the final code line. A summary can change when you select a different event or when the masked clip has less context than the original minute. An LB2 header cannot establish which other tracks changed in the omitted clips.
+
+## LB3 · Two independently masked clips
+
+```text
+LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
+```
+
+In [this example](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a), A and B both return to the foreground. The time away is 340 ms in A and 420 ms in B. Only A contains a change in the default audio output, 460 ms after the return.
+
+Windows 0.6 and the accompanying offline reader accept `LB3<anchor><track>:<A>:<B>`. The code contains exactly two complete LB1 strings. Both must carry the same demo or real flag. Each clip has a separate alias map, its own zero and its own completeness flag. The two codes can be identical. The grammar contains no device IDs, group labels or computer names. Readers cannot verify the data or prove a relationship between the clips.
+
+| Letter | Anchor at zero |
+| --- | --- |
+| R | Return edge of two consecutive matching focus transitions within 2 seconds |
+| D | Focus departure from an identified app, whether or not it returns |
+| P | Playback level rise |
+| O | Default output change |
+| K | USB disconnect |
+
+The track letter selects focus (`F`), sound (`S`), output (`O`) or USB (`U`). It sets the initial highlight. Each LB1 can contain events from **all four tracks**. Both inner codes must match the stated anchor. Nesting, extra fields, names, clocks and gaps have no representation. The longest legal line is under 200 characters.
+
+1. Exclude the two centers. For R also exclude the corresponding departure in each clip. A D clip can still have a return event.
+2. Take the closest retained extra event per track on each side. Ties use the earlier row. A missing match in a partial clip is unknown. An observed event in a partial clip could have a closer omitted neighbor.
+3. Compare the offsets relative to each anchor. The reported difference is B minus A. Comparing duration away is a separate calculation. Neither calculation uses elapsed time between captures.
+
+**Two older codes.** Paste two LB1 or LB2 lines together to compare the selected events. The reader strips both gap headers, infers the two anchor types and rejects a mismatch, unsupported anchor or mixed demo flags. On focus clips a matching return takes precedence over a departure. A clip alone cannot recover the original watch settings. A two-line paste whose first line begins with `LB` must validate both lines. For a Markdown report the reader uses only its final code line.
+
+**Review and sharing.** A/B review freezes a masked snapshot of the available choices when it opens. Only the two selected clips go into the preview. Closing the window discards the snapshot. A PNG shows the chart and event rows. A Markdown report carries a timing table, a fixed link to the official release page and the LB3 code on its last line. The link contains no event data. Code and event order can be sensitive even without names. Check them before posting.
 
 ## LB2 · One clip with optional gaps
 
@@ -45,4 +73,4 @@ The header is `LB1`, followed by `D` for demo or `R` for a regular report, `T` f
 - The writer starts at the selected mark and expands toward the nearer adjacent event, preferring earlier rows on ties. The result is contiguous within the source frame. A watch clip may already be shortened to retain both edges of a quick return. Truncation of the source buffer or the nine-row excerpt sets T, as can a watch boundary. A still-running observation window may have no later events yet.
 - Readers limit a line to 256 characters and a pasted report to 2,048. Codes are editable. A flag, an event sequence or an alias does not authenticate the report.
 
-The Windows implementation is in [Slice.cs](../src/Core/Slice.cs) and [Spacing.cs](../src/Core/Spacing.cs). The [browser reader](../web/LastBlip-Replay.html) is self-contained. [Cross-runtime tests](../tests/reader.cjs) compare 300 generated LB1 clips and 400 LB2 series.
+The Windows implementation is in [Slice.cs](../src/Core/Slice.cs), [ClipPair.cs](../src/Core/ClipPair.cs) and [Spacing.cs](../src/Core/Spacing.cs). The [browser reader](../web/LastBlip-Replay.html) is self-contained. [Cross-runtime tests](../tests/reader.cjs) compare 300 generated LB1 clips, 400 LB2 series and 64 LB3 pairs. They also check 3,200 combinations of legacy codes, including full bilingual reports for compatible pairs.

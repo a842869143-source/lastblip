@@ -138,10 +138,13 @@ namespace LastBlip
             var last=Location(app.Root,fourthButton);
             fourthButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             app.Root.UpdateLayout();
-            var share=Location(app.Root,app.Repeats.B("ExportClip"));
-            var summary=Scene(fourth,night,ShareCard.ImageOf(app.Repeats.Selected(),w));
+            var share=Location(app.Root,app.Repeats.B("ExportPair"));
+            var review=new Dialogs(null,app,w).PairView(app.Repeats.Pair());
+            review.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+            var summary=Scene(fourth,night,Art.Render(review,(int)Math.Ceiling(review.DesiredSize.Width),
+                (int)Math.Ceiling(review.DesiredSize.Height),2));
             var points=new [] {new Point(Width*.72,Height*.57),profile,preview,first,last,share};
-            var cuts=new [] {24,53,73,90,110};
+            var cuts=new [] {23,47,65,82,99};
             var scenes=new [] {overview,setup,regular,earlier,regular,summary};
             string name=lang+(night ? "-night" : "");
             for (int frame=0;frame<144;++frame)

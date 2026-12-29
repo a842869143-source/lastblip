@@ -309,6 +309,12 @@ namespace LastBlip
         {
             AutomationProperties.SetItemStatus(b,active ? T("Selected","已选中") : "");
         }
+        public PairSelection Pair()
+        {
+            return group==null || watch==null || !watch.Groups.Contains(group) || group.Count<2 || !group.Clips.Contains(clip)
+                ? null : new PairSelection(group,clip,associated,demo);
+        }
+
         public Slice Selected()
         {
             return group==null || watch==null || !watch.Groups.Contains(group) || !group.Clips.Contains(clip)
@@ -373,6 +379,11 @@ namespace LastBlip
             Text("StepHint").Text=T("Select a capture to see its events.","点选上方序号，查看对应片段。")+
                 (group.Merged>0 ? T("   Merged ","   已合并 ")+group.Merged+T(" nearby."," 次密集触发。") : "")+
                 (group.OlderDropped ? T("   Last 8 only.","   仅最近 8 段。") : "");
+            Visible("ExportPair",group.Count>1);
+            B("ExportClip").SetResourceReference(FrameworkElement.StyleProperty,group.Count>1?"outline":"action");
+            Icons.Label(B("ExportPair"),T("A/B review","两段对照"),"compare",16);
+            B("ExportPair").ToolTip=T("Pick two clips, then preview the report or share a replay code.",
+                "选两段对齐复核，预览报告或分享双片段回放码。");
             Icons.Label(B("ExportClip"),T("Share this clip","分享这一段"),"share",16);
             B("ExportClip").ToolTip=spacing==null ? T("Preview with names replaced.","预览已替换名称的片段。") :
                 T("One clip with names replaced. Gaps are optional.","仅分享一段，替换名称，可选附上间隔。");

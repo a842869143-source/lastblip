@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace LastBlip
 {
-    // Only the retained local excerpts are comparable. LB2 has one excerpt
+    // Compare retained excerpts. LB2 has just one excerpt
     // and rounded gaps, so a received code can never supply the other rows.
     internal sealed class Comparison
     {
@@ -13,6 +13,18 @@ namespace LastBlip
         public readonly int Before, After, Together, Missing, Unknown, Partial;
         public int Hits { get { return Counts[(int)Lane]; } }
 
+        public static PointEvent Closest(Frame frame, PointEvent mark, PointEvent partner, Track lane)
+        {
+            // Exclude both required edges of a return. Other switches count.
+            // Stable chronological order gives tied distances to the earlier row.
+            PointEvent closest = null;
+            foreach (var e in frame.Events)
+                if (e.Lane == lane && e != mark && e != partner &&
+                    (closest == null || Math.Abs(e.At-mark.At) < Math.Abs(closest.At-mark.At)))
+                    closest = e;
+            return closest;
+        }
+
         public Comparison(Series series, Track? chosen)
         {
             var clips = series.Clips;
@@ -21,17 +33,10 @@ namespace LastBlip
             for (int i=0; i<clips.Count; i++)
             {
                 var clip = clips[i];
-                foreach (var e in clip.Context.Events)
+                for (int n=0; n<4; n++)
                 {
-                    // Exclude both edges required by a quick return. An ordinary
-                    // departure has no required return, so that return counts.
-                    if (e == clip.Mark || e == clip.Partner) continue;
-                    int n = (int)e.Lane;
-                    var previous = matches[i,n];
-                    if (previous == null) Counts[n]++;
-                    // Events are chronological. On a tie keep the earlier one.
-                    if (previous == null || Math.Abs(e.At-clip.At) < Math.Abs(previous.At-clip.At))
-                        matches[i,n] = e;
+                    matches[i,n]=Closest(clip.Context,clip.Mark,clip.Partner,(Track)n);
+                    if (matches[i,n]!=null) Counts[n]++;
                 }
             }
             Lane = chosen ?? new [] {Track.Output, Track.Sound, Track.Usb, Track.Focus}

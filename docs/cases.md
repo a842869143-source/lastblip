@@ -22,6 +22,12 @@ The gaps in this code are close to ten minutes. The shared clip shows App A → 
 
 **Check next.** Open **Repeats → Game loses focus**, then start the watch. Keep your usual app in front and avoid switching manually around the expected time. Use Ctrl+F on the timeline to find both ends of a switch by app name. In **Compare**, pick a track and look for a clip that breaks the pattern. Recurring helper names or scheduled activity are leads. A generic host process alone doesn't tell you which task ran.
 
+**Check for a counterexample.** [Compare the third and fourth clips](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a). The output change is 460 ms after the return in A. It is absent from B. A single nearby output change does not explain all four interruptions. Try this pair in the offline reader.
+
+```text
+LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
+```
+
 ## A game stays minimized
 
 A [Microsoft Q&A report](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically) describes a game returning to the desktop. The player needed the taskbar to get back.

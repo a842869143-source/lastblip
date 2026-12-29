@@ -158,6 +158,89 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #basis{gap:6px}#basis button{font-size:12px;padding-inline:8px}
   #reference{font-size:12px}
 }
+/* BEGIN docs/pair.css */
+/* Shared, trigger-relative comparison ruler */
+.ab-panel{container-type:inline-size;color:#f5f9ff;font-variant-numeric:tabular-nums;min-width:0}
+.ab-headline{color:inherit;font-weight:660;font-size:clamp(19px,4cqi,26px);line-height:1.26;margin:0;letter-spacing:-.024em}
+.ab-basis{margin:6px 0 0;font-size:14px;line-height:1.6;white-space:pre-wrap;color:#becee6}
+.ab-chart{
+  --signal:#84b7ff;--event:#84b7ff;--tint:#243957;
+  margin:16px 0 0;padding:10px 16px 9px;background:#09172e;border-radius:10px;
+  font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px #9bbffe14
+}
+.ab-chart[data-lane="1"]{--event:#56dfcf}
+.ab-chart[data-lane="2"]{--event:#c5a8ff}
+.ab-chart[data-lane="3"]{--event:#ffb874}
+.ab-chart[data-trigger="1"]{--signal:#56dfcf}
+.ab-chart[data-trigger="2"]{--signal:#c5a8ff}
+.ab-chart[data-trigger="3"]{--signal:#ffb874}
+.ab-line{display:grid;grid-template-columns:36px minmax(0,1fr) 90px;gap:26px;align-items:center;min-height:48px;font-size:15px}
+.ab-head{font-size:13px;font-weight:570;color:#b9cce6;min-height:25px;text-align:center}
+.ab-side{justify-self:center;display:grid;place-items:center;width:30px;height:28px;background:#203554;border-radius:7px;color:#d5e9ff;line-height:1;font-weight:620}
+.ab-track,.ab-value,.ab-none{text-align:right;white-space:nowrap;color:var(--event);font-weight:620}
+.ab-none{color:#c4d4eb;font-weight:500}
+.ab-scale,.ab-rail{position:relative;align-self:stretch}
+.ab-tick{position:absolute;top:42%;transform:translate(-50%,-50%);white-space:nowrap;color:#b9cce6}
+.ab-tick:nth-child(3){color:#fff}
+.ab-rail{
+  background:linear-gradient(#7ea4d8,#7ea4d8) center/1px 100% no-repeat,
+    linear-gradient(90deg,#30496c 1px,transparent 1px) left center/25% 100% repeat-x,
+    linear-gradient(#30496c,#30496c) right center/1px 100% no-repeat,
+    linear-gradient(#30496c,#30496c) center/100% 1px no-repeat
+}
+.ab-head+.ab-line .ab-rail:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#335278 1px,transparent 1px) 0 0/2.5% 100%}
+.ab-rail i{display:block;position:absolute;top:50%}
+.ab-away{right:50%;height:15px;transform:translateY(-50%);background:#84b7ff42;border-left:2px solid var(--signal)}
+.ab-distance{height:2px;transform:translateY(-50%);background:var(--event);opacity:.78}
+.ab-anchor,.ab-mark{width:11px;height:11px;transform:translate(-50%,-50%);background:var(--event);border-radius:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--event) 14%,transparent)}
+.ab-anchor{left:50%;background:var(--signal);height:9px;width:9px;box-shadow:0 0 0 2px #0b172b;border-radius:2px}
+.ab-mark.ab-lift{margin-top:-14px}
+.ab-chart[data-lane="1"] .ab-mark,.ab-chart[data-trigger="1"] .ab-anchor{border-radius:50%}
+.ab-chart[data-lane="2"] .ab-mark,.ab-chart[data-trigger="2"] .ab-anchor{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.ab-chart[data-lane="3"] .ab-mark,.ab-chart[data-trigger="3"] .ab-anchor{
+  clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;width:13px;height:12px
+}
+@container(max-width:510px){
+  .ab-chart{padding-inline:10px}
+  .ab-line{grid-template-columns:27px minmax(0,1fr) 70px;gap:18px;font-size:13px}
+  .ab-head{font-size:12px}
+  .ab-side{width:25px;height:25px}
+  .ab-basis{white-space:normal;text-wrap:balance;font-size:13px}
+  .ab-mark{width:9px;height:9px}
+}
+@container(max-width:365px){
+  .ab-chart{padding:7px}
+  .ab-line{grid-template-columns:28px minmax(0,1fr) 58px;font-size:12px;min-height:42px;gap:15px}
+  .ab-head{min-height:24px}
+  .ab-tick:nth-child(even){display:none}
+  .ab-side{width:22px;height:24px}
+}
+/* END docs/pair.css */
+
+#pairExample{
+  display:flex;align-items:center;gap:11px;font-weight:600;margin-top:8px;padding:10px;
+  text-align:left;border-color:var(--line);width:100%;background:var(--canvas);color:var(--accent)
+}
+#pairExample:hover,#pairExample[aria-pressed=true]{background:var(--chosen)}
+#pairExample::before{content:"A/B";font:700 13px Consolas,monospace;letter-spacing:-.4px}
+#dual{margin:0 0 18px}
+#dualPlot{background:#111f38;padding:20px 22px;border-radius:15px}
+.duo-top,.duo-end,#pairLanes,#pickSide{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.duo-top,.duo-end{justify-content:space-between;gap:8px;margin:0 0 12px}
+#pairType{font-size:16px;letter-spacing:-.2px}
+#pairLanes button,#pickSide button,#copyPair{padding:7px 10px;min-height:34px;font-size:14px}
+#pairLanes button{border-color:transparent;gap:7px;display:flex;align-items:center}
+#pairLanes button[aria-pressed=true],#pickSide button[aria-pressed=true]{color:var(--accent);background:var(--chosen);border-color:var(--chosen)}
+#scopeNote,#markdown{font-size:13.5px;line-height:1.6;color:var(--muted);margin:9px 0 13px}
+#markdown summary{cursor:pointer;color:var(--accent);width:fit-content}
+#pairText{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+#copyPair{color:var(--accent)}
+@media(max-width:520px){
+  #dualPlot{padding:15px 12px}
+  #pairLanes{gap:1px}
+  #pairLanes button{padding:7px 6px;font-size:13px}
+  #pairExample{justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -177,13 +260,33 @@ LastBlip</div>
 <h1 id="intro"></h1>
 <p id="introText"></p>
 <label for="input" id="lbl"></label>
-<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1… / LB2…"></textarea>
+<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1… / LB2… / LB3…"></textarea>
 <div class="actions"><button type="button" id="read" class="primary"></button><button type="button" id="clear"></button></div>
 <div id="status" role="alert"></div>
 <div id="samples"><strong id="examples"></strong><button type="button" id="repeat"></button><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
+<button id="pairExample" type="button" aria-controls="dual"></button>
 </aside>
 <article aria-live="polite">
 <div id="blank" hidden></div>
+<section id="dual" hidden>
+  <div class="duo-top">
+    <strong id="pairType"></strong>
+    <div id="pairLanes" role="group"></div>
+  </div>
+  <div class="ab-panel" id="dualPlot"></div>
+  <p id="scopeNote"></p>
+  <div class="duo-end">
+    <div id="pickSide" role="group">
+      <button type="button" id="sideA"></button>
+      <button type="button" id="sideB"></button>
+    </div>
+    <button type="button" id="copyPair"></button>
+  </div>
+  <details id="markdown">
+    <summary id="showPair"></summary>
+    <textarea id="pairText" rows="11" readonly spellcheck="false"></textarea>
+  </details>
+</section>
 <div id="result">
 <div class="reel">
 <div class="between"><span id="kind"></span><span id="clock"></span></div>
@@ -249,6 +352,7 @@ function parseSlice(raw) {
   }
   return {events, index:+m[3], demo:m[1] === 'D', trimmed:m[2] === 'T', rhythm};
 }
+/* BEGIN docs/brief.js */
 function tripAt(events, selected) {
   let prev = null;
   for (const e of events) {
@@ -341,6 +445,157 @@ function automaticBrief(events, index, zh, trimmed = false) {
     K:t('USB disconnected','USB 设备断开'), J:t('USB connected','USB 设备接入')
   }[m.type];
   return {title, observation:facts.join(t(' ','')), check, limit};
+}
+/* END docs/brief.js */
+/* BEGIN docs/pair.js */
+// Shared by the fictional web demo and the standalone HTML reader. Match
+// ClipPair and PairWords in the Windows app, including earlier-wins ties.
+'use strict';
+function compareClips(a, b, trigger, lane) {
+  if (!a || !b || a.demo !== b.demo || a.rhythm || b.rhythm ||
+      !Number.isInteger(lane) || lane < 0 || lane > 3) return null;
+  function inspect(slice) {
+    const {events,index} = slice, center = events[index];
+    const trip = trigger === 'R' ? tripAt(events,center) : null;
+    if (trigger === 'R' ? trip?.[1] !== center :
+        trigger === 'D' ? center.type !== 'F' || center.a === '-' :
+        !['O','K','P'].includes(trigger) || center.type !== trigger) return null;
+    const offsets = Array(4).fill(null);
+    for (const e of events) {
+      if (e === center || e === trip?.[0]) continue;
+      if (offsets[e.lane] === null || Math.abs(e.ms) < Math.abs(offsets[e.lane]))
+        offsets[e.lane] = e.ms;
+    }
+    return {slice,center,offsets,away:trip ? -trip[0].ms : null};
+  }
+  const left=inspect(a), right=inspect(b);
+  return left && right ? {left,right,trigger,lane,demo:a.demo,partial:a.trimmed || b.trimmed} : null;
+}
+function pairSummary(pair, zh) {
+  const {left,right,trigger,lane}=pair, t=(en,cn)=>zh?cn:en;
+  const a=left.offsets[lane], b=right.offsets[lane], d=b-a;
+  const signed=n=>(n>0?'+':'')+n+' ms';
+  const names=t(['Focus','Sound','Output','USB'],['焦点','声音','输出','USB']);
+  const anchor=({R:t('Focus return','焦点切回'),D:t('Focus left','焦点切出'),P:t('Level rise','电平升高'),
+    K:t('USB disconnect','USB 断开'),O:t('Output switch','音频输出切换')})[trigger];
+  const item=(lane===left.center.lane?t('extra ','额外的'):'')+
+    t(['focus switch','level rise','output change','USB event'],['焦点变化','电平升高','输出切换','USB 变化'])[lane];
+  let headline;
+  if (a!==null && b!==null)
+    headline=d===0 ? t('Same '+item+' offset in both clips','两段的'+item+'出现在相同偏移处') :
+      t('B’s '+item+' is '+Math.abs(d)+' ms '+(d>0?'later':'earlier'),
+        'B 的'+item+'比 A '+(d>0?'晚 ':'早 ')+Math.abs(d)+' 毫秒');
+  else if ((a===null && left.slice.trimmed) || (b===null && right.slice.trimmed))
+    headline=t('Incomplete evidence for this track','这条轨道的记录不足，无法判断');
+  else if (a===null && b===null) headline=t('No '+item+' seen in either clip','两段均未见'+item);
+  else {
+    const who=a!==null?'A':'B';
+    headline=t('Only '+who+' shows '+(/^[eo]/.test(item)?'an ':'a ')+item,'仅 '+who+' 记录到'+item);
+  }
+  const diff=right.away-left.away;
+  const basis='0 ms = '+anchor+(trigger!=='R' ? t('   ·   Nearest extra event per track','   ·   每条轨道取最近的额外变化') :
+    t('   ·   Time away    A ','   ·   切出时长    A ')+left.away+' ms    B '+right.away+' ms    ('+
+    (!diff?t('same','相同'):'B − A   '+signed(diff))+')');
+  const scope=(pair.partial?t('Partial record. ','记录不完整。'):'')+
+    t('Aliases reset for each clip. Timing alone cannot establish cause.','两段分别编号，同名代号不代表同一对象。时间接近不能证明因果。');
+  const times=[left,right].map(side=>side.offsets.map(offset=>offset!==null?signed(offset):
+    side.slice.trimmed?t('Unknown','未知'):t('None seen','未见')));
+  return {headline,basis,scope,times,names,anchor};
+}
+function pairMarkdown(pair,code,zh) {
+  const {headline,basis,scope,times,names}=pairSummary(pair,zh);
+  const t=(en,cn)=>zh?cn:en;
+  const rows=names.map((name,i)=>{
+    const hi=pair.lane===i?'**':'';
+    return '| '+hi+name+hi+' | '+times[0][i]+' | '+times[1][i]+' |';
+  });
+  return ['**LastBlip A/B'+(pair.demo?t(' · Demo',' · 演示'):'')+'**  ',headline+'  ',basis,'',
+    t('| Nearest extra event | A | B |','| 最近的额外变化 | A | B |'),'| --- | ---: | ---: |',...rows,'',scope,
+    t('Open in LastBlip 0.6+ or its [offline reader](https://github.com/a842869143-source/lastblip/releases/latest).','用 LastBlip 0.6+ 或配套的[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest)打开。'),'',code].join('\n');
+}
+
+// Common ruler. A and B always keep their own zero, even if the event
+// inspector below is measuring offsets from a different selected event.
+function drawPairChart(container,pair,zh) {
+  const {headline,basis,times,names}=pairSummary(pair,zh);
+  const node=(tag,cls,text='')=>{
+    const el=document.createElement(tag);
+    el.className=cls;
+    el.textContent=text;
+    return el;
+  };
+  const {left,right,lane}=pair;
+  const chart=node('div','ab-chart');
+  chart.dataset.lane=lane;
+  chart.dataset.trigger=left.center.lane;
+  const scale=node('div','ab-scale'), head=node('div','ab-line ab-head');
+  for(let i=-2;i<=2;i++) {
+    const tick=node('span','ab-tick',i===0?'0 ms':(i<0?'−':'+')+Math.abs(i)+' s');
+    tick.style.left=(i+2)*25+'%';
+    scale.append(tick);
+  }
+  head.append(node('span','',zh?'片段':'Clip'),scale,node('span','ab-track',names[lane]));
+  chart.append(head);
+  [left,right].forEach((side,i)=>{
+    const line=node('div','ab-line');
+    const rail=node('span','ab-rail'), offset=side.offsets[lane];
+    rail.setAttribute('aria-hidden','true');
+    if (side.away!==null) {
+      const band=node('i','ab-away');
+      band.style.width=side.away/40+'%';
+      rail.append(band);
+    }
+    rail.append(node('i','ab-anchor'));
+    if (offset!==null) {
+      const connector=node('i','ab-distance');
+      connector.style.left=50+Math.min(offset,0)/40+'%';
+      connector.style.width=Math.abs(offset)/40+'%';
+      const mark=node('i','ab-mark'+(Math.abs(offset)<280?' ab-lift':''));
+      mark.style.left=50+offset/40+'%';
+      rail.append(connector,mark);
+    }
+    const name=node('strong','ab-side','AB'[i]+(side.slice.trimmed?'*':''));
+    line.append(name,rail,node('strong',offset===null?'ab-none':'ab-value',times[i][lane].replace('-','−')));
+    chart.append(line);
+  });
+  const title=node('h2','ab-headline',headline);
+  const sub=node('p','ab-basis',basis);
+  container.replaceChildren(title,sub,chart);
+}
+/* END docs/pair.js */
+
+function looksLikeTwo(raw) {
+  if (typeof raw !== 'string' || raw.length>2048) return false;
+  const lines=raw.trim().split('\n');
+  return lines.length===2 && lines[0].startsWith('LB');
+}
+function combineCodes(raw) {
+  const codes=raw.trim().split('\n').map(s=>s.trim());
+  if (codes.some(code=>code.length>256 || !parseSlice(code))) return null;
+  const core=codes.map(code=>code.split(':').pop());
+  const slices=core.map(parseSlice);
+  const infer=s=>{
+    const m=s.events[s.index];
+    return m.type!=='F'?m.type:tripAt(s.events,m)?.[1]===m?'R':m.a!=='-'?'D':'?';
+  };
+  const trigger=infer(slices[0]);
+  if (!['R','D','P','O','K'].includes(trigger) || trigger!==infer(slices[1])) return null;
+  const pair=compareClips(...slices,trigger,trigger==='O'?3:2);
+  if (!pair) return null;
+  const a=pair.left.offsets,b=pair.right.offsets;
+  const lane=[pair.lane,2,1,3,0].sort((x,y)=>Number(a[y]!==b[y])-Number(a[x]!==b[x]) ||
+    Number(a[y]!==null)-Number(a[x]!==null))[0];
+  return {...pair,lane,code:'LB3'+trigger+'FSOU'[lane]+':'+core.join(':')};
+}
+function parsePair(raw) {
+  if (looksLikeTwo(raw)) return combineCodes(raw);
+  if (typeof raw !== 'string' || raw.length > 2048) return null;
+  const code=raw.trim().split('\n').pop().trim();
+  if (code.length > 256) return null;
+  const parts=/^LB3([RDPKO])([FSOU]):(LB1[^:\s]+):(LB1[^:\s]+)$/.exec(code);
+  if (!parts) return null;
+  const pair=compareClips(parseSlice(parts[3]),parseSlice(parts[4]),parts[1],'FSOU'.indexOf(parts[2]));
+  return pair && {...pair,code};
 }
 </script>
 <script>
@@ -445,8 +700,8 @@ function render() {
   document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
   set('lang',t('中文','English'));
   set('intro',t('Offline replay','离线回放'));
-  set('introText',t('Paste a LastBlip code to review the four seconds around an event. Names are replaced with aliases.', '粘贴 LastBlip 回放码，查看事发前后各两秒。应用和设备名称都已替换为代号。'));
-  set('lbl',t('Paste a code or text summary','粘贴回放码或文字摘要'));
+  set('introText',t('Open one report or paste two LB1 or LB2 codes, one per line, to compare matching triggers.', '粘贴一份报告查看回放。也可以分两行粘贴同类触发的 LB1 或 LB2 旧码，直接对照。'));
+  set('lbl',t('Replay code or report','回放码或报告'));
   set('read',t('Open replay','查看回放'));
   set('clear',t('Clear','清空'));
   set('examples',t('Try a sample','试试示例'));
@@ -456,7 +711,12 @@ function render() {
   set('third',t('Mystery sound','莫名提示音'));
   set('blank',t('Choose a sample or paste a LastBlip code.','选择一个示例，或粘贴 LastBlip 回放码。'));
   set('privacy',t('Offline reader. No uploads, sensors or saved history.','离线读取。不上传，不观察本机，不保存历史。'));
-  set('status',bad?t('Invalid code. Paste a complete LB1 or LB2 line.','回放码无效。请粘贴完整的 LB1 或 LB2 行。'):'');
+  set('pairExample',t('Compare two clips','两段对照示例'));
+  get('pairExample').setAttribute('aria-pressed',example===4);
+  showDual();
+  set('status',!bad?'':looksLikeTwo(get('input').value)?
+    t('Use two LB1 or LB2 codes with matching triggers. Keep demos separate.','请用两行同类触发的 LB1 或 LB2 码，演示与实际记录不能混用。'):
+    t('Invalid code. Paste a complete LB1, LB2 or LB3 line.','回放码无效。请粘贴完整的 LB1、LB2 或 LB3 行。'));
   buttons.forEach((id,i)=>{
     const lane=[0,0,3,1][i],btn=get(id);
     btn.setAttribute('aria-pressed',i===example);
@@ -471,7 +731,7 @@ function render() {
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
   if(!page){for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference','clock'])set(id,'');return;}
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
-  set('kind', (page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
+  set('kind', (pair?'AB'[side]+'   /   ':'')+(page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
   set('clock',t('Original time','原始时间轴'));
   get('basis').hidden=events.length<2;
   get('relative').setAttribute('aria-pressed',relative);
@@ -526,11 +786,79 @@ function render() {
   });
   fitLabels();
 }
+
+const sampleAB="LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA";
+let pair=null, side=0;
+function showDual() {
+  get('dual').hidden=!pair;
+  get('dualPlot').replaceChildren();
+  const lanes=get('pairLanes');
+  set('copyPair',t('Copy Markdown','复制 Markdown'));
+  if (!pair) {
+    get('markdown').open=false;
+    get('pairText').value='';
+    set('pairType','');set('scopeNote','');set('sideA','');set('sideB','');
+    lanes.replaceChildren();
+    return;
+  }
+  const {names,scope}=pairSummary(pair,zh);
+  drawPairChart(get('dualPlot'),pair,zh);
+  set('pairType',pair.demo?t('A/B · Demo','A/B · 演示'):t('A/B · Unverified','A/B · 未验证来源'));
+  set('scopeNote',scope);
+  lanes.setAttribute('aria-label',t('Compare an extra event','选择对照轨道'));
+  names.forEach((name,i)=>{
+    const b=lanes.children[i] || el('button','');
+    b.type='button';
+    b.textContent=name;
+    b.style.setProperty('--tint',colors[i]);
+    b.prepend(glyph(i));
+    b.setAttribute('aria-pressed',i===pair.lane);
+    b.onclick=()=>{
+      pair.lane=i;
+      pair.code=pair.code.slice(0,4)+'FSOU'[i]+pair.code.slice(5);
+      showDual();
+    };
+    if (!b.parentNode) lanes.append(b);
+  });
+  get('pickSide').setAttribute('aria-label',t('Inspect one clip','查看某段详情'));
+  ['A','B'].forEach((letter,i)=>{
+    const button=get('side'+letter);
+    button.textContent=t('Inspect '+letter,'查看 '+letter);
+    button.setAttribute('aria-pressed',i===side);
+    button.onclick=()=>{
+      side=i; relative=false;
+      page=(side?pair.right:pair.left).slice;
+      chosen=page.index;
+      render();
+    };
+  });
+  set('showPair',t('Preview report and LB3 code','预览报告和 LB3 码'));
+  get('pairText').setAttribute('aria-label',t('Comparison report','对照报告'));
+  get('pairText').value=pairMarkdown(pair,pair.code,zh);
+}
+get('pairExample').onclick=()=>openCode(4);
+get('copyPair').onclick=async()=>{
+  if(!pair)return;
+  const text=get('pairText').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    if(text===get('pairText').value)set('copyPair',t('Copied','已复制'));
+  } catch {
+    if(text!==get('pairText').value)return;
+    get('markdown').open=true;
+    get('pairText').focus();get('pairText').select();
+    set('copyPair',t('Copy the selected text','请复制选中文字'));
+  }
+};
 function openCode(index) {
   example=index;
   relative=false;
-  if(index>=0)get('input').value=samples[index];
-  page=parseSlice(get('input').value);
+  if(index>=0)get('input').value=index===4?sampleAB:samples[index];
+  const raw=get('input').value;
+  pair=parsePair(raw);
+  get('markdown').open=false;
+  side=0;
+  page=pair?pair.left.slice:looksLikeTwo(raw)?null:parseSlice(raw);
   bad=!page;
   if(page)chosen=page.index;
   render();
@@ -544,7 +872,7 @@ get('lang').onclick=()=>{zh=!zh;render();};
 get('read').onclick=()=>openCode(-1);
 get('relative').onclick=()=>{relative=!relative;render();};
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};
-get('input').oninput=()=>{page=null;bad=false;example=-1;render();};
+get('input').oninput=()=>{pair=null;page=null;bad=false;example=-1;render();};
 get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};
 buttons.forEach((name,i)=>{get(name).onclick=()=>openCode(i);});
 openCode(0);

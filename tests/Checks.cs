@@ -27,6 +27,7 @@ namespace LastBlip
                 SearchChecks();
                 CompareChecks();
                 BriefChecks();
+                PairChecks();
                 if (Array.IndexOf(args, "--render") >= 0) Render();
                 Console.WriteLine("PASS: {0} assertions", total);
                 return 0;

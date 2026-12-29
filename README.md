@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <strong>Which window just flashed?</strong><br>
-  Get an automatic summary of the last minute on Windows. Pick a preset to catch the next interruption.
+  <strong>Which window just stole focus?</strong><br>
+  Rewind the last minute on Windows. Compare two interruptions and share a replay with names replaced.
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/switch/-420"><img src="https://a842869143-source.github.io/lastblip/images/play-en.svg" alt="Replay a fictional 420 ms focus switch in your browser" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a"><img src="https://a842869143-source.github.io/lastblip/images/try-pair-en.svg" alt="Compare two fictional focus switches in your browser" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
 </p>
 
@@ -24,15 +24,17 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/switch/0">
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/brief-mobile-en.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/brief-en.svg" width="100%" alt="Fictional switch from App A to App B and back in 420 ms. The system sounds meter rose 740 ms before the return. Open the replay.">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/duet-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/duet-en.svg" width="100%" alt="Focus came back twice. Only clip A shows an output switch, 460 ms after the return. Try another pair.">
     </picture>
   </a>
 </p>
 
-**What happened in those four seconds?** Select the return. The system sounds meter rose [**740 ms earlier**](https://a842869143-source.github.io/lastblip/#en/switch/0). Select the departure and that same rise was [**320 ms earlier**](https://a842869143-source.github.io/lastblip/#en/switch/-420). Open [Evidence](docs/images/evidence-en.png) to check the order. Timing alone cannot identify the cause.
+**Does audio switch every time the game comes back?** [Open the pair](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a). Both clips show a quick return. The output switched **460 ms later** in A. No switch appears in B. [Replace B with clip 1](https://a842869143-source.github.io/lastblip/#en/repeat/0/1/pair/3/output) and the output moves to the other side of zero. B’s change is now **1,180 ms earlier** relative to the return.
+
+The examples are fictional. [Try a single event](https://a842869143-source.github.io/lastblip/#en/switch/0) to see the automatic summary and the [evidence](docs/images/evidence-en.png) behind it. Timing alone cannot establish cause.
 
 ## Catch the next one
 
@@ -45,13 +47,13 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=050">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=050">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=050">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=050" width="100%" alt="Windows demo. Open a preset from the summary, preview repeated switches and share one masked clip.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-en.png?v=060">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-en.png?v=060">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=060">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=060" width="100%" alt="Windows demo. Open a preset from the summary, preview repeated switches and open the two-clip review.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.5.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Windows v0.6.0 &nbsp;·&nbsp; <a href="docs/images/demo-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 ## Pick a symptom before it happens
 
@@ -66,22 +68,22 @@ Open [**Repeats**](docs/images/watch-en.png), or choose **View preset** in a sum
 
 On the [headset example](https://a842869143-source.github.io/lastblip/#en/usb), **USB drops** matches one event. [**Headset cuts out**](docs/images/preset-headset-en.png) also matches the output change **360 ms later**. Use **Copy preset link** under the player to share the example and your trigger choices. The page uses fictional events only.
 
-## Did it happen every time?
+## Share a pair for a second opinion
 
-<p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/460/3">
-    <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-en.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/compare-en.svg" width="100%" alt="Compare four fictional focus returns. Audio output changed twice before the return and once after it. No change was recorded in the fourth clip.">
-    </picture>
-  </a>
-</p>
+1. In [Repeats](docs/images/repeats-en.png), choose a capture and a track. **A/B review** keeps this capture as B and suggests another one for A. With complete clips, the app looks for a capture with a different result on that track. You can [choose both yourself](docs/images/pair-en.png).
+2. Check the [image](docs/images/pair-card-en.png) or **View Markdown**. Copy a PNG for a chat, or the Markdown table and LB3 code for a bug report. Both clips can include events from **all four tracks**. Their aliases start over separately. The code omits capture gaps, other clips, names and wall-clock times.
+3. Paste the report into **Read code** or the [offline HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) from v0.6 or later. No Windows app is needed to inspect the two clips in a browser.
 
-Did the audio output change every time the game lost focus? In [clip 3](https://a842869143-source.github.io/lastblip/#en/repeat/460/3), the purple diamond lands **460 ms after** the game came back. [Clip 4](https://a842869143-source.github.io/lastblip/#en/repeat) shows another switch with no output change. These fictional examples illustrate a difference you can check on your PC.
+Try this fictional pair, or paste **two older LB1 or LB2 codes** on separate lines with the same trigger type. Combining older codes drops the gaps. Keep demo and real captures separate.
 
-With two or more clips, [Compare](docs/images/repeats-en.png) aligns triggers at zero. The group summary counts the closest extra event on a track once per clip and includes missing observations. Select [One clip](docs/images/individual-en.png) for individual events and gaps.
+```text
+LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
+```
 
-## Share one clip
+[Compare all four fictional clips](https://a842869143-source.github.io/lastblip/#en/repeat/460/3) to see the wider pattern. The closest extra event on each track counts once per clip. A partial clip without a match reads **Unknown**. A complete one reads **None seen**.
+
+<details>
+<summary><strong>Share one clip with optional gaps</strong></summary>
 
 Choose **Share safely** or **Share this clip** and [check the preview](docs/images/timing-en.png). The summary is regenerated from the masked clip. **Preview copied text** shows the exact report and code. Share text, a PNG or just the code. Include the intervals if they help. The other clips stay on your PC.
 
@@ -101,6 +103,8 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
 The fourth switch lasted **420 ms**. The gaps between captures were **10:00**, **9:59** and **10:01**. [Replay the fourth clip](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/one).
+
+</details>
 
 <details>
 <summary><strong>Reading the timeline and switching themes</strong></summary>

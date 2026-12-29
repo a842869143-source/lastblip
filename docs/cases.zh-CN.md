@@ -22,6 +22,12 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 
 **在自己电脑上查。** 在“重复观察”中选“游戏被切出”，点“观察 1 小时”。预计快到时间时先别主动切换，看看同一个进程名是否还会出现。在时间线按 Ctrl+F 搜应用名称，切走和切回都能找到。在“对齐对照”里选一条轨道，看看有没有哪一段与其他几段不同。即使看到通用的控制台宿主进程，也还不知道哪个任务启动了它。
 
+**找一段不同的记录。** [把第三、四段对齐](https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a)。A 在焦点切回后 460 毫秒切换了输出，B 未见变化。一次恰好相邻的输出切换，无法解释全部四次切窗。把下面的两段码粘贴到离线回放页试试。
+
+```text
+LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
+```
+
 ## 被切到桌面，要自己点任务栏才能回去
 
 一位 [Microsoft Q&A 用户](https://learn.microsoft.com/en-us/answers/questions/2814846/windows-10-losing-focus-periodically)说，全屏游戏会定时回到桌面，需要手动切回来。

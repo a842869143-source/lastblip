@@ -46,6 +46,9 @@ const repeated = [
   examples[1].code
 ];
 const labels = {
+  pair:['A/B','A/B'],pairCTA:['Compare two clips','试试两段对照'],copyMD:['Copy Markdown','复制 Markdown'],
+  pairNote:['The report includes both clips, all four tracks and no gaps.','报告仅含这两段的四条轨道，不含捕获间隔。'],
+  mdHint:['Copy the selected report','请复制选中的报告'],
   shareTrial:['Copy preset link','复制条件链接'],trialLabel:['Copy the link with these triggers','请复制带触发条件的链接'],
   summaryHead:['Auto summary','自动摘要'],
   labTitle:['Which events would trigger a clip?','哪些事件会触发捕获？'],
@@ -79,9 +82,10 @@ const trackNames = [['Focus','焦点'],['Sound','声音'],['Output','输出'],['
 const language = () => (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let lang, scene, events, selected, position, paused = false, frame = 0;
 let rows = [], marks = [];
-let capture = 3, aligned = true;
+let capture = 3, aligned = true, dual = null;
 const comparing = () => scene.id === 'repeat';
-const currentCode = () => comparing() ? repeated[capture] : scene.code;
+const inspected = () => dual?.side==='A'?dual.ref:capture;
+const currentCode = () => comparing() ? repeated[inspected()] : scene.code;
 const tr = pair => pair[lang === 'zh' ? 1 : 0];
 const percent = ms => (ms + 2000) / 40 + '%';
 const timeLabel = ms => (ms > 0 ? '+' : '') + ms + ' ms';
@@ -179,7 +183,7 @@ function summarize(index) {
   put('observed',b ? b.observation : tr(['Choose a mark or press Play to follow the events in order.','点选一个标记，或按播放顺序查看。']));
   put('probe',b ? b.check : tr(['Move the playhead forward to see the next check.','向前移动播放头，查看对应的排查建议。']));
   put('caveat',b ? b.limit : '');
-  $('across').hidden=!comparing();
+  $('across').hidden=!comparing() || !!dual;
   if (comparing()) {
     const clips=repeated.map(code=>unpack(code).events);
     const changes=clips.map(c=>c.find(p=>p.lane===2)?.ms);
@@ -226,7 +230,7 @@ function runTrial() {
     '勾选的任一条件都可以触发记录。试着每次改一个条件，看看结果有什么不同。']));
   const points=pointsFor(events);
   const hits=matchTriggers(points,mask);
-  put('testing',tr(['In the selected clip','当前样例'])+'  ·  '+tr(scene.name)+(comparing()?'  /  0'+(capture+1):''));
+  put('testing',tr(['In the selected clip','当前样例'])+'  ·  '+tr(scene.name)+(comparing()?'  /  0'+(inspected()+1):''));
   put('matchTitle',!mask ? tr(['Choose a trigger','请勾选触发条件']) :
     hits.length ? tr([hits.length+(hits.length===1?' matching event':' matching events'),hits.length+' 个触发点']) :
     tr(['No matching events','没有匹配的事件']));
@@ -265,7 +269,7 @@ function labelsAndButtons() {
   $('lang').setAttribute('aria-label',zh ? 'English' : '中文');
   $('github').href = zh ? repo + '/blob/main/README.zh-CN.md' : repo + '#readme';
   const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const preview = scene.id === 'repeat' ? (dark ? 'repeat-night' : 'repeats') : dark ? 'night' : 'demo';
+  const preview = dual ? (dark?'pair-night':'pair') : scene.id === 'repeat' ? (dark ? 'repeat-night' : 'repeats') : dark ? 'night' : 'demo';
   $('desktop').href = 'images/' + preview + '-' + lang + '.png';
   $('cases').href = repo + (zh ? '/blob/main/docs/cases.zh-CN.md' : '/blob/main/docs/cases.md');
   $('download').setAttribute('aria-label',tr(['Download Windows x64 portable ZIP','下载 Windows x64 便携压缩包']));
@@ -286,15 +290,104 @@ function labelsAndButtons() {
   }));
 }
 
+// Links can select only published clip numbers, an inspected side and a
+// lane. Private codes are never accepted by the hosted demo.
+function comparisonSlice(index) {
+  const clip=unpack(repeated[index]);
+  return {events:pointsFor(clip.events),index:clip.index,demo:true,trimmed:false};
+}
+function activePair() {
+  return compareClips(comparisonSlice(dual.ref),comparisonSlice(capture),'R',dual.lane);
+}
+function pairCode() {
+  const core=n=>repeated[n].split(':').pop();
+  return 'LB3R'+'FSOU'[dual.lane]+':'+core(dual.ref)+':'+core(capture);
+}
+function showPair() {
+  drawPairChart($('duo'),activePair(),lang==='zh');
+  const label=i=>tr(['Clip '+(i+1),'片段 '+(i+1)]);
+  for (const [id,index,other,letter] of [['ref',dual.ref,capture,'A'],['test',capture,dual.ref,'B']]) {
+    const box=$(id);
+    box.setAttribute('aria-label',letter+tr([' clip',' 片段']));
+    box.replaceChildren(...repeated.map((_,i)=>{
+      const o=element('option','',letter+' · '+label(i));
+      o.value=i;
+      o.disabled=i===other;
+      o.selected=i===index;
+      return o;
+    }));
+    const btn=$('inspect'+letter);
+    btn.textContent=letter+' · '+label(index);
+    btn.setAttribute('aria-pressed',dual.side===letter);
+  }
+  $('swapAB').title=tr(['Swap clips','交换两段']);
+  $('swapAB').setAttribute('aria-label',$('swapAB').title);
+  $('signal').setAttribute('aria-label',tr(['Comparison track','对照轨道']));
+  $('signal').replaceChildren(...trackNames.map((name,i)=>{
+    const o=element('option','',tr(name));
+    o.value=i;o.selected=i===dual.lane;
+    return o;
+  }));
+  $('inspect').setAttribute('aria-label',tr(['Inspect one clip','查看单段事件']));
+  put('eventTitle',tr(['Events in ','事件明细 · '])+dual.side);
+  put('pairLimit',pairSummary(activePair(),lang==='zh').scope);
+  put('summaryHead',dual.side+' · '+tr(labels.summaryHead));
+  put('labNote',dual.side+' · '+tr(labels.labNote));
+  put('code',tr(['Copy sample LB3','复制示例 LB3 码']));
+  put('headline',tr(['What changed this time?','两次切窗，差在哪？']));
+  put('intro',tr(['Compare two of the four focus returns. Switch A or B to see when the audio output changed.',
+     '用焦点切回的时刻对齐两段。换一组 A 和 B，看看音频输出在哪次变了。']));
+}
+function enterPair() {
+  const i=comparing()?capture:3;
+  const ref=i===3?2:3;
+  openScene(examples[1],0,i,true,undefined,{ref,lane:2,side:'B'});
+}
+function adaptPair(ref,other,lane,side) {
+  if (!dual || ref===other || !repeated[ref] || !repeated[other] || !types[lane]) return;
+  openScene(scene,position,other,true,undefined,{ref,lane,side});
+}
+function partLink() {
+  return '/'+(capture+1)+'/pair/'+(dual.ref+1)+'/'+types[dual.lane]+(dual.side==='A'?'/a':'');
+}
+
+async function copyReport() {
+  if (!dual) return;
+  const report=pairMarkdown(activePair(),pairCode(),lang==='zh');
+  const current=()=>dual && report===pairMarkdown(activePair(),pairCode(),lang==='zh');
+  clearTimeout(feedback);
+  try {
+    await navigator.clipboard.writeText(report);
+    if (!current()) return;
+    put('copyMD',tr(['Report copied','已复制报告']));
+    put('notice',$('copyMD').textContent);
+    feedback=setTimeout(()=>{put('copyMD',tr(labels.copyMD));put('notice','');},2100);
+  } catch {
+    if (!current()) return;
+    const fallback=$('mdFallback');
+    fallback.hidden=false; fallback.open=true;
+    put('mdText',report);
+    $('mdText').focus();
+    getSelection().selectAllChildren($('mdText'));
+  }
+}
+
 function showView(compare) {
   aligned = compare;
   const many = comparing();
   $('singleTitle').hidden = many;
   $('views').hidden = !many;
   $('views').setAttribute('aria-label',tr(['Timeline layout','时间线视图']));
-  $('align').setAttribute('aria-pressed',aligned);
+  $('player').classList.toggle('paired',!!dual);
+  for (const id of ['pairView','pairFoot','inspect','copyMD']) $(id).hidden=!dual;
+  $('tryPair').hidden=!!dual;
+  $('mdFallback').hidden=true;
+  put('mdText','');
+  $('pair').setAttribute('aria-label',tr(['Compare two clips','两段对照']));
+  $('pair').setAttribute('aria-pressed',!!dual);
+  $('align').setAttribute('aria-pressed',aligned && !dual);
   $('single').setAttribute('aria-pressed',!aligned);
-  $('comparison').hidden = !many || !aligned;
+  $('comparison').hidden = !many || !aligned || !!dual;
   $('plot').hidden = many && aligned;
   $('fallback').hidden = true;
 }
@@ -442,7 +535,7 @@ function seek(ms) {
     summarize(index);
   }
   $('playhead').style.left = percent(position);
-  if (comparing()) $('comparison').style.setProperty('--cursor',percent(position));
+  if (comparing()) $(dual?'duo':'comparison').style.setProperty('--cursor',percent(position));
   $('scrub').style.setProperty('--progress',percent(position));
   $('scrub').value = position;
   $('scrub').setAttribute('aria-valuetext',timeLabel(position));
@@ -461,7 +554,7 @@ function play() {
   const start = paused && position<2000 ? position : -2000;
   const began = performance.now();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const playEvents = comparing() && aligned ? repeated.flatMap(code=>unpack(code).events) : events;
+  const playEvents = dual ? [dual.ref,capture].flatMap(i=>unpack(repeated[i]).events) : comparing() && aligned ? repeated.flatMap(code=>unpack(code).events) : events;
   const stops = [-2000,...playEvents.map(ev=>ev.ms),2000];
   $('playicon').firstElementChild.setAttribute('d','M6 5H10V19H6ZM14 5H18V19H14Z');
   put('playText',tr(['Pause','暂停']));
@@ -476,7 +569,9 @@ function play() {
   frame=requestAnimationFrame(step);
 }
 
-function openScene(ex,ms,index=3,compare=true,flags=undefined) {
+function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
+  dual=pair;
+  clearTimeout(feedback);
   const other = scene !== ex;
   scene=ex;
   if (other || flags!==undefined) mask=flags ?? trialMask();
@@ -488,7 +583,8 @@ function openScene(ex,ms,index=3,compare=true,flags=undefined) {
   stop();
   labelsAndButtons();
   draw();
-  drawGaps(fixture.gaps);
+  drawGaps(dual ? [] : fixture.gaps);
+  if (dual) showPair();
   initLab();
   seek(ms === undefined ? events[fixture.index].ms : ms);
   $('codeFallback').hidden=true;
@@ -520,30 +616,32 @@ function matchTriggers(points,mask) {
 }
 function route() {
   const [address,settings,extra] = location.hash.split('?');
-  const [,locale,id,ms,num,view] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one))?)?)?)?$/) || [];
+  const [,locale,id,ms,num,view,ref,lane,inspect] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one|pair\/([1-4])\/(focus|sound|output|usb)(\/a)?))?)?)?)?$/) || [];
   lang=locale || language();
   const ex=examples.find(item=>item.id===id && (!num || id==='repeat'));
   const flags=ex && extra===undefined && settings?.startsWith('on=') ? readFlags(settings.slice(3)) : null;
+  const pair=ref && ex && ref!==num ? {ref:Number(ref)-1,lane:types.indexOf(lane),side:inspect?'A':'B'} : null;
   openScene(ex || examples[0],ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,
-    num && ex ? Number(num)-1 : 3,view!=='one',flags);
+    num && ex ? Number(num)-1 : 3,view!=='one',flags,pair);
 }
 
 let feedback;
 async function copy(link,lab=false) {
   if (link && frame) stop(true);
-  const suffix=comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
+  const suffix=dual ? partLink() : comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
   const config=mask===trialMask() ? '' : '?on='+selectedFlags(mask);
   const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position+suffix+config;
-  const text = link ? url : currentCode();
+  const text = link ? url : dual ? pairCode() : currentCode();
   const id = lab ? 'shareTrial' : link ? 'linkText' : 'code';
+  const caption=key=>key==='code' && dual ? tr(['Copy sample LB3','复制示例 LB3 码']) : tr(labels[key]);
   clearTimeout(feedback);
-  for (const label of ['linkText','code','shareTrial']) put(label,tr(labels[label]));
+  for (const label of ['linkText','code','shareTrial','copyMD']) put(label,caption(label));
   $('fallback').hidden=true; $('codeFallback').hidden=true; $('trialFallback').hidden=true;
   try {
     await navigator.clipboard.writeText(text);
     const msg=tr(['Copied','已复制']);
     put(id,msg); put('notice',msg);
-    feedback=setTimeout(()=>{put(id,tr(labels[id]));put('notice','');},2100);
+    feedback=setTimeout(()=>{put(id,caption(id));put('notice','');},2100);
   } catch {
     const input = $(lab?'trialLink':link?'address':'copyCode');
     $(lab?'trialFallback':link?'fallback':'codeFallback').hidden=false;
@@ -552,9 +650,20 @@ async function copy(link,lab=false) {
 }
 $('play').onclick=play;
 $('scrub').oninput=()=>{stop(true);seek(+$('scrub').value);};
-$('align').onclick=()=>showView(true);
-$('single').onclick=()=>showView(false);
-$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position,capture,aligned);};
+$('align').onclick=()=>dual ? openScene(scene,position,capture,true) : showView(true);
+$('single').onclick=()=>dual ? openScene(scene,position,dual.side==='A'?dual.ref:capture,false) : showView(false);
+$('pair').onclick=()=>{if(!dual)enterPair();};
+$('tryPair').onclick=()=>{
+  enterPair(); $('pair').focus({preventScroll:true});
+  $('player').scrollIntoView({block:'nearest'});
+};
+$('ref').onchange=()=>adaptPair(+$('ref').value,capture,dual.lane,dual.side);
+$('test').onchange=()=>adaptPair(dual.ref,+$('test').value,dual.lane,dual.side);
+$('swapAB').onclick=()=>adaptPair(capture,dual.ref,dual.lane,dual.side);
+$('signal').onchange=()=>adaptPair(dual.ref,capture,+$('signal').value,dual.side);
+for(const side of ['A','B']) $('inspect'+side).onclick=()=>adaptPair(dual.ref,capture,dual.lane,side);
+$('copyMD').onclick=copyReport;
+$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';openScene(scene,position,capture,aligned,undefined,dual);};
 $('link').onclick=()=>copy(true);
 $('shareTrial').onclick=()=>copy(true,true);
 $('code').onclick=()=>copy(false);

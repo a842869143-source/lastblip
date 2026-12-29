@@ -58,7 +58,7 @@ The selected track contributes at most one extra event per row. The trigger and 
 
 **None seen** means no eligible event was retained. A star marks a partial clip. If a partial clip has no eligible event, its row reads **Unknown**. A visible event in a partial clip could have a closer, missing neighbor. A late callback or an unavailable sensor can also leave a gap. Counts describe these excerpts only. Events on a track can involve different apps or devices. Select **One clip** to inspect the actual rows and gaps.
 
-A share contains the selected clip and optionally the rounded gaps. Other rows and the comparison itself stay local. [The public demo](https://a842869143-source.github.io/lastblip/#en/repeat) provides four independent fictional LB2 examples. It cannot infer four excerpts from one code.
+**Share this clip** includes one excerpt and optional rounded gaps. [A/B review](replay.md) separately offers two chosen excerpts without gaps. The first suggested A favors a clip with a contrasting match on the selected track when both clips are complete. If both have matches, a larger difference in offset ranks higher. Remember that choosing contrasting clips introduces selection bias. The remaining clips stay local. [The public demo](https://a842869143-source.github.io/lastblip/#en/repeat) provides four independent fictional LB2 examples. It cannot infer four excerpts from one code.
 
 ## Four sources
 

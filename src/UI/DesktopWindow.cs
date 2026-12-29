@@ -160,6 +160,7 @@ namespace LastBlip
             panel.B("Stop").Click += delegate { session.Capture.Stop(Clock.Now); Refresh(); };
             panel.B("ClearClips").Click += delegate { session.Capture.Clear(); Refresh(); };
             panel.B("Leave").Click += delegate { session.ClosePreview(); Refresh(); };
+            panel.B("ExportPair").Click += delegate { Popup.Compare(panel.Pair()); };
             panel.B("ExportClip").Click += delegate
             {
                 var clip = panel.Selected();

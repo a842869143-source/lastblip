@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Inspect a Windows interruption in four seconds. Read the local summary and test scenario presets on fictional events.">
+  <meta name="description" content="Inspect a Windows interruption in four seconds. Compare two captures, check the timing and copy a report. Fictional data only.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Read an event summary or test a preset on four fictional Windows cases. No installation needed.">
+  <meta property="og:description" content="Compare two interruptions, try trigger presets and share a fictional replay.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -18,7 +18,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/pulse.svg" type="image/svg+xml">
   <link rel="stylesheet" href="demo.css">
+  <link rel="stylesheet" href="pair.css">
   <script src="brief.js" defer></script>
+  <script src="pair.js" defer></script>
   <script src="demo.js" defer></script>
 </head>
 <body>
@@ -38,6 +40,7 @@
       <div class="art" aria-hidden="true"></div>
       <h1 id="headline">Which app took focus?</h1>
       <p id="intro">Select a mark to read its summary. Then try a preset to see what Windows would catch.</p>
+      <button type="button" id="tryPair"><span id="pairCTA"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
     </div>
   </div>
   <main class="wrap">
@@ -55,6 +58,7 @@
           </div>
           <div id="views" role="group" hidden>
             <button type="button" id="align" aria-controls="comparison"></button>
+            <button type="button" id="pair" aria-controls="pairView"></button>
             <button type="button" id="single" aria-controls="plot"></button>
           </div>
           <output id="time" aria-live="off">0 ms</output>
@@ -66,6 +70,17 @@
             <span class="focus"><i class="blip"></i><span id="returned"></span></span>
             <span class="output"><i class="blip"></i><span id="routed"></span></span>
           </div>
+        </div>
+        <div id="pairView" hidden>
+          <div id="pairControls">
+            <select id="ref"></select>
+            <button type="button" id="swapAB">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+            </button>
+            <select id="test"></select>
+            <select id="signal"></select>
+          </div>
+          <div class="ab-panel" id="duo" aria-live="polite"></div>
         </div>
         <div id="plot">
           <div id="keys" aria-hidden="true"></div>
@@ -89,9 +104,15 @@
           <h2 id="eventTitle">Event log</h2>
           <span id="count"></span>
         </div>
+        <div id="inspect" role="group" hidden>
+          <button id="inspectA" type="button" aria-controls="rows"></button>
+          <button id="inspectB" type="button" aria-controls="rows"></button>
+        </div>
         <div id="rows"></div>
+        <div id="pairFoot" hidden><p id="pairNote"></p><p id="pairLimit"></p></div>
         <div id="intervals" hidden></div>
         <div class="log-foot">
+          <button type="button" class="text" id="copyMD" hidden></button>
           <span id="tip">Select a row to jump to it.</span>
           <button type="button" class="text" id="link">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-2 3-3a5 5 0 1 1 7 7l-3 3m-3 3-3 3a5 5 0 1 1-7-7l3-3"/></svg>
@@ -100,6 +121,7 @@
         </div>
       </div>
     </section>
+    <details id="mdFallback" hidden><summary id="mdHint"></summary><pre id="mdText" tabindex="0"></pre></details>
     <div id="fallback" hidden><label for="address" id="fallbackText"></label><input type="text" readonly id="address"></div>
     <span class="sr" id="notice" role="status"></span>
     <section class="reading" aria-labelledby="summaryHead">

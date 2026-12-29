@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace LastBlip
 {
-    internal sealed class Dialogs
+    internal sealed partial class Dialogs
     {
         private readonly Window owner;
         private readonly Dashboard app;
@@ -165,16 +165,18 @@ namespace LastBlip
         public Slice Read()
         {
             Slice result=null;
-            var view=ReaderView(s=>result=s);
+            ClipPair pair=null;
+            var view=ReaderView(s=>result=s,p=>pair=p);
             Present(T("Read a replay code","读取回放码"),view);
+            if (pair!=null) Compare(new PairSelection(pair));
             return result;
         }
-        internal Border ReaderView(Action<Slice> open)
+        internal Border ReaderView(Action<Slice> open,Action<ClipPair> compare=null)
         {
             var page=new StackPanel {Width=482};
             page.Children.Add(Heading(T("Paste a replay code","粘贴回放码"),"code"));
-            page.Children.Add(Note(T("Open an LB1 or LB2 code, or paste the full text summary. Only relative times, event types and aliases are shown.",
-                "支持 LB1 和 LB2，也可以粘贴完整的文字摘要。回放只显示相对时间、事件类型和代号。")));
+            page.Children.Add(Note(T("Paste a code or report. To compare older LB1 or LB2 codes with the same trigger, paste one per line.",
+                "粘贴回放码或完整报告。也可分两行粘贴同类触发的 LB1 或 LB2 旧码，直接对照。")));
             var input=new TextBox {Height=110,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MaxLength=2048,
                 Padding=new Thickness(10),BorderThickness=new Thickness(0),Background=Brushes.Transparent,
                 FontFamily=new FontFamily("Consolas, Microsoft YaHei UI"),FontSize=14,CaretBrush=Colors.Accent,
@@ -192,7 +194,14 @@ namespace LastBlip
             Action submit=delegate
             {
                 Slice result;
-                if (Slice.TryPaste(input.Text,out result))
+                ClipPair pair;
+                if (compare!=null && ClipPair.TryPaste(input.Text,out pair))
+                {
+                    compare(pair);
+                    var dialog=Window.GetWindow(page);
+                    if (dialog!=null) dialog.Close();
+                }
+                else if (!ClipPair.LooksLikeTwo(input.Text) && Slice.TryPaste(input.Text,out result))
                 {
                     open(result);
                     var dialog=Window.GetWindow(page);
@@ -201,8 +210,11 @@ namespace LastBlip
                 else
                 {
                     note.Foreground=Colors.Lanes[3];
-                    note.Text=T("Check the last line. It must start with LB1 or LB2 and be complete.",
-                        "最后一行应是以 LB1 或 LB2 开头的完整回放码。");
+                    note.Text=ClipPair.LooksLikeTwo(input.Text) ?
+                        T("Use two complete LB1 or LB2 codes of the same trigger type. Keep demo and shared clips separate.",
+                          "请用两行完整的 LB1 或 LB2，触发类型须相同。演示与实际记录不能混用。") :
+                        T("Check the last line. It must start with LB1, LB2 or LB3 and be complete.",
+                        "最后一行应是以 LB1、LB2 或 LB3 开头的完整回放码。");
                     input.Focus();
                 }
             };
@@ -217,6 +229,12 @@ namespace LastBlip
             {
                 var group=Demo.Patterns().Ordered()[0];
                 input.Text=group.Export(group.Latest,true).Code;
+                input.Focus(); input.SelectAll();
+            }));
+            actions.Children.Add(ButtonFor(T("Try A/B","双段示例"),"compare",false,delegate
+            {
+                var group=Demo.Patterns().Ordered()[0];
+                input.Text=new PairSelection(group,group.Latest,Track.Output,true).Current.Code;
                 input.Focus(); input.SelectAll();
             }));
             page.Children.Add(actions);
@@ -250,6 +268,11 @@ namespace LastBlip
                 "重复观察会在一小时内保留触发前后各 2 秒的事件，可包含全部四条轨道。最多 12 组，每组 8 段，停止 1 小时后自动清除。睡眠会结束观察。清空或暂停会同时清除片段和手动固定的记录。")));
             text.Children.Add(Note(T("Compare aligns each trigger at zero. Select a track to see its nearest extra event per clip. The trigger and its required departure are excluded. * means partial data. A missing mark only describes the saved events. Select One clip for all retained events and gaps.",
                 "对齐对照以每段的触发时刻为零点。点轨道查看各段中最近的一次额外变化，触发本身和必要的切走记录除外。* 表示片段不完整，未见标记仅指保存的记录中未见。点「单段详情」查看完整记录和间隔。")));
+            text.Children.Add(Note(T("Review two clips","对照或分享两段"),true));
+            text.Children.Add(Note(T("Select A/B review to keep the chosen clip as B. Suggest A looks for a different result on this track. You can change either clip, swap them, or preview a Markdown report. The LB3 code includes both clips across all tracks without capture gaps. Aliases reset in each clip.",
+                "点「两段对照」，选中的片段就是 B。「推荐 A」优先找出这条轨道上结果不同的片段。可以换一段、交换 A 和 B 或预览 Markdown。LB3 码包含两段的所有轨道，不带捕获间隔，代号在每段里单独编号。")));
+            text.Children.Add(Note(T("Use Read code for a shared report. Two LB1 or LB2 codes on separate lines can be paired if the triggers match. Compare the timing and read the events before drawing conclusions.",
+                "在「读取回放码」粘贴收到的报告。两条触发类型相同的 LB1 或 LB2 旧码也能分两行粘贴。核对两段的相对时间和事件，再判断接下来要查什么。")));
             text.Children.Add(Note(T("Read the four tracks","如何读懂四条轨道"),true));
             text.Children.Add(Note(T("Focus records foreground process changes. It cannot tell a manual switch from focus theft. Sound measures playback levels on the default multimedia output. Quiet or brief sounds and other outputs may be missed. A reading cannot prove audibility.",
                 "焦点表示前台进程变化，不能判断是否人为。声音来自默认多媒体输出的播放电平，可能漏掉短促、微弱或走其他输出的声音。读到电平不等于实际听到。")));

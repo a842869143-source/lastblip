@@ -142,7 +142,8 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,10">
-                    <Button DockPanel.Dock="Right" x:Name="ExportClip" Style="{DynamicResource action}" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" x:Name="ExportClip" Style="{DynamicResource outline}" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" x:Name="ExportPair" Style="{DynamicResource action}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock x:Name="ClipTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock x:Name="ClipInfo" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>

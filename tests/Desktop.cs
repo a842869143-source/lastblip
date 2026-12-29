@@ -51,6 +51,38 @@ namespace LastBlip
                 Check(entry.Text==sample.Code,"sample button fills LB2");
                 Press(reader,w.T("Open replay","查看回放"));
                 Check(received!=null && received.Code==sample.Code,"read masked sample");
+                ClipPair ab=null;
+                var incoming=dialogs.ReaderView(s=>received=s,p=>ab=p);
+                SavePanel("read-pair"+tag,incoming);
+                Press(incoming,w.T("Try A/B","双段示例"));
+                Check(Child<TextBox>(incoming).Text==DemoPair,"dual sample inserted");
+                Press(incoming,w.T("Open replay","查看回放"));
+                Check(ab!=null && ab.Code==DemoPair,"paste into comparison reader");
+                var g=Demo.Patterns().Ordered()[0];
+                var selection=new PairSelection(g,g.Latest,null,true);
+                var review=dialogs.PairView(selection);
+                SavePanel("pair"+tag,review);
+                Check(Child<PairCard>(review)!=null,"masked pair image opens first");
+                var accessible=System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(Child<PairCard>(review));
+                Check(accessible!=null && accessible.GetName().Contains("+460 ms") &&
+                    accessible.GetName().Contains(w.PairHeadline(ab)) && !accessible.GetName().Contains("Orbit"),
+                    "assistive technology can read the masked chart");
+                Press(review,w.T("Swap","交换"));
+                Check(selection.Left==3 && selection.Right==2,"swap clips");
+                Press(review,w.Lane(Track.Focus));
+                Check(selection.Lane==Track.Focus && selection.Right==2,"inspect new lane without changing selection");
+                Press(review,w.T("View Markdown","预览 Markdown"));
+                SavePanel("markdown"+tag,review);
+                Check(Child<TextBox>(review).Text==w.PairReport(selection.Current).Replace("\r\n","\n") ||
+                    Child<TextBox>(review).Text==w.PairReport(selection.Current),"complete table preview");
+                Press(review,w.T("View image","预览图片"));
+                var external=dialogs.PairView(new PairSelection(ab));
+                SavePanel("received"+tag,external);
+                Check(Child<ComboBox>(external)==null && FindButton(external,w.T("Swap","交换"))==null,"no capture selectors on incoming pairs");
+                if (!night) File.WriteAllBytes("build/previews/pair-card-"+suffix+".png",Art.Encode(PairCard.ImageOf(ab,w)));
+                var raw=dense.WithSpacing(null);
+                var maxPair=new ClipPair(raw,raw,'R',Track.Output);
+                SavePanel("pair-dense"+tag,dialogs.PairView(new PairSelection(maxPair)));
                 var share=dialogs.ShareView(sample);
                 SavePanel("share-dialog"+tag,share);
                 var box=Child<CheckBox>(share);

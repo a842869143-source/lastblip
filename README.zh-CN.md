@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <strong>刚才是哪个窗口闪了一下？</strong><br>
-  自动摘要帮你回看 Windows 最近一分钟的变化。选好场景，留住下一次异常。
+  <strong>刚才谁把游戏切到后台了？</strong><br>
+  回看 Windows 最近一分钟的变化。对照两次异常，把脱敏后的片段发给帮你排查的人。
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/-420"><img src="https://a842869143-source.github.io/lastblip/images/play-zh.svg" alt="在线回放 420 毫秒的切窗示例" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a"><img src="https://a842869143-source.github.io/lastblip/images/try-pair-zh.svg" alt="在线对照两次虚构的切窗" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
 </p>
 
@@ -24,15 +24,17 @@
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/switch/0">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a">
     <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/brief-mobile-zh.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/brief-zh.svg" width="100%" alt="虚构事件。应用 A 切到 B，420 毫秒后切回。切回前 740 毫秒，系统声音电平升高。点此回放。">
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/duet-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/duet-zh.svg" width="100%" alt="两段虚构切窗，只有 A 记录到音频输出切换，比切回晚 460 毫秒。点图换两段试试。">
     </picture>
   </a>
 </p>
 
-**这四秒发生了什么？** 选中切回时刻，摘要显示系统声音电平在[**740 毫秒前**](https://a842869143-source.github.io/lastblip/#zh/switch/0)升高。选中切出时刻，同一条电平记录与它只差[**320 毫秒**](https://a842869143-source.github.io/lastblip/#zh/switch/-420)。打开[「事件依据」](docs/images/evidence-zh.png)就能逐条核对。仅凭先后顺序无法认定原因。
+**每次切回游戏，声音输出都会变吗？** [打开这两段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a)，A 的输出在切回后 **460 毫秒**发生变化，B 里没看到。[把 B 换成第 1 段](https://a842869143-source.github.io/lastblip/#zh/repeat/0/1/pair/3/output)，输出变化就落到了切回之前。相对于各自的切回时刻，B 比 A 早 **1,180 毫秒**。
+
+示例都是虚构的。[单独看一次切窗](https://a842869143-source.github.io/lastblip/#zh/switch/0)可阅读自动摘要，再点开[事件依据](docs/images/evidence-zh.png)逐条核对。时间先后不能证明因果。
 
 ## 下次再闪，怎么抓住它？
 
@@ -45,13 +47,13 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=050">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=050">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=050">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=050" width="100%" alt="Windows 版演示。从自动摘要打开场景预设，预览并对照四次切窗，再分享一段脱敏记录。">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/night-zh.png?v=060">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/demo-zh.png?v=060">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=060">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=060" width="100%" alt="Windows 版演示。从自动摘要打开场景预设，预览并对照四次切窗，再打开两段对照预览。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.5.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub>Windows v0.6.0 &nbsp;·&nbsp; <a href="docs/images/demo-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
 
 ## 来不及按快捷键时，先选一个场景
 
@@ -66,22 +68,22 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 
 拿[同一段耳机记录](https://a842869143-source.github.io/lastblip/#zh/usb)试试。「USB 反复断开」只命中一次。换成[「耳机突然无声」](docs/images/preset-headset-zh.png)，还能抓到 **360 毫秒后**的输出变化。在线演示只用虚构记录。点「复制条件链接」，别人可以看到相同的示例、时刻和勾选项。
 
-## 每次都这样吗？
+## 把差别发给别人看
 
-<p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/460/3">
-    <picture>
-      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/compare-mobile-zh.svg">
-      <img src="https://a842869143-source.github.io/lastblip/images/compare-zh.svg" width="100%" alt="四次虚构的切窗。音频输出两次在切回前变化，一次在切回后变化，第四段未见变化。点此对照四段。">
-    </picture>
-  </a>
-</p>
+1. 在[重复观察](docs/images/repeats-zh.png)里选中一段和一条轨道，点「两段对照」。这段就是 B。软件会推荐一段 A，优先找出一段有记录、另一段未见的情况。也可以[自行选择两段](docs/images/pair-zh.png)。
+2. 核对[图片](docs/images/pair-card-zh.png)或点「预览 Markdown」。聊天可发 PNG，反馈问题可复制带 LB3 码的 Markdown 表格。两段都可能包含**所有四条轨道**的事件，代号分开编号。回放码不含捕获间隔、其他片段、本机名称和实际钟点。
+3. 对方用 v0.6 或更新版的「读取回放码」粘贴报告，也可以下载[离线 HTML 回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)，直接在浏览器里查看两段记录。
 
-每次切回游戏，声音也跟着变了吗？[点开第三段](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)，紫色菱形出现在蓝色方块之后，晚了 **460 毫秒**。[第四段](https://a842869143-source.github.io/lastblip/#zh/repeat)同样切了窗，却没记录到输出变化。这些虚构记录可以帮你找出差别，不能单凭先后认定原因。
+试试这组虚构的对照。手头已有两条**相同触发类型的 LB1 或 LB2 旧码**，也可以分两行粘贴。合并会省去间隔，演示和实际记录需要分开。
 
-同组有两段后，[「对齐对照」](docs/images/repeats-zh.png)会把触发时刻放在零点。分组摘要只统计每段中所选轨道上最近的一次额外变化，也会统计有几段没看到变化。[「单段详情」](docs/images/individual-zh.png)可以查看单次记录和捕获间隔。
+```text
+LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA
+```
 
-## 只分享选中的一段
+[把四段一起对齐](https://a842869143-source.github.io/lastblip/#zh/repeat/460/3)，还能看到更完整的分布。每段每条轨道只统计最近的一次额外变化。没有匹配事件时，片段不完整会标「未知」，完整片段会标「未见」。
+
+<details>
+<summary><strong>只分享一段，可选附上捕获间隔</strong></summary>
 
 点“脱敏分享”或“分享这一段”，在[预览里](docs/images/timing-zh.png)检查应用名和设备名是否已换成代号。摘要只按这段脱敏记录重新生成。「预览复制的文字」能查看完整报告和回放码。可以发文字、PNG 图片或回放码。需要说明规律时，再附上间隔。其他片段留在本机。
 
@@ -101,6 +103,8 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 ```
 
 第四次切窗持续了 **420 毫秒**。四次捕获之间分别相隔 **10 分钟、9 分 59 秒、10 分 01 秒**。[单独回放第四段](https://a842869143-source.github.io/lastblip/#zh/repeat/0/4/one)。
+
+</details>
 
 <details>
 <summary><strong>怎么看时间线，如何切换深浅主题？</strong></summary>

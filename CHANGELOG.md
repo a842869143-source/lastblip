@@ -1,5 +1,12 @@
 # Releases
 
+## 0.6.0
+
+- **Review a pair.** Choose a track and open [A/B review](docs/images/pair-en.png) from a group of two or more. Pin both events at zero, change the reference, or swap A and B. A recommendation favors a complete example with a different result. An empty partial clip stays unknown.
+- **Send two excerpts.** Preview the masked [image](docs/images/pair-card-en.png) or Markdown table, then copy a report, an [LB3 code](docs/replay.md), or a PNG. Each side has its own aliases. The code omits capture gaps and other clips. Single-clip sharing still offers LB1 and LB2.
+- **Compare existing reports.** Windows and the offline HTML reader can also pair two compatible LB1 or LB2 codes pasted on separate lines. The HTML reader lets you inspect either side and measure from any event.
+- **Try it in a browser.** [Change the selected pair](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a) and copy a link to that view. Only built-in fictional clips are available on the hosted page.
+
 ## 0.5.0
 
 - **Read the selected moment.** A [local summary](docs/images/demo-en.png) shows timing, a suggested check and what the evidence cannot establish. Switch to [Evidence](docs/images/evidence-en.png) to inspect the nearby rows. Group summaries show duration ranges, differences in order and incomplete evidence.

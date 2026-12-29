@@ -37,9 +37,8 @@ body:
   - type: textarea
     id: code
     attributes:
-      label: Optional reviewed replay · 可选，已检查的回放码
-      description: Timing and sequence are visible. Leave blank if unsure. 会公开相对时间和事件顺序，不确定请留空。
-      render: text
+      label: Optional reviewed replay or comparison · 可选，已检查的回放码或对照报告
+      description: A single code or the A/B Markdown table works. LB3 reveals timing and event order in both clips. Leave blank if unsure. 可粘贴单段码或 A/B Markdown 表。LB3 会公开两段的相对时间和事件顺序，不确定请留空。
   - type: checkboxes
     id: permission
     attributes:

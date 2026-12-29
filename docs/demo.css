@@ -33,7 +33,7 @@ button,a,nav,.brand,.scope-head,.scope-title,.transport,.log-head,.log-foot,.cho
 }
 button,a { gap:8px; font-size:14px; font-weight:600 }
 a:not(:hover) { text-decoration:none }
-button:focus-visible,a:focus-visible,input:focus-visible {
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
   outline:3px solid #5287fc; outline-offset:4px; border-radius:4px;
 }
 .scope :focus-visible { outline-color:#85f4d7 }
@@ -465,4 +465,56 @@ footer a { flex-shrink:0 }
 @media(forced-colors:active) {
   .blip,.grid,.rail::before,#playhead,.span,.away-band,.bridge,.sweep { background:CanvasText; forced-color-adjust:none }
   [aria-pressed="true"] { outline:2px solid Highlight }
+}
+
+/* This control switches between two real exports. The event log follows
+   the inspected side. Keep the playing surface at a constant height. */
+#tryPair{margin-top:16px;gap:8px;align-self:flex-start;color:var(--blue);font-size:15px;min-height:30px;font-weight:640}
+#tryPair:hover{text-decoration:underline;text-underline-offset:4px}
+#tryPair svg{width:19px;height:19px}
+.hero:has(#tryPair:not([hidden])){padding-block:22px 32px}
+#pairView{margin:17px 0;display:flex;flex-direction:column;justify-content:center;flex-grow:1;min-width:0}
+#pairControls,#inspect{display:flex;align-items:center;gap:8px}
+#pairControls{margin-bottom:15px;color-scheme:dark}
+#pairControls button,#pairControls select{border:1px solid #435b7c;background:#213756;color:#eff6ff;font:inherit;
+  font-size:14px;line-height:1.4;font-weight:530;border-radius:7px;padding:0 10px;height:34px;cursor:pointer}
+#pairControls button:hover,#pairControls select:hover{border-color:#8db9e7;background:#284469}
+#pairControls option{background:#132746;color:#fff}
+#pairControls option:disabled{color:#7c91af}
+#swapAB svg{height:17px;width:17px}
+#signal{margin-left:auto}
+#pairView .ab-rail:after{content:"";position:absolute;width:1px;background:#6df0cf;left:var(--cursor);height:100%;box-shadow:0 0 6px #6df0cf66;pointer-events:none}
+#inspect{background:var(--paper);padding:3px;border-radius:10px;gap:3px;margin-bottom:9px}
+#inspect button{justify-content:center;flex:1;color:var(--muted);min-height:34px;border-radius:7px;font-size:14px}
+#inspect button[aria-pressed=true]{color:var(--selected);background:var(--active);box-shadow:inset 0 0 0 1px var(--highlight)}
+#inspect button:hover{color:var(--blue)}
+#player.paired .scope{background:linear-gradient(115deg,#0f1e36,#192e4f)}
+#player.paired #tip,#player.paired #intervals{display:none}
+#player.paired .log-foot{gap:9px;flex-wrap:wrap}
+#pairFoot{border-top:1px solid var(--line);padding:12px 3px 0;margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+#pairFoot p+p{margin-top:5px}
+#player.paired #link,#copyMD{font-size:14px}
+#mdFallback{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+#mdFallback summary{font-size:14px;font-weight:550;color:var(--blue);cursor:pointer}
+#mdText{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+@container(max-width:490px){
+  #views button{padding:4px 8px;font-size:13px}
+  #time{font-size:14px}
+  #pairControls{gap:5px}
+  #pairControls select,#pairControls button{font-size:13px;padding:0 5px;min-width:0}
+  #pairView{margin-top:11px}
+  #pairControls{margin-bottom:11px}
+}
+@container(max-width:350px){
+  #views{gap:1px;padding:2px}
+  #views button{min-height:29px;padding-inline:5px;font-size:12px}
+  #time{font-size:12px}
+  #pairControls select{font-size:12px;padding:0 2px}
+  #pairControls button{padding:0 4px}
+  #pairControls{gap:4px}
+  #signal{max-width:76px}
+}
+@media(max-width:620px){
+  #tryPair{font-size:14px;margin-top:4px;grid-column:1/-1;justify-self:start}
+  .hero:has(#tryPair:not([hidden])){padding-block:18px 24px}
 }

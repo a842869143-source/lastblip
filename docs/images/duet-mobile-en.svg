@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 344" width="740" height="688" role="img" aria-labelledby="title desc">
+  <title id="title">Output changed only in A</title>
+  <desc id="desc">Fictional clips. Focus returned after 340 and 420 ms. In A the default output switched 460 ms later. No change was seen in B.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".65"><stop stop-color="#162b4e"/><stop offset=".57" stop-color="#101f38"/><stop offset="1" stop-color="#111d33"/></linearGradient>
+    <linearGradient id="time"><stop stop-color="#498ff8" stop-opacity=".46"/><stop offset="1" stop-color="#83beff" stop-opacity=".18"/></linearGradient>
+  </defs>
+  <style>text{font-family:"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}</style>
+  <rect width="370" height="344" rx="19" fill="url(#panel)"/>
+  <path d="M19 29h5l3-8 5 15 3-9 3 2h4" stroke="#6ce8cf" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="51" y="34" fill="#6ce8cf" font-size="13" font-weight="650" text-anchor="start">A/B   /   FOCUS RETURN</text>
+  <text x="351" y="34" fill="#abc0de" font-size="13" font-weight="500" text-anchor="end">Fictional clips</text>
+  <text x="19" y="72" fill="#f6faff" font-size="23" font-weight="700" text-anchor="start">Output changed only in A</text>
+  <rect x="10" y="92" width="350" height="180" rx="13" fill="#0b172b"/>
+  <text x="25" y="120" fill="#abc0de" font-size="12" font-weight="550" text-anchor="start">Away</text>
+  <text x="348" y="120" fill="#c9afff" font-size="12" font-weight="600" text-anchor="end">Output</text>
+  <text x="104" y="120" fill="#abc0de" font-size="11.7" font-weight="550" text-anchor="middle">−1 s</text>
+  <path d="M104 133L104 262" stroke="#203653" stroke-width="1"/>
+  <text x="186" y="120" fill="#f6faff" font-size="11.7" font-weight="550" text-anchor="middle">0 ms</text>
+  <path d="M186 133L186 262" stroke="#82b9f9" stroke-width="1.5"/>
+  <text x="268" y="120" fill="#abc0de" font-size="11.7" font-weight="550" text-anchor="middle">+1 s</text>
+  <path d="M268 133L268 262" stroke="#203653" stroke-width="1"/>
+  <path d="M112.2 133L112.2 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M120.4 133L120.4 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M128.6 133L128.6 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M136.8 133L136.8 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M145 133L145 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M153.2 133L153.2 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M161.4 133L161.4 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M169.6 133L169.6 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M177.8 133L177.8 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M194.2 133L194.2 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M202.4 133L202.4 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M210.6 133L210.6 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M218.8 133L218.8 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M227 133L227 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M235.2 133L235.2 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M243.4 133L243.4 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M251.6 133L251.6 138" stroke="#384b68" stroke-width="1"/>
+  <path d="M259.8 133L259.8 138" stroke="#384b68" stroke-width="1"/>
+  <rect x="21" y="153" width="22" height="28" rx="7" fill="#20395b"/>
+  <text x="32" y="172" fill="#f6faff" font-size="14" font-weight="700" text-anchor="middle">A</text>
+  <text x="48" y="172" fill="#f6faff" font-size="12" font-weight="550" text-anchor="start">340 ms</text>
+  <path d="M104 167L268 167" stroke="#3b5170" stroke-width="1"/>
+  <rect x="158.12" y="158" width="27.88" height="18" rx="2" fill="url(#time)"/>
+  <path d="M158.12 158L158.12 176" stroke="#8abcff" stroke-width="2"/>
+  <path d="M186 167L223.72 167" stroke="#c9afff" stroke-width="2"/>
+  <circle cx="223.72" cy="167" r="14" fill="#c5a4ff" opacity=".14"/>
+  <rect x="-6" y="-6" width="12" height="12" rx="1.8" fill="#c9afff" transform="translate(223.72 167) rotate(45)"/>
+  <rect x="180.5" y="161.5" width="11" height="11" rx="2.4" fill="#8abcff"/>
+  <text x="348" y="173" fill="#c9afff" font-size="14" font-weight="650" text-anchor="end">+460 ms</text>
+  <rect x="21" y="218" width="22" height="28" rx="7" fill="#20395b"/>
+  <text x="32" y="237" fill="#f6faff" font-size="14" font-weight="700" text-anchor="middle">B</text>
+  <text x="48" y="237" fill="#f6faff" font-size="12" font-weight="550" text-anchor="start">420 ms</text>
+  <path d="M104 232L268 232" stroke="#3b5170" stroke-width="1"/>
+  <rect x="151.56" y="223" width="34.44" height="18" rx="2" fill="url(#time)"/>
+  <path d="M151.56 223L151.56 241" stroke="#8abcff" stroke-width="2"/>
+  <rect x="180.5" y="226.5" width="11" height="11" rx="2.4" fill="#8abcff"/>
+  <text x="348" y="238" fill="#abc0de" font-size="14" font-weight="650" text-anchor="end">None seen</text>
+  <text x="19" y="299" fill="#cee0f6" font-size="14" font-weight="550" text-anchor="start">A took 340 ms. B took 80 ms longer.</text>
+  <text x="19" y="325" fill="#6ce8cf" font-size="14" font-weight="650" text-anchor="start">Try the comparison</text>
+  <path d="M167 320h16m-6-6 6 6-6 6" stroke="#6ce8cf" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

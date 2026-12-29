@@ -9,6 +9,58 @@ const rules = fs.readFileSync('docs/brief.js','utf8').replace(/\r/g,'').trim();
 assert.ok(codec.replace(/\r/g,'').includes(rules), 'offline reader and demo must run the same rules');
 const api = {};
 vm.runInNewContext(codec, api);
+const pairedRules = fs.readFileSync('docs/pair.js','utf8').replace(/\r/g,'').trim();
+assert.ok(codec.replace(/\r/g,'').includes(pairedRules),'same A/B presentation and arithmetic');
+const pairs=fs.readFileSync('build/pair-cases.tsv','utf8').trim().split(/\r?\n/);
+assert.ok(pairs.length>=50);
+for(const line of pairs){
+    const [code,...expected]=line.split('\t');
+    const pair=api.parsePair(code);
+    assert.ok(pair,code);
+    const actual=[];
+    for(const zh of [false,true]){
+        const view=api.pairSummary(pair,zh);
+        actual.push(view.headline,view.basis,view.scope,...view.times.flat());
+        const report=api.pairMarkdown(pair,code,zh);
+        assert.equal(api.parsePair(report).code,code);
+        assert.ok(report.length<=2048 && !report.includes('LB2'));
+    }
+    assert.deepEqual(actual,expected,code);
+    for(const bad of [code+':',code.replace('LB3','LB3X'),code.replace('LB1',' LB1'),
+        code.replace('LB1','LB20:4:LB1'),code.replace(/LB3../,'LB3XU'),code+'<svg>',code+'\nwrong'])
+        assert.equal(api.parsePair(bad),null,bad);
+    assert.equal(api.parseSlice(code),null);
+}
+for(const bad of [undefined,[],null,7,{},'','LB3DF:LB1RN0/0F-A:LB1RN0/0FAB',
+    'LB3RO:LB1DN0/0FAB/150FBA:LB1DN1/-100FAB/0FBA','LB3KS:LB1RN0/0K-A:LB1DN0/0K-A',
+    'LB3PF:LB1RN0/0P-S:LB1RN0/0K-A','LB3RF:LB1RN1/-10F-A/0FAB:LB1RN1/-2FAB/0FBA'])
+    assert.equal(api.parsePair(bad),null);
+console.log('PASS: '+pairs.length+' Windows A/B pairs in both languages, Markdown round trips and rejection tests.');
+assert.ok(html.replace(/\r/g,'').includes(fs.readFileSync('docs/pair.css','utf8').replace(/\r/g,'').trim()),
+    'demo and reader use the same comparison ruler');
+for (const code of ['LB1DN1/-340FAB/0FBA/460OAB','LB22:600.599.601:LB1DN1/-340FAB/0FBA/460OAB']) {
+    const combined=api.parsePair(code+'\r\nLB1DN1/-420FAB/0FBA');
+    assert.equal(combined.code,'LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA');
+    assert.equal(api.parsePair(code+'\nLB1DN0/0K-A'),null);
+    assert.equal(api.parsePair(code+'\nLB1RN1/-420FAB/0FBA'),null);
+}
+
+const imports=fs.readFileSync('build/pair-imports.tsv','utf8').trim().split(/\r?\n/);
+let compatible=0;
+for(const line of imports){
+    const [a,b,expected,en,zh]=line.split('\t');
+    const pair=api.parsePair(a+'\r\n'+b);
+    if(expected==='-'){
+        assert.equal(pair,null,line);
+        continue;
+    }
+    assert.equal(pair?.code,expected);
+    for (const [lang,blob] of [[false,en],[true,zh]])
+        assert.equal(api.pairMarkdown(pair,pair.code,lang),Buffer.from(blob,'base64').toString('utf8'));
+    compatible++;
+}
+assert.ok(compatible>100 && imports.length-compatible>100);
+console.log('PASS: '+imports.length+' old-code combinations matched Windows, including '+compatible+' bilingual reports.');
 const examples = [...html.matchAll(/'((?:LB2[0-7]:[0-9.]+:)?LB1DN[^']+)'/g)].map(m => m[1]);
 assert.equal(examples.length, 4);
 for (const example of examples) assert.ok(api.parseSlice(example).demo);
@@ -88,8 +140,8 @@ function checkGuide(file) {
         }
         assert.ok(fs.statSync(dir).isFile(), target);
     }
-    const codes = guide.match(/^LB[12].+$/gm) || [];
-    for (const code of codes) assert.ok(api.parseSlice(code)?.demo, file + ' -> ' + code);
+    const codes = guide.match(/^LB[123].+$/gm) || [];
+    for (const code of codes) assert.ok((api.parseSlice(code) || api.parsePair(code))?.demo, file + ' -> ' + code);
     return codes;
 }
 for (const [en, zh] of [['README.md','README.zh-CN.md'], ['docs/cases.md','docs/cases.zh-CN.md']]) {
@@ -144,7 +196,7 @@ const policy = site.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(policy.startsWith("default-src 'none';"));
 assert.ok(!/(?:connect-src|object-src|unsafe-inline|unsafe-eval)/.test(policy));
 assert.ok(policy.includes("script-src 'self';"));
-assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo+rules));
+assert.ok(!/(?:innerHTML|fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|clipboard\.read)/i.test(demo+rules+pairedRules));
 assert.ok(site.indexOf('src="brief.js"') > 0 && site.indexOf('src="brief.js"') < site.indexOf('src="demo.js"'));
 assert.ok(!/<(?:iframe|form|textarea)\b/i.test(site));
 for (const src of site.matchAll(/(?:src|href)="((?:images\/|demo\.)[^"]+)"/g)) {
@@ -173,14 +225,21 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         let points = sceneEvents.get(id);
         if (extra.length) {
             assert.ok(id==='repeat' && /^[1-4]$/.test(extra[0]),href);
-            assert.ok(extra.length===1 || (extra.length===2 && extra[1]==='one'),href);
-            points=api.parseSlice(aligned[Number(extra[0])-1]).events;
+            if (extra[1]==='pair') {
+                assert.ok((extra.length===4 || (extra.length===5 && extra[4]==='a')) &&
+                    /^[1-4]$/.test(extra[2]) && extra[0]!==extra[2] &&
+                    ['focus','sound','output','usb'].includes(extra[3]),href);
+            } else assert.ok(extra.length===1 || (extra.length===2 && extra[1]==='one'),href);
+            const index=extra[4]==='a'?extra[2]:extra[0];
+            points=api.parseSlice(aligned[Number(index)-1]).events;
         }
         if (ms !== undefined) assert.ok(points.some(e => String(e.ms) === ms), href);
         linked.add(id);
     }
     assert.deepEqual(linked, new Set(sceneEvents.keys()), file);
 }
+assert.ok(site.indexOf('src="pair.js"')>0 && site.indexOf('src="pair.js"')<site.indexOf('src="demo.js"'));
+assert.ok(site.includes('href="pair.css"'));
 const css = fs.readFileSync('docs/demo.css','utf8');
 for (const [,asset] of css.matchAll(/url\("(images\/[^"]+)"\)/g)) {
     assert.ok(fs.statSync('docs/' + asset).isFile(),asset);
