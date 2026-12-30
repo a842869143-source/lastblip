@@ -1,5 +1,13 @@
 # Releases
 
+## 0.8.0
+
+- [Compare a group](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group) of two to eight retained clips. Select a time to inspect the event, or copy a four-track Markdown table without sharing a replay code. Partial clips distinguish missing evidence from a clean miss.
+- Press **Ctrl+K** or **Ctrl+Shift+P** on Windows for [actions and cases](docs/images/quick-cases-en.png). Open a suggested case from the summary. The public and offline casebooks support keyboard search, result navigation and both themes.
+- [Choose the tracks to share](docs/images/handoff-en.png) in a single clip. The selected track stays, omitted events are dropped, aliases are rebuilt and a reduced excerpt is marked partial. A/B retains both complete sets of available tracks with separate aliases.
+- On Windows, save a self-contained interactive HTML replay, a Markdown report or a plain code. Start with `--reader` or drop reports on the EXE to read without starting new sensors. Windows and the standalone reader accept up to two matching text files. The browser views can export Markdown and plain codes. Existing LB1, LB2 and LB3 still work.
+- Fixed late events being mistaken for complete capture windows and refined USB case suggestions. Improved small-screen controls, reduced-motion fallbacks and dark mode. Public links still open only fictional examples.
+
 ## 0.7.0
 
 - [Windows casebook](https://a842869143-source.github.io/lastblip/#en/cases) brings twelve searchable, bilingual troubleshooting examples to [Windows](docs/images/book-en.png), the public demo and the single-file offline reader. Pick an event and check the relative times. Each question has separate guidance for a match, a different result and missing evidence.

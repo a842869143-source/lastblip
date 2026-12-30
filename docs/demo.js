@@ -57,7 +57,7 @@ const labels = {
   returned:['Focus returned','焦点切回'], routed:['Output changed','输出变化'],
   fiction:['Fictional events · No sensors','虚构示例 · 不读取本机活动'],
   duration:['4-second replay','四秒回放'], eventTitle:['Event log','事件记录'],
-  tip:['Select an event to jump to it.','点选事件，跳到对应时刻。'],
+  tip:['Use the arrow keys, Home or End to inspect events.','聚焦事件后按方向键切换，Home 和 End 跳到首尾。'],
   linkText:['Copy link','复制链接'], testTitle:['What to check next','接下来怎么查'],
   desktop:['Windows preview','查看桌面版界面'],
   installTitle:['Catch it on your PC','在自己的电脑上捕捉异常'],
@@ -66,8 +66,8 @@ const labels = {
     '固定最近一分钟。支持 Windows 10/11 x64，需要 .NET Framework 4.8 或更高版本。便携程序尚未签名。'],
   release:['Release notes & checksums','版本说明与校验值'], cases:['Case index & walkthroughs','案例索引与详解'],
   offlineTitle:['Have a replay code?','已经有回放码了？'],
-  offlineNote:['Download the HTML reader and open it locally. You can try it with the code for this example.',
-    '下载 HTML 回放页，在本地浏览器里粘贴回放码。也可以先复制当前示例的回放码试试。'],
+  offlineNote:['Open the HTML reader locally. Paste a replay code or drop in a saved .md or .txt file.',
+    '下载并在本地打开 HTML 回放页。粘贴回放码，或拖入已保存的 .md 或 .txt 文件。'],
   offline:['Download offline reader','下载离线回放页'],code:['Copy sample code','复制示例回放码'],
   privacy:['Only fictional data is shown. No analytics or uploads by LastBlip. GitHub Pages logs visitor IPs for security.',
     '仅展示虚构数据。LastBlip 网页不做统计、不上传记录。GitHub Pages 出于安全目的会记录访客 IP。'],
@@ -207,14 +207,14 @@ function initLab() {
   $('checks').setAttribute('aria-label',tr(['Edit triggers','调整触发条件']));
   $('profiles').replaceChildren(...profiles.map(p=>{
     const b=action(p.icon,tr(p.name));
-    b.onclick=()=>{mask=p.mask;runTrial();};
+    b.onclick=()=>{mask=p.mask;runTrial();rememberView();};
     return b;
   }));
   $('checks').replaceChildren(...triggers.map(([flag,name])=>{
     const label=element('label');
     const input=element('input');
     input.type='checkbox';
-    input.onchange=()=>{mask=input.checked ? mask|flag : mask&~flag;runTrial();};
+    input.onchange=()=>{mask=input.checked ? mask|flag : mask&~flag;runTrial();rememberView();};
     label.append(input,document.createTextNode(tr(name)));
     return label;
   }));
@@ -244,7 +244,7 @@ function runTrial() {
     button.append(element('i','blip'),element('span','',tr(trackNames[e.lane])),
       element('span','hitTime',timeLabel(e.ms)),element('span','jump','↗'));
     button.onclick=()=>{
-      stop();seek(e.ms);
+      stop();seek(e.ms);rememberView();
       const row=rows[points.indexOf(e)];
       row.focus({preventScroll:true});
       row.scrollIntoView({block:'center'});
@@ -257,11 +257,27 @@ function runTrial() {
 }
 
 $('suggest').onclick=()=>{
-  stop();mask=suggestion();runTrial();
+  stop();mask=suggestion();runTrial();rememberView();
   const btn=$('profiles').querySelector('[aria-pressed=true]');
   btn.focus({preventScroll:true});
   $('labTitle').scrollIntoView({block:'center'});
 };
+
+const scheme=window.matchMedia('(prefers-color-scheme: dark)');
+let manualTheme=false;
+function paintTheme(dark) {
+  document.documentElement.dataset.mode=dark?'dark':'light';
+  const text=tr(dark?['Switch to light theme','切换浅色主题']:['Switch to dark theme','切换深色主题']);
+  $('theme').title=text;
+  $('theme').setAttribute('aria-label',text);
+  $('themeIcon').setAttribute('d',dark?
+    'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4':
+    'M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z');
+  const preview = dual ? (dark?'pair-night':'pair') : scene.id === 'repeat' ? (dark ? 'repeat-night' : 'repeats') : dark ? 'night' : 'demo';
+  $('desktop').href = 'images/' + preview + '-' + lang + '.png';
+}
+$('theme').onclick=()=>{ manualTheme=true; paintTheme(document.documentElement.dataset.mode!=='dark'); };
+scheme.addEventListener('change',e=>{ if(!manualTheme)paintTheme(e.matches); });
 
 function labelsAndButtons() {
   const zh = lang === 'zh';
@@ -272,13 +288,13 @@ function labelsAndButtons() {
   $('lang').lang = zh ? 'en' : 'zh-CN';
   $('lang').setAttribute('aria-label',zh ? 'English' : '中文');
   $('github').href = zh ? repo + '/blob/main/README.zh-CN.md' : repo + '#readme';
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const preview = dual ? (dark?'pair-night':'pair') : scene.id === 'repeat' ? (dark ? 'repeat-night' : 'repeats') : dark ? 'night' : 'demo';
-  $('desktop').href = 'images/' + preview + '-' + lang + '.png';
+  paintTheme(manualTheme?document.documentElement.dataset.mode==='dark':scheme.matches);
+  $('openBook').title=tr(['Search cases (Ctrl+K)','搜索排查案例（Ctrl+K）']);
   $('cases').href = repo + (zh ? '/blob/main/docs/cases.zh-CN.md' : '/blob/main/docs/cases.md');
   $('download').setAttribute('aria-label',tr(['Download Windows x64 portable ZIP','下载 Windows x64 便携压缩包']));
   $('scenarios').setAttribute('aria-label',tr(['Choose an example','选择示例']));
   $('player').setAttribute('aria-label',tr(['Interactive timeline','交互式时间线']));
+  $('saveReplay').replaceChildren(ReplayTools.icon('save'),tr(dual?['Save A/B','保存对照']:['Save replay','保存回放']));
   $('scrub').setAttribute('aria-label',tr(['Time relative to the selected example','相对时间']));
   put('headline',tr(scene.headline));
   put('intro',tr(scene.intro));
@@ -394,6 +410,15 @@ function showView(compare) {
   $('align').setAttribute('aria-pressed',aligned && !dual);
   $('single').setAttribute('aria-pressed',!aligned);
   $('comparison').hidden = !many || !aligned || !!dual;
+  $('groupSummary').hidden = $('comparison').hidden;
+  if (!$('groupSummary').hidden) {
+    GroupOverview.render($('groupSummary'),repeated.map((_,i)=>comparisonSlice(i)),lang==='zh',capture,(i,ms)=>{
+      openScene(scene,ms,i,false);
+      const row=rows[events.findIndex(e=>e.ms===ms)];
+      row?.focus({preventScroll:true});
+      $('player').scrollIntoView({block:'nearest'});
+    });
+  }
   $('plot').hidden = many && aligned;
   $('fallback').hidden = true;
 }
@@ -469,12 +494,10 @@ function drawGaps(gaps) {
 }
 
 function draw() {
-  const count = events.length;
   if (comparing()) {
     put('eventTitle',tr(['Clip '+(capture+1)+' of 4','第 '+(capture+1)+' 段，共 4 段']));
     drawComparison();
   }
-  put('count',tr([count + (count === 1 ? ' event' : ' events'),count+' 条']));
   $('keys').replaceChildren();
   $('marks').replaceChildren();
   $('rows').replaceChildren();
@@ -518,11 +541,12 @@ function draw() {
     rail.append(mark);
     const row = element('button','row '+types[ev.lane]);
     row.type='button';
+    row.dataset.event=mark.dataset.event=i;
     row.setAttribute('aria-label',a11y);
     const dot = element('span','glyph');
     dot.append(element('i','blip'));
     row.append(element('span','ms',timeLabel(ev.ms)),dot,element('span','',desc));
-    row.onclick = mark.onclick = () => { stop(); seek(ev.ms); };
+    row.onclick = mark.onclick = () => { stop(); seek(ev.ms);rememberView(); };
     $('rows').append(row);
     rows.push(row); marks.push(mark);
   });
@@ -538,6 +562,7 @@ function seek(ms) {
       marks[i].setAttribute('aria-pressed', i===index);
     });
     selected=index;
+    showEvent(index,events.length,lang==='zh');
     summarize(index);
   }
   $('playhead').style.left = percent(position);
@@ -556,7 +581,7 @@ function stop(resume=false) {
   put('playText',tr(resume ? ['Resume','继续'] : ['Play','播放']));
 }
 function play() {
-  if (frame) return stop(true);
+  if (frame) { stop(true);rememberView();return; }
   const start = paused && position<2000 ? position : -2000;
   const began = performance.now();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -569,7 +594,7 @@ function play() {
     const next = Math.min(2000, start + now-began);
     const display = reduced ? stops.reduce((at,t)=>t>at && t<=next ? t : at,start) : next;
     if (display !== position) seek(display);
-    if (next>=2000) stop();
+    if (next>=2000) { stop(); rememberView(); }
     else frame=requestAnimationFrame(step);
   };
   frame=requestAnimationFrame(step);
@@ -579,6 +604,7 @@ function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
   dual=pair;
   clearTimeout(feedback);
   const other = scene !== ex;
+  if (!readingAddress && (other || !compare || pair)) $('groupSummary').open=false;
   scene=ex;
   if (other || flags!==undefined) mask=flags ?? trialMask();
   capture=index;
@@ -595,6 +621,7 @@ function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
   seek(ms === undefined ? events[fixture.index].ms : ms);
   $('codeFallback').hidden=true;
   put('notice','');
+  rememberView();
 }
 // URL fragments can carry these four switches and nothing from the local app.
 // Keep every v0.4 link valid and omit the suffix for the usual selection.
@@ -632,7 +659,12 @@ const book=Casebook.mount($('caseHub'),{select(c) {
   if (location.hash!==hash) history.pushState(null,'',hash);
   bookTitle(c);
 }});
+let readingAddress=false;
 function route() {
+  readingAddress=true;
+  try { loadAddress(); } finally { readingAddress=false; }
+}
+function loadAddress() {
   const guide=location.hash.match(/^#(en|zh)\/cases(?:\/([a-z-]{2,38}))?$/);
   const showBook=!!(guide && (!guide[2] || Casebook.byId(guide[2])));
   const departing=!$('caseHub').hidden && !showBook;
@@ -652,23 +684,36 @@ function route() {
   }
   book.clear();
   $('report').href=repo+'/issues/new/choose';
-  if (departing) window.scrollTo(0,0);
+  if (departing || $('groupSummary').open || (scene && location.hash.split('/')[1]!==scene.id)) window.scrollTo(0,0);
   const [address,settings,extra] = location.hash.split('?');
-  const [,locale,id,ms,num,view,ref,lane,inspect] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one|pair\/([1-4])\/(focus|sound|output|usb)(\/a)?))?)?)?)?$/) || [];
+  const [,locale,id,ms,num,view,ref,lane,inspect] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one|group|pair\/([1-4])\/(focus|sound|output|usb)(\/a)?))?)?)?)?$/) || [];
   lang=locale || language();
   const ex=examples.find(item=>item.id===id && (!num || id==='repeat'));
   const flags=ex && extra===undefined && settings?.startsWith('on=') ? readFlags(settings.slice(3)) : null;
   const pair=ref && ex && ref!==num ? {ref:Number(ref)-1,lane:types.indexOf(lane),side:inspect?'A':'B'} : null;
+  $('groupSummary').open=view==='group' && ex?.id==='repeat';
   openScene(ex || examples[0],ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,
     num && ex ? Number(num)-1 : 3,view!=='one',flags,pair);
+  if ($('groupSummary').open) $('groupSummary').scrollIntoView({block:'nearest'});
 }
 
+function publicHash() {
+  const group=comparing() && !dual && aligned && $('groupSummary').open;
+  const suffix=dual ? partLink() : group ? '/'+(capture+1)+'/group' :
+    comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
+  return '#'+lang+'/'+scene.id+'/'+position+suffix+(mask===trialMask()?'':'?on='+selectedFlags(mask));
+}
+// Preserve explicit navigation across reload without writing during playback.
+// The allowlist is the same as Copy link. No search, answer or file data.
+function rememberView() {
+  if (readingAddress || !$('caseHub').hidden || !scene) return;
+  const next=publicHash();
+  if (location.hash!==next) history.replaceState(null,'',next);
+}
 let feedback;
 async function copy(link,lab=false) {
   if (link && frame) stop(true);
-  const suffix=dual ? partLink() : comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
-  const config=mask===trialMask() ? '' : '?on='+selectedFlags(mask);
-  const url = document.querySelector('meta[property="og:url"]').content+'#'+lang+'/'+scene.id+'/'+position+suffix+config;
+  const url = document.querySelector('meta[property="og:url"]').content+publicHash();
   const text = link ? url : dual ? pairCode() : currentCode();
   const id = lab ? 'shareTrial' : link ? 'linkText' : 'code';
   const caption=key=>key==='code' && dual ? tr(['Copy sample LB3','复制示例 LB3 码']) : tr(labels[key]);
@@ -686,10 +731,22 @@ async function copy(link,lab=false) {
     input.value=text; input.focus(); input.select();
   }
 }
+const showEvent=ReplayTools.pager($('count'),$('rows'),$('marks'),index=>{
+  stop();seek(events[index].ms);rememberView();
+});
+$('saveReplay').onclick=()=>{
+  if (frame) stop(true);
+  const code=currentCode(), {events,index,gaps}=unpack(code);
+  const slice={events:pointsFor(events),index,demo:true,trimmed:false,
+    rhythm:gaps.length?{gaps,example:+code[3]}:null};
+  ReplayTools.preview($('saveReplay'),slice,dual?activePair():null,lang==='zh');
+};
 $('play').onclick=play;
 $('scrub').oninput=()=>{stop(true);seek(+$('scrub').value);};
-$('align').onclick=()=>dual ? openScene(scene,position,capture,true) : showView(true);
-$('single').onclick=()=>dual ? openScene(scene,position,dual.side==='A'?dual.ref:capture,false) : showView(false);
+$('scrub').onchange=rememberView;
+$('groupSummary').addEventListener('toggle',()=>{if(!$('groupSummary').hidden)rememberView();});
+$('align').onclick=()=>{ if(dual) openScene(scene,position,capture,true); else { showView(true);rememberView(); } };
+$('single').onclick=()=>{ if(dual) openScene(scene,position,dual.side==='A'?dual.ref:capture,false); else { showView(false);rememberView(); } };
 $('pair').onclick=()=>{if(!dual)enterPair();};
 $('tryPair').onclick=()=>{
   enterPair(); $('pair').focus({preventScroll:true});
@@ -703,13 +760,29 @@ for(const side of ['A','B']) $('inspect'+side).onclick=()=>adaptPair(dual.ref,ca
 $('copyMD').onclick=copyReport;
 $('lang').onclick=()=>{
   lang=lang==='en'?'zh':'en';
-  if (!$('caseHub').hidden) location.hash='#'+lang+'/cases/'+book.current().id;
+  if (!$('caseHub').hidden) {
+    const detail=location.hash.includes('/cases/')?'/'+book.current().id:'';
+    history.replaceState(null,'','#'+lang+'/cases'+detail);
+    route();
+  }
   else openScene(scene,position,capture,aligned,undefined,dual);
 };
 $('link').onclick=()=>copy(true);
 $('shareTrial').onclick=()=>copy(true,true);
 $('code').onclick=()=>copy(false);
 document.addEventListener('visibilitychange',()=>{if (document.hidden && frame) stop(true);});
+document.addEventListener('keydown',e=>{
+  if(e.isComposing || e.altKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]')) return;
+  const shortcut=e.ctrlKey && e.key.toLowerCase()==='k';
+  if(!shortcut && (e.ctrlKey || e.key!=='/' || e.target.closest('input,textarea,select,[contenteditable]'))) return;
+  e.preventDefault();
+  if($('caseHub').hidden) {
+    rememberView();
+    history.pushState(null,'','#'+lang+'/cases');
+    route();
+  }
+  book.focusSearch();
+});
 window.addEventListener('hashchange',route);
 route();
 })();

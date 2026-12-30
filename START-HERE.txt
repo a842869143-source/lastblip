@@ -1,7 +1,21 @@
-LastBlip 0.7.0     Windows x64     English / 简体中文
+LastBlip 0.8.0     Windows x64     English / 简体中文
 
-Open LastBlip.exe before the next interruption. No installation or admin rights.
-Use Try demo, or start LastBlip.exe --demo to explore with sensors off.
+Choose how to start
+
+  LastBlip.exe           Start the rolling 60-second buffer on this PC.
+  LastBlip.exe --demo    Try fictional events with sensors off.
+  LastBlip.exe --reader  Read a code or report with sensors off.
+
+Dropping one or two .txt or .md reports onto the EXE opens a separate
+reader. Other windows keep their current state. Switching to a demo or
+reading a report in an already active session leaves observation running.
+Use Pause & clear to stop it and discard the in-memory history.
+
+On Windows, press Ctrl+K or Ctrl+Shift+P to find actions and cases.
+Use the arrow keys and Enter to choose, Esc to close. Ctrl+F searches
+events instead. Open a suggested case from the summary to check it.
+
+To catch the next interruption, start LastBlip.exe ahead of time.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
 
@@ -31,6 +45,10 @@ seconds of a match. Memory only, up to 12 groups of 8 clips. They expire
 an hour after the watch stops. Pause & clear removes the pin and clips.
 Compare lines up two or more clips at the trigger. Pick a track, then a row.
 Each row shows the closest extra change on that track. * marks partial data.
+Group overview lines up all four tracks for 2 to 8 clips. Select a time
+to open the event. A dash means no extra event was seen. A question mark
+means the clip is incomplete and there is no match. Copy Markdown shares
+the timing table without capture gaps, names or codes.
 Choose One clip to see the gaps and the full excerpt. Uncheck gaps to share
 with v0.1. Share this clip includes only the selected capture.
 
@@ -41,7 +59,17 @@ Use Read code or the included HTML reader. Two older LB1 or LB2 codes
 can be pasted on separate lines if both mark the same kind of event.
 The Windows reader also has a Try A/B sample.
 
-Share safely recalculates the summary from the masked clip alone.
+Choose Share safely. In a single clip, uncheck tracks to leave them out of
+the report, picture and code. The selected track stays. A reduced clip is
+marked partial and its summary uses only the remaining events. For A/B,
+both clips can include all tracks. Check the preview before you share.
+
+Save replay lets you choose an interactive .html file, a readable .md
+report or a plain .txt code. A trusted HTML replay works offline, with the
+code stored in the file. Clearing the view cannot change a saved copy.
+For an unfamiliar sender, ask for .txt or .md and use your own reader.
+Drop it into Read code or the included LastBlip-Replay.html file.
+Choose two single clips with matching triggers for a comparison.
 Choose Preview copied text to see the report and code before copying.
 Paste the code into Read code or open LastBlip-Replay.html in a browser.
 In the HTML reader, select an event and choose Measure from selection.
@@ -49,8 +77,20 @@ Time order is approximate. A meter reading does not prove audibility.
 Only changes after launch are visible. No automatic uploads. Avoid sharing
 screenshots of the live view when you want to keep local names private.
 
-提前打开 LastBlip.exe，无需安装或管理员权限。可点“看演示”，也可用
-LastBlip.exe --demo 在关闭观察的状态下试用。
+选择启动方式（无需安装或管理员权限）
+
+  LastBlip.exe           开始滚动观察最近 60 秒。
+  LastBlip.exe --demo    只看虚构示例，观察默认关闭。
+  LastBlip.exe --reader  读取回放码或报告，观察默认关闭。
+
+把一两份 .txt 或 .md 报告拖到 EXE 图标上，会打开独立阅读窗口。
+原有窗口状态不变。在正在观察的窗口里点“看演示”或读取报告，观察仍会在
+后台继续。点“暂停并清空”会关闭观察并清除内存记录。
+
+按 Ctrl+K 或 Ctrl+Shift+P 搜索操作和案例。用上下键选择，Enter 打开，
+Esc 关闭。Ctrl+F 用来搜索事件。还可以从摘要旁直接打开匹配案例。
+
+想捕捉下次异常，先打开 LastBlip.exe。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
 
@@ -77,13 +117,23 @@ LastBlip.exe --demo 在关闭观察的状态下试用。
 同组至少有两段时，用“对齐对照”选一条轨道。每行显示离触发最近的额外变化，
 星号表示片段不完整。点一行后切到“单段详情”，可以查看间隔和片段内的事件。
 
+用“整组对照”把 2 至 8 段按触发点对齐，点时间回看对应事件。横线表示
+未见额外变化，问号表示片段不完整，无法判断。复制 Markdown 表格只包含
+各轨道的相对时间和说明，省去本机名称、实际钟点、捕获间隔和回放码。
+
 需要对比两次异常时，点“两段对照”。可以固定 B 后点“推荐 A”，也可以自己选。
 先核对图片或点“预览 Markdown”。LB3 回放码只带两段，可能含全部轨道，
 分别替换名称，不附间隔。两段中相同的代号不一定指同一个对象。
 在“读取回放码”中点“双段示例”可试用。两条相同触发类型的 LB1 或 LB2 旧码
 也能分两行粘贴到 Windows 或离线 HTML 回放页对照。
 
-“脱敏分享”只用替换名称后的片段重新生成摘要。可先点“预览复制的文字”，
+“脱敏分享”可在单段预览里取消勾选无关轨道。所选事件所在轨道始终保留。
+删减后的节选会重新编号并生成摘要，文字、文件、图片和回放码同步更新。
+点“保存回放”可选互动 HTML、Markdown 报告或 TXT 纯码。可信的 HTML
+文件用浏览器离线打开。回放码已写进文件，清空当前视图不会修改文件。
+陌生人发来的报告，优先索取 .txt 或 .md，用自己下载的阅读器打开。
+把两份同一触发类型的单段报告一起拖入阅读器，就能对照两次异常。
+可先点“预览复制的文字”，
 核对将要发出的报告和回放码，再复制文字或保存图片。
 在“读取回放码”中粘贴，也可以在浏览器中打开 LastBlip-Replay.html。
 在离线回放页选一条事件，点“相对选中事件”即可查看其余记录与它的时间差。

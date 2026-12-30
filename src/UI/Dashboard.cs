@@ -104,6 +104,7 @@ namespace LastBlip
             {
                 var rail = (ColumnDefinition)Root.FindName("RailColumn");
                 if (w!=null) OrderLabel();
+                Visible("QuickLabel",Root.ActualWidth >= 1110);
                 rail.Width = new GridLength(Root.ActualWidth < 1080 ? 180 : 198);
                 // Leave space for every filter when Try demo is visible at
                 // the minimum height. Keep generous targets in taller windows.
@@ -224,6 +225,7 @@ namespace LastBlip
             colored = true;
             Repeats.SetTheme(colors);
             Icon("SearchIcon","find",16,colors.Muted);
+            Icon("QuickIcon","find",16,colors.Muted);
             Icon("HealthIcon","shield",17,colors.Muted);
             Icon("HintIcon","hint",17,colors.Muted);
             Icon("EmptyIcon","capture",32,colors.Accent);
@@ -290,6 +292,13 @@ namespace LastBlip
             Visible("DemoButton",mode!=Mode.Demo);
             Icons.Label(B("BookButton"),T("Casebook","排查案例库"),"book",18);
             Icons.Label(B("ReadButton"),T("Read code","读取回放码"),"code",18);
+            if (changed)
+            {
+                var quick = B("Quick");
+                Text("QuickLabel").Text=T("Quick actions","快捷操作");
+                AutomationProperties.SetName(quick,Text("QuickLabel").Text);
+                quick.ToolTip=T("Search actions and cases","搜索操作和排查案例")+"  ·  Ctrl+K / Ctrl+Shift+P";
+            }
             Icons.Label(B("Language"),T("中文","English"),"globe",17);
             Icons.Label(B("Theme"),colors.Night ? T("Light theme","浅色模式") : T("Dark theme","深色模式"),colors.Night ? "sun":"moon",18,true);
             Icons.Label(B("TrayButton"),T("Hide to tray","收至托盘"),"tray",16);
@@ -352,7 +361,18 @@ namespace LastBlip
             Visible("Order",rows.Count>1);
             Visible("Log",rows.Count>0);
             if (selected==null) Empty(paused,filter,live);
-            else if (selected!=lastDetail || changed || eventsChanged) Evidence(frame,selected,replay);
+            else if (selected!=lastDetail || changed || eventsChanged)
+            {
+                Evidence(frame,selected,replay);
+                var sample = received!=null && selected==received.Center ? received : Slice.Create(frame,selected,synthetic);
+                var match = Casebook.Suggest(sample);
+                string label = match.Number+"   "+match.Text(w).Title;
+                Text("MatchingCaseText").Text=label;
+                Icon("CaseMark","book",16,colors.Accent);
+                var link=B("MatchingCase");
+                link.ToolTip=T("Check this symptom with a fictional example.","打开相关虚构示例，核对本机现象。");
+                System.Windows.Automation.AutomationProperties.SetName(link,T("Open case ","打开案例 ")+label);
+            }
             if (selected!=lastDetail || changed) Get<ScrollViewer>("DetailsScroller").ScrollToHome();
             if (selected!=lastDetail || changed)
                 Icon("DetailIcon",selected==null ? "hint" : Icons.Tracks[(int)selected.Lane],18,
@@ -480,6 +500,8 @@ namespace LastBlip
         }
 
         private bool rowsVisible;
+        internal bool ShowingEvidence { get { return rowsVisible; } }
+        internal bool Zoomed { get { return zoom; } }
 
         private void SwitchDetails(bool showRows)
         {

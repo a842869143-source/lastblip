@@ -21,18 +21,18 @@ namespace LastBlip
         public Palette(bool night, bool scope = false)
         {
             Night = night;
-            Canvas = Pick("#FFFFFF", "#1B1D24");
-            Rail = Pick("#F5F6FA", "#15171D");
-            Panel = Pick("#F6F8FC", "#242730");
+            Canvas = Pick("#FFFFFF", "#161E2D");
+            Rail = Pick("#F1F5FA", "#101826");
+            Panel = Pick("#F4F7FC", "#1F2A3C");
             Hover = Pick("#0F324670", "#14CFD9FF");
             Chosen = Pick("#E6EEFF", "#24375B");
-            Accent = Pick("#2659CD", "#9AB7FF");
-            Fill = Pick("#2459DA", "#8CACFF");
+            Accent = Pick("#1D50C3", "#A6C5FF");
+            Fill = Pick("#204FCA", "#A4C6FF");
             OnFill = Pick("#FFFFFF", "#0E1C39");
-            Ink = Pick("#181F30", "#F2F4FC");
-            Muted = Pick("#59657B", "#AFB8CB");
-            Subtle = Pick("#657087", "#A4AEC4");
-            Line = Pick("#E0E5EF", "#363A46");
+            Ink = Pick("#132039", "#F1F6FF");
+            Muted = Pick("#4F607B", "#BDCAE0");
+            Subtle = Pick("#58677F", "#ABBBD1");
+            Line = Pick("#D9E2EF", "#35455C");
             Scroll = Pick("#BCC5D5", "#555C6F");
             Lanes = night ? Art.Light : Art.Dark;
             Bands = new[] { Pick("#E6EEFF", "#263957"), Pick("#DEF5F0", "#173C39"),
@@ -104,6 +104,7 @@ namespace LastBlip
             {"stop","M5 5H19V19H5Z"},
             {"copy","M9 8H21V21H9Z M5 16H3V3H15V5"},
             {"photo","M3 4H21V20H3Z M3 17L8 12 13 17 M11 15L16 10 21 16 M10 9A1.4 1.4 0 1 1 7.2 9A1.4 1.4 0 1 1 10 9"},
+            {"folder","M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22"},
             {"save","M12 3V15 M7 10L12 15 17 10 M3 15V20H21V15"},
             {"close","M5 5L19 19 M5 19L19 5"}
         };

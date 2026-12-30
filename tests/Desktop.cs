@@ -129,6 +129,7 @@ namespace LastBlip
                 var raw=dense.WithSpacing(null);
                 var maxPair=new ClipPair(raw,raw,'R',Track.Output);
                 SavePanel("pair-dense"+tag,dialogs.PairView(new PairSelection(maxPair)));
+                FileViewChecks(dialogs,w,tag);
                 var share=dialogs.ShareView(sample);
                 SavePanel("share-dialog"+tag,share);
                 var box=Child<CheckBox>(share);

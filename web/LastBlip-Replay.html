@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="lastblip-replay" content="">
+<meta name="lastblip-language" content="">
 <title>LastBlip · Offline replay</title>
 <style>
 *{box-sizing:border-box}
@@ -13,7 +15,7 @@
   --ink:#181f30;--muted:#566279;--canvas:#fff;--rail:#f5f6fa;--line:#dfe4ee;--rule:#b7c2d8;
   --accent:#2459da;--on:#fff;--chosen:#e6eeff;--hover:#edf1f9;
   --focus:#255cc7;--sound:#047566;--output:#7942bd;--usb:#9e500f;
-  font:15px/1.5 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
+  font:15px/1.5 "Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
   background:var(--canvas);color:var(--ink);scrollbar-gutter:stable;
 }
 :root[data-theme=dark] {
@@ -45,9 +47,9 @@ button:active{filter:brightness(.92)}
 a{color:var(--accent);text-underline-offset:4px}
 #theme{padding:9px;border-color:transparent}
 #lang{min-width:84px}
-.layout{display:grid;grid-template-columns:minmax(240px,29%) minmax(0,1fr);gap:clamp(28px,4vw,52px);margin:32px 0 35px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(246px,29%) minmax(0,1fr);gap:clamp(28px,4vw,52px);margin:30px 0 35px;align-items:start}
 h1{font-size:26px;line-height:1.3;letter-spacing:-.6px;font-weight:650}
-aside p{font-size:14px;line-height:1.65;margin:9px 0 24px}
+aside p{font-size:14px;line-height:1.65;margin:9px 0 16px;text-wrap:pretty}
 label,#samples strong{font-size:14px;font-weight:600}
 textarea{display:block;width:100%;border:1px solid var(--rule);border-radius:9px;resize:vertical;
   min-height:102px;padding:12px;word-break:break-all;margin:9px 0 12px;
@@ -68,15 +70,17 @@ article{min-width:0}
 h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margin:11px 0 20px;line-height:1.3}
 #kind{display:flex;align-items:center;gap:7px;line-height:1;font-size:13px;color:var(--output);font-weight:600}
 #kind:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-#chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 12px;align-items:center;
-  padding:17px 27px 15px 18px;font-size:13px;font-weight:550;border-radius:13px;
+#scope{
   --ink:#f4f8ff;--muted:#bacbe2;--canvas:#111e36;--line:#2a405f;--rule:#57749a;
   --accent:#84efdc;--chosen:#294e7e;--focus:#84b7ff;--sound:#56dfcf;--output:#c1a3ff;--usb:#ffb874;
-  background:var(--canvas);color:var(--ink)}
+  --hover:#2a405f;background:var(--canvas);color:var(--ink);border-radius:14px}
+#chart{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 12px;align-items:center;
+  padding:17px 27px 15px 18px;font-size:13px;font-weight:550}
 .ticks,.strip{position:relative;height:27px}
 .tick{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:12px;
   font-variant-numeric:tabular-nums;font-weight:400}
-.strip{height:34px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.strip{height:34px;margin-inline:-14px}
+.trackLine{position:absolute;inset:0 14px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
 .tickline{position:absolute;height:100%;width:1px;background:var(--line);top:0}
 .tickline.zero{background:var(--rule)}
 .guide{position:absolute;inset-block:0;width:1px;background:var(--accent)}
@@ -87,10 +91,11 @@ h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margi
 .dot.o{transform:rotate(45deg) scale(.86)}
 .dot.u{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .key{gap:9px}
-.mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:18px;width:18px;display:grid;
-  place-items:center;border-radius:50%;background:var(--canvas);cursor:pointer;z-index:1}
-.mark.selected{outline:1.5px solid var(--tint);z-index:2}
-.mark:hover{box-shadow:0 0 0 5px var(--chosen)}
+.mark{position:absolute;top:50%;transform:translate(-50%,-50%);height:28px;min-height:0;border:0;padding:0;width:28px;display:grid;
+  place-items:center;border-radius:50%;background:radial-gradient(circle,var(--canvas) 9px,transparent 9.5px);cursor:pointer;z-index:1}
+.mark.selected{outline:1.5px solid var(--tint);outline-offset:-5px;z-index:2}
+.mark:focus-visible{outline:2px solid var(--accent);outline-offset:0;z-index:3}
+.mark:hover{background:radial-gradient(circle,var(--canvas) 9px,var(--chosen) 9.5px)}
 .annotation{font:normal 12px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;position:absolute;top:50%;
   transform:translateY(-50%);color:var(--tint);white-space:nowrap;background:var(--canvas);padding:0 4px}
 .annotation.before{right:calc(100% + 4px)}
@@ -130,11 +135,37 @@ h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margi
 #limit{color:var(--muted);font-size:13px}
 footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-wrap:wrap}
 #blank{padding:62px 24px;min-height:220px;border:1px dashed var(--rule);border-radius:14px;text-align:center;color:var(--muted)}
+#eventBar{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 6px 18px;
+  border-top:1px solid var(--line);gap:12px}
+#currentEvent{display:flex;align-items:baseline;gap:5px 11px;flex-wrap:wrap;font-size:14px;line-height:1.4}
+#clock{color:var(--accent);font:600 13px/1.4 "Cascadia Mono",Consolas,monospace;white-space:nowrap}
+#chooseFile,#swapPair{display:flex;align-items:center;gap:8px}
+#chooseFile{justify-content:flex-start;width:100%;min-height:44px;margin:0 0 14px;color:var(--accent);border-color:var(--rule)}
+#chooseFile small{margin-left:auto;color:var(--muted);font-size:13px;font-weight:450}
+#replayHome.dropping #chooseFile{background:var(--chosen);outline:2px dashed var(--accent);outline-offset:4px}
+#replayHome.dropping #input{border-color:var(--accent)}
+#embeddedNote{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  font-size:13px;padding:7px 12px;margin:0 0 15px;color:var(--muted);border-left:3px solid var(--accent);background:var(--rail)}
+#embeddedText{flex:1 1 220px;text-wrap:pretty}
+#restoreEmbedded{font-size:13px;min-height:34px;background:transparent;border:none;padding:4px 0;color:var(--accent)}
+#restoreEmbedded:hover{text-decoration:underline;text-underline-offset:4px}
+#swapPair{min-width:34px;padding:7px;min-height:34px}
+#saveReplay{padding:7px 11px}
+#kind{line-height:1.4}
+#kind:before{flex:none}
+#result h2{font-size:1.65rem;margin:6px 0 16px;text-wrap:pretty}
+#result,#dual{scroll-margin-top:14px}
+.reader-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#input{padding-inline:10px;font-size:13.5px}
+#input:focus{border-color:var(--accent)}
+#chooseFile[aria-busy=true]{cursor:progress;background:var(--rail)}
+#saveReplay:disabled{cursor:progress;opacity:.62}
 [hidden]{display:none!important}
 @media(max-width:835px){
   main{padding:0 21px;max-width:700px}
   header{min-height:69px}
-  .layout{grid-template-columns:1fr;gap:27px;margin-top:23px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:27px;margin-top:23px}
+  .layout.preloaded article{order:-1}
   aside p{margin-bottom:14px}
   #samples{margin:15px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-top:none;padding-top:0}
   #samples strong{margin:0}#samples button{padding:6px 8px;gap:6px}
@@ -150,7 +181,12 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #timing{padding:13px}#gaps{font-size:12px}
   .gap{gap:2px;padding:0 1px}
   .node{width:21px;height:21px}
-  #chart{grid-template-columns:57px 1fr;gap:0 8px;font-size:12px;padding:12px 19px 12px 10px}
+  #chart{grid-template-columns:57px minmax(0,1fr);gap:0 8px;font-size:12px;padding:12px 20px 12px 10px}
+  #result h2{font-size:1.42rem}
+  #eventBar{padding:6px 5px 6px 12px;gap:5px}
+  #currentEvent{display:grid;gap:1px;padding:3px 0;font-size:13px}
+  #saveReplay{padding:5px 9px;flex-shrink:0}
+  #input{font-size:16px}
   .key{gap:6px}.tick{font-size:11px}
   #rows{padding:12px 0 0}.row{padding:9px 7px;grid-template-columns:70px 1fr;gap:1px 7px}
   .time{grid-row:span 2}.row .key{font-size:12px}
@@ -294,7 +330,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 #caseHub .bk-filter { min-height:34px;padding:0 9px; font-size:13px;color:var(--muted);justify-content:center }
 #caseHub .bk-filter[aria-pressed=true] { background:var(--bk-active);color:var(--bk-link) }
 .bk-list { display:grid; gap:2px; padding-top:10px; border-top:1px solid var(--line) }
-#caseHub .bk-item { display:grid; grid-template-columns:64px auto; gap:10px; padding:9px 10px; min-height:44px; font-weight:510; font-size:14.5px; line-height:1.45 }
+#caseHub .bk-item { display:grid; grid-template-columns:64px auto; gap:10px; padding:9px 10px; min-height:44px; font-weight:520; font-size:14.5px; line-height:1.45 }
 #caseHub .bk-id,.bk-ms,.bk-gaps,.bk-plot,.bk-tick { font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums }
 #caseHub .bk-id { display:flex; align-items:center;gap:9px;color:var(--tint);font-size:13px; font-weight:600 }
 #caseHub .bk-item[aria-current] { color:var(--bk-link);background:var(--bk-active);font-weight:670 }
@@ -337,7 +373,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   padding:7px 8px; min-height:35px; font-weight:450; font-size:13px; color:#ecf2ff; border-radius:6px;
 }
 #caseHub .bk-event:hover { background:#253d5f }
-#caseHub .bk-event[aria-pressed=true] { background:#304969;box-shadow:inset 3px 0 var(--tint) }
+#caseHub .bk-event[aria-pressed=true] { background:#304969;outline:1px solid var(--tint);outline-offset:-1px }
 #caseHub .bk-event svg { width:15px;height:15px }
 .bk-ms { color:#c1d2e9; font-size:12.5px; white-space:nowrap; text-align:right; margin-right:4px }
 .bk-field { color:var(--tint); justify-content:start; gap:6px }
@@ -355,7 +391,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 }
 #caseHub .bk-response svg,#caseHub .bk-source svg { width:16px;height:16px }
 #caseHub .bk-response[aria-pressed=true] { color:var(--bk-link);border-color:var(--bk-link);background:var(--bk-active) }
-.bk-answer { margin:14px 0 0; padding:13px 16px; background:var(--bk-bg); border-left:3px solid var(--bk-link); border-radius:0 8px 8px 0 }
+.bk-answer { margin:14px 0 0; padding:13px 16px; background:var(--bk-bg); border:1px solid var(--line); border-radius:9px }
 .bk-next { display:block; color:var(--bk-link); margin-bottom:3px; font-size:14px }
 .bk-actions { justify-content:start;flex-wrap:wrap;margin:23px 0 10px }
 #caseHub .bk-link { background:#214fcf;color:white;border-color:#214fcf }
@@ -372,9 +408,9 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 #readerTip:hover { text-decoration:underline }
 #readerBook { color:var(--accent);border-color:transparent }
 @media(prefers-color-scheme:dark) {
-  :root:not([data-theme]) #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+  :root:not([data-theme]):not([data-mode]) #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
 }
-:root[data-theme=dark] #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+:root[data-theme=dark] #caseHub,:root[data-mode=dark] #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
 @media(max-width:1130px) {
   #caseHub .bk-event { grid-template-columns:68px 70px 1fr; font-size:12.5px; gap:3px }
   .bk-events { grid-template-columns:1fr }
@@ -390,7 +426,14 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   .bk-nav:not(.is-open) { display:none }
   .bk-list { max-height:44vh;overflow:auto;padding:5px }
   .bk-intro { font-size:14px }
-  .bk-tools { padding-top:0 }
+  .bk-tools { position:absolute; width:1px;height:1px; padding:0; clip-path:inset(50%);overflow:hidden }
+  .bk-total { font-variant-numeric:tabular-nums; font-weight:550 }
+  #caseHub .bk-query { font-size:16px }
+  #caseHub .bk-nav.is-open .bk-list { max-height:min(52vh,552px);max-height:min(52svh,552px) }
+  #caseHub .bk-toggle { margin-bottom:10px }
+  #caseHub .bk-filter { min-height:38px }
+  .bk-filters { margin-block:6px }
+  .bk-head .bk-intro { display:none }
 }
 @media(max-width:620px) {
   #caseHub .bk-name { font-size:clamp(20px,5.6vw,26px);gap:9px }
@@ -438,6 +481,8 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 #caseHub .bk-card-actions .bk-response { margin-left:auto }
 @media(max-width:540px){
   .bk-dialog { padding:14px }
+  #caseHub .bk-toggle { min-height:43px }
+  #caseHub .bk-head { margin-bottom:9px }
   #caseHub .bk-card-actions button { font-size:13px; padding-inline:9px; gap:5px }
 }
 @media(max-width:410px){
@@ -446,6 +491,119 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #caseHub .bk-actions button { gap:5px; padding-inline:8px; flex:auto }
 }
 /* END docs/casebook.css */
+/* BEGIN docs/handoff.css */
+/* One compact event stepper and one file preview for both readers. */
+#eventNav,#saveReplay,#replayExport {
+  --ho-action:var(--blue,var(--accent));
+  --ho-bg:var(--panel,var(--canvas));
+  --ho-well:var(--paper,var(--rail))
+}
+.ho-icon { display:block; width:17px; height:17px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
+#eventNav,#saveReplay,#replaySettings,#replayModes,#exportGaps,#exportActions,#exportActions button,#closeExport {
+  display:flex; align-items:center
+}
+#eventNav { flex:none; gap:4px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums }
+#eventNav button,#closeExport {
+  padding:0; min-height:34px; width:34px; border:none; border-radius:8px;
+  display:grid; place-items:center; color:var(--ink); background:transparent
+}
+#eventNav button:hover,#closeExport:hover { background:var(--hover); color:var(--ho-action) }
+#eventNav button[aria-disabled=true] { color:var(--muted); opacity:.5; background:none; cursor:default }
+#count { min-width:33px; text-align:center; white-space:nowrap }
+#eventNotice,#eventKeys,.log-foot #tip {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap
+}
+#saveReplay { color:var(--ho-action); gap:7px; min-height:36px; font-size:14px }
+.log-foot:has(#saveReplay) { flex-wrap:wrap }
+.log-foot #link { margin-left:auto }
+#player.paired .log-foot #copyMD { margin-right:auto }
+#replayExport {
+  width:min(94vw,640px); max-width:94vw; max-height:94vh; max-height:94dvh; overflow:auto; overscroll-behavior:contain;
+  color:var(--ink); background:var(--ho-bg); border:1px solid var(--line); border-radius:18px;
+  padding:26px; box-shadow:0 24px 78px #05163354
+}
+#replayExport[open] { display:flex; flex-direction:column }
+#replayExport > :not(#filePreview) { flex-shrink:0 }
+#replayExport::backdrop { background:#061329b3 }
+#replayTitle { margin:0; padding-right:36px; font-size:21px; font-weight:660; line-height:1.35; letter-spacing:-.02em }
+#closeExport { position:absolute; top:20px; right:20px; --ho-action:var(--ink) }
+#closeExport svg { width:20px; height:20px }
+#exportScope { margin:9px 0 16px; color:var(--muted); font-size:14px; line-height:1.55; text-wrap:pretty }
+#replaySettings { justify-content:space-between; flex-wrap:wrap; gap:8px 14px; margin-bottom:12px }
+#replayModes { padding:3px; gap:2px; border-radius:9px; background:var(--ho-well); border:1px solid var(--line) }
+#replayModes button,#exportActions button {
+  justify-content:center; gap:7px; min-height:38px; padding:7px 14px; background:var(--ho-bg);
+  border:1px solid var(--line); color:var(--ink); border-radius:8px; font-size:14px; font-weight:600
+}
+#replayModes button { color:var(--muted); min-height:33px; background:none; padding:5px 11px; border:none; border-radius:6px; white-space:nowrap }
+#replayModes button:hover,#copyReplay:hover { background:var(--hover) }
+#replayModes button[aria-pressed=true] { color:var(--ho-action); background:var(--ho-bg); box-shadow:0 1px 4px #0b25522b }
+#exportGaps { cursor:pointer; min-height:34px; font-size:14px; font-weight:500; gap:8px }
+#exportTracks { display:flex; gap:6px 22px; align-items:center; flex-wrap:wrap; margin:-5px 0 9px }
+#exportTracks label { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; min-height:34px; cursor:pointer }
+#exportTracks label:has(:disabled) { cursor:default; color:var(--muted) }
+#exportGaps input,#exportTracks input { accent-color:var(--ho-action); width:17px; height:17px; margin:0; cursor:inherit }
+#filePreview {
+  margin:0; max-height:43vh; max-height:43dvh; min-height:76px; overflow:auto; overscroll-behavior:contain;
+  color:var(--ink); background:var(--ho-well); border:1px solid var(--line); border-radius:10px;
+  padding:16px 18px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text;
+  font:14px/1.6 "Cascadia Mono",Consolas,"Microsoft YaHei UI",monospace
+}
+#exportStatus { color:var(--muted); font-size:13px; min-height:1.5em; margin:7px 0; overflow-wrap:anywhere }
+#exportActions { gap:9px; justify-content:flex-end }
+#exportActions #downloadReplay { color:var(--panel,var(--on)); border-color:transparent; background:var(--ho-action) }
+#downloadReplay:hover { filter:brightness(.92) }
+#replayExport :focus-visible { outline:2px solid var(--ho-action);outline-offset:2px }
+@media (min-width:851px) and (max-width:980px), (max-width:390px) {
+  .log-foot #saveReplay,.log-foot #link,.log-foot #copyMD,#player.paired .log-foot #link { font-size:13px; gap:4px }
+  #player.paired .log-foot #saveReplay svg,#player.paired .log-foot #link svg { display:none }
+}
+@media (max-width:620px), (pointer:coarse) {
+  #eventNav button,#closeExport { min-height:40px; width:40px }
+  #exportActions button,#saveReplay { min-height:42px }
+  #replayModes button { min-height:37px }
+}
+@media (max-width:480px) {
+  #replayExport { padding:16px; border-radius:14px }
+  #replayTitle { font-size:19px }
+  #closeExport { top:9px; right:9px }
+  #filePreview { padding:12px; font-size:13px }
+  #replayModes { flex:1 0 auto }
+  #replayModes button { flex:auto; padding-inline:6px; font-size:13px }
+  #exportActions button { flex:auto; padding-inline:8px }
+  #exportTracks { display:grid; grid-template-columns:1fr 1fr; gap:1px 8px }
+  #replayExport:has(#exportTracks) #filePreview { max-height:34vh; max-height:34dvh }
+}
+/* Keep the action row visible. In a short window the text preview does
+   the scrolling, leaving the track controls and the save button in place. */
+@media (max-height:630px) {
+  #replayExport { padding:12px 14px }
+  #closeExport { top:5px;right:8px }
+  #replayTitle { font-size:18px }
+  #exportScope { font-size:13px; margin:5px 0 8px; line-height:1.45 }
+  #replaySettings { gap:3px 8px; margin-bottom:6px }
+  #replayModes button { min-height:32px; font-size:13px }
+  #exportTracks { margin:0 0 5px; gap:1px 14px }
+  #filePreview { min-height:68px; padding:10px 12px; font-size:13px; line-height:1.45 }
+  #exportStatus { margin:4px 0; font-size:12px }
+  #exportActions button { min-height:36px }
+}
+@media (max-height:440px) and (min-width:420px) {
+  #replayExport { padding:10px 14px }
+  #exportTracks { display:flex }
+}
+@media (forced-colors:active) {
+  #eventNav button[aria-disabled=true] { color:GrayText; opacity:1 }
+  #replayModes button[aria-pressed=true],#exportActions #downloadReplay { outline:2px solid Highlight }
+}
+/* END docs/handoff.css */
+@media(forced-colors:active) {
+  .row[aria-pressed=true],.mark.selected,#samples [aria-pressed=true]{outline:2px solid Highlight}
+  #scope{border:1px solid CanvasText}
+  .dot,.guide,.tickline{background:CanvasText}
+  .trackLine{border-top:1px solid CanvasText}
+}
 </style>
 </head>
 <body>
@@ -455,7 +613,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 <svg width="35" height="35" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="blue" x1=".4" x2=".6" y2="1"><stop stop-color="#5385fc"/><stop offset="1" stop-color="#1643d4"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#blue)"/><path d="M10 34H20L27 16 35 48 42 28 46 34H53" fill="none" stroke="white" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="34" r="6.2" fill="#69f3d2" stroke="#2155c9" stroke-width="2"/></svg>
 LastBlip</div>
 <div class="tools">
-  <button type="button" id="readerBook" aria-controls="caseHub"></button>
+  <button type="button" id="readerBook" aria-controls="caseHub" aria-keyshortcuts="Control+k /"></button>
   <button type="button" id="theme"><svg width="18" height="18" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="sunMoon"/></svg></button>
   <button type="button" id="lang">中文</button>
 </div>
@@ -466,14 +624,18 @@ LastBlip</div>
 <aside>
 <h1 id="intro"></h1>
 <p id="introText"></p>
+<input type="file" id="fileInput" accept=".txt,.md" multiple hidden>
+<button type="button" id="chooseFile" aria-controls="fileInput" aria-describedby="introText"></button>
 <label for="input" id="lbl"></label>
-<textarea id="input" maxlength="2048" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1… / LB2… / LB3…"></textarea>
+<textarea id="input" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="LB1… / LB2… / LB3…" aria-keyshortcuts="Control+Enter Meta+Enter" aria-describedby="status"></textarea>
 <div class="actions"><button type="button" id="read" class="primary"></button><button type="button" id="clear"></button></div>
 <div id="status" role="alert"></div>
+<div id="readerNotice" class="reader-sr" role="status"></div>
 <div id="samples"><strong id="examples"></strong><button type="button" id="repeat"></button><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
 <button id="pairExample" type="button" aria-controls="dual"></button>
 </aside>
-<article aria-live="polite">
+<article>
+<div id="embeddedNote" hidden><span id="embeddedText"></span><button type="button" id="restoreEmbedded"></button></div>
 <div id="blank" hidden></div>
 <section id="dual" hidden>
   <div class="duo-top">
@@ -485,6 +647,7 @@ LastBlip</div>
   <div class="duo-end">
     <div id="pickSide" role="group">
       <button type="button" id="sideA"></button>
+      <button type="button" id="swapPair"></button>
       <button type="button" id="sideB"></button>
     </div>
     <button type="button" id="copyPair"></button>
@@ -496,9 +659,15 @@ LastBlip</div>
 </section>
 <div id="result">
 <div class="reel">
-<div class="between"><span id="kind"></span><span id="clock"></span></div>
+<div class="between"><span id="kind"></span><button type="button" id="saveReplay" aria-haspopup="dialog"></button></div>
 <h2 id="headline"></h2>
-<div id="chart" aria-hidden="true"></div>
+<div id="scope">
+  <div id="chart" role="group"></div>
+  <div id="eventBar">
+    <div id="currentEvent"><span id="clock"></span><span id="eventLabel"></span></div>
+    <span id="count"></span>
+  </div>
+</div>
 </div>
 <section id="timing" hidden>
 <strong id="pattern"></strong>
@@ -524,10 +693,15 @@ LastBlip</div>
 <script id="codec">
 "use strict";
 // Keep this grammar in sync with src/Core/Slice.cs. No displayable strings on the wire.
+function replayTail(raw) {
+  if (typeof raw !== 'string' || raw.length > 2048 || raw.includes('\0')) return null;
+  const lines=raw.trim().split('\n'),code=lines.pop().trim();
+  if (code.length>256 || lines.some(s=>/^LB[123]/.test(s.trim()))) return null;
+  return code;
+}
 function parseSlice(raw) {
-  if (typeof raw !== 'string' || raw.length > 2048) return null;
-  const code = raw.trim().split('\n').pop().trim();
-  if (code.length > 256) return null;
+  const code=replayTail(raw);
+  if (!code) return null;
   let core = code, rhythm = null;
   if (code.startsWith('LB2')) {
     const match = /^LB2([0-7]):([1-9][0-9]{0,3}(?:\.[1-9][0-9]{0,3}){0,6}):/.exec(code);
@@ -626,7 +800,9 @@ function automaticBrief(events, index, zh, trimmed = false) {
         '断开 '+delay+' 后，记录到相同标识的设备接入。'));
     }
   }
-  if (!facts.length) facts.push(!near.length
+  if (!facts.length) facts.push(trimmed
+    ? t('This excerpt cannot rule out changes on other tracks.','这是节选，无法排除其他轨道也有变化。')
+    : !near.length
     ? t('No other changes in the available 2 seconds on either side.','在前后各 2 秒的可用记录中，未见其他变化。')
     : t('Only this track has other events within ±2 s ('+near.length+' more).',
         '前后各 2 秒内仅这条轨道有其他记录，共 '+near.length+' 条。'));
@@ -1274,11 +1450,20 @@ const Casebook = (() => {
     return lines.join('\n');
   }
   function search(query, lane) {
-    const terms = query.trim().toLowerCase().split(/\s+/);
+    const phrase=query.trim().toLowerCase();
+    const terms=phrase.split(/\s+/);
+    // Keep in step with Casebook.MatchRank. A bare lane wins over keywords.
+    const rank=c=>{
+      const names=[c.en.title.toLowerCase(),c.zh.title.toLowerCase()];
+      if (c.no.toLowerCase()===phrase || names.includes(phrase)) return 0;
+      if (tracks[c.lane].some(name=>name.toLowerCase()===phrase)) return 1;
+      if (names.some(name=>name.startsWith(phrase))) return 2;
+      return names.some(name=>name.includes(phrase)) ? 3 : 4;
+    };
     return lastBlipCases.filter(c=>{
       const text = [c.no,c.en.title,c.zh.title,c.keys,...tracks[c.lane]].join(' ').toLowerCase();
       return (lane < 0 || lane === c.lane) && terms.every(term=>text.includes(term));
-    });
+    }).sort((a,b)=>rank(a)-rank(b));
   }
   // This decoder only reads the twelve embedded demo constants. Tests check
   // every row against the full offline LB1/LB2 parser and the Windows codec.
@@ -1303,7 +1488,9 @@ const Casebook = (() => {
     else if (e.type==='O') no = has('K') ? 'O01' : has('J') ? 'O02' : 'O03';
     else if (rows.filter(p=>p.type==='K').length > 1) no = 'U02';
     else if (e.type==='J' && !has('K')) no = has('O') ? 'O02' : 'U01';
-    else no = rows.some(p=>p.type==='J' && p.b===e.b && (e.type==='J' || p.ms>e.ms)) ? 'U01' : 'U03';
+    else no = rows.some(p=>p.b===e.b && (e.type==='J'
+      ? p.type==='K' && p.ms<e.ms
+      : p.type==='J' && p.ms>e.ms)) ? 'U01' : 'U03';
     return lastBlipCases.find(c=>c.no===no);
   }
 
@@ -1381,7 +1568,8 @@ const Casebook = (() => {
         return b;
       }));
       const hits=search(input.value,lane);
-      count.textContent=t(hits.length+' cases',hits.length+' 个案例');
+      count.textContent=t(hits.length+(hits.length===1?' case':' cases'),hits.length+' 个案例');
+      toggle.querySelector('.bk-total').textContent=String(hits.length);
       list.replaceChildren(...hits.map(c=>{
         const b=btn('item','',()=>open(c));
         const badge=node('span','id',c.no);
@@ -1582,11 +1770,15 @@ const Casebook = (() => {
       pane.replaceChildren(title,timeline(c),steps,branch,share,foot);
     }
     function show(Chinese,id) {
+      // Preserve the current task across a language change. Search text
+      // stays in memory and never becomes part of the canonical case URL.
+      const prior=chosen && zh!==Chinese && (!id || id===chosen.id) ?
+        {q:input.value,lane,expanded:nav.classList.contains('is-open'),top:list.scrollTop} : null;
       zh=Chinese;
       const target=byId(id)||lastBlipCases[0];
       if (chosen!==target) choice=-1;
       chosen=target;
-      lane=-1;
+      lane=prior?.lane??-1;
       const head=node('div','head');
       const heading=node('h1','name',t('Windows casebook','Windows 异常排查案例库'));
       heading.prepend(icon('book'));
@@ -1607,9 +1799,11 @@ const Casebook = (() => {
       input.spellcheck=false;
       input.placeholder=t('Search “chime”, “USB”…','搜“掉桌面”“外放”“断连”…');
       input.setAttribute('aria-label',t('Search cases','搜索案例'));
+      input.value=prior?.q||'';
       input.oninput=renderList;
       input.onkeydown=e=>{
         if (e.isComposing) return;
+        if (e.key==='ArrowDown') { e.preventDefault();list.querySelector('.bk-item')?.focus(); }
         if (e.key==='Enter') { e.preventDefault();list.querySelector('.bk-item')?.click(); }
         if (e.key==='Escape') { input.value='';renderList(); }
       };
@@ -1618,24 +1812,327 @@ const Casebook = (() => {
       filter.setAttribute('role','group');
       filter.setAttribute('aria-label',t('Filter track','轨道筛选'));
       list=node('div','list');
+      list.onkeydown=e=>{
+        if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        const row=e.target.closest('.bk-item');
+        if(!row) return;
+        const next=e.key==='ArrowDown'?row.nextElementSibling||row:
+          e.key==='ArrowUp'?row.previousElementSibling||input:e.key==='Escape'?input:
+          e.key==='Home'?list.firstElementChild:e.key==='End'?list.lastElementChild:null;
+        if(next){ e.preventDefault();next.focus(); }
+      };
       nav.append(tools,searchbox,filter,list);
       pane=node('div','pane');
       toggle=btn('toggle',t('Search all cases','查找全部案例'),()=>{
         expand(!nav.classList.contains('is-open'));
         if (nav.classList.contains('is-open')) input.focus();
       },'find');
-      toggle.append(icon('more'));
-      expand(!id);
+      toggle.append(node('span','total'),icon('more'));
+      expand(prior ? prior.expanded : !id);
       grid.append(nav,pane);
       host.replaceChildren(head,toggle,grid);
       renderList();
+      if(prior) list.scrollTop=prior.top;
       renderDetail();
     }
-    return {show, current:()=>chosen, clear:()=>{host.replaceChildren();chosen=null;choice=-1;}};
+    return {show, current:()=>chosen,
+      focusSearch:()=>{expand(true);input.focus();input.select();},
+      clear:()=>{host.replaceChildren();chosen=null;choice=-1;input=list=filter=nav=toggle=pane=count=null;}};
   }
   return {mount, byId, canonical, sample, suggest, checklist, search};
 })();
 /* END docs/casebook.js */
+/* BEGIN docs/handoff.js */
+// Shared with the offline reader. Only parsed slices or first-party fixtures
+// enter the writer. The input field, filenames and page location never do.
+'use strict';
+const ReplayTools = (() => {
+  const signed=n=>(n>0?'+':'')+n+' ms';
+  const names=zh=>zh?['焦点','声音','输出','USB']:['Focus','Sound','Output','USB'];
+
+  function actor(e, alias, zh) {
+    if (alias==='-') return zh?'无输出设备':'No output';
+    if (alias==='S') return zh?'系统声音':'System sounds';
+    if (alias==='X') return zh?'共享会话':'Shared session';
+    return (e.lane===3?'USB':e.lane===2?(zh?'输出':'Output'):(zh?'应用':'App'))+' '+alias;
+  }
+  function flow(e, zh) {
+    const to=actor(e,e.b,zh);
+    if (e.type==='K') return to+(zh?' 已断开':' disconnected');
+    if (e.type==='J') return to+(zh?' 已连接':' connected');
+    if (e.type==='P') return to+(zh?' · 电平升高':' · level rose');
+    if (e.type==='F' && e.a==='-') return to+(zh?' 位于前台':' in front');
+    return actor(e,e.a,zh)+' → '+to;
+  }
+  function codeFor(slice, gaps=true) {
+    const {events,index,demo,trimmed,rhythm}=slice;
+    const prefix=gaps && rhythm ? 'LB2'+rhythm.example+':'+rhythm.gaps.join('.')+':' : '';
+    const header='LB1'+(demo?'D':'R')+(trimmed?'T':'N')+index;
+    return prefix+[header,...events.map(e=>String(e.ms)+e.type+e.a+e.b)].join('/');
+  }
+  function forPair(pair) {
+    return 'LB3'+pair.trigger+'FSOU'[pair.lane]+':'+codeFor(pair.left.slice,false)+':'+codeFor(pair.right.slice,false);
+  }
+  // Match ReplayFiles.Restrict. Only entire tracks can be hidden. Removing
+  // a single focus edge could otherwise create an apparent return trip.
+  function restrict(slice,mask,gaps=true) {
+    const center=slice.events[slice.index];
+    mask|=1<<center.lane;
+    const kept=slice.events.filter(e=>mask & (1<<e.lane));
+    const rhythm=gaps?slice.rhythm:null;
+    if (kept.length===slice.events.length) return {...slice,rhythm};
+    const apps=new Map(),outputs=new Map(),devices=new Map();
+    const events=kept.map(e=>{
+      const aliases=e.lane===3?devices:e.lane===2?outputs:apps;
+      const rename=id=>{
+        if (id==='-' || id==='S' || id==='X') return id;
+        if (!aliases.has(id)) aliases.set(id,String.fromCharCode(65+aliases.size));
+        return aliases.get(id);
+      };
+      return {...e,a:rename(e.a),b:rename(e.b)};
+    });
+    return {events,index:kept.indexOf(center),trimmed:true,demo:slice.demo,rhythm};
+  }
+  // Inspecting a row or measuring relative offsets is a view operation.
+  // Reports use the recorded anchor even if several events share zero.
+  function report(slice, zh, gaps=true) {
+    const {events,index,demo,trimmed,rhythm}=slice;
+    const t=(en,cn)=>zh?cn:en;
+    const brief=automaticBrief(events,index,zh,trimmed);
+    const lanes=names(zh);
+    const lines=[
+      '## LastBlip'+(demo?t(' · Demo',' · 演示'):'')+' · '+brief.title,
+      '',brief.observation,'',t('**Next check** ','**下一步排查** ')+brief.check,'',brief.limit,''
+    ];
+    if (gaps && rhythm) {
+      const n=rhythm.example+1, total=rhythm.gaps.length+1;
+      lines.push(t('Clip '+n+' of '+total+'. Gaps in seconds','第 '+n+' 段，共 '+total+' 段。捕获间隔（秒）')+
+        ' · '+rhythm.gaps.join(' / '),'');
+    }
+    lines.push(t('| Time | Track | Event |','| 时间 | 轨道 | 事件 |'),'| ---: | --- | --- |');
+    events.forEach((e,i)=>{
+      const hi=i===index?'**':'';
+      lines.push('| '+hi+signed(e.ms)+hi+' | '+lanes[e.lane]+' | '+flow(e,zh)+' |');
+    });
+    lines.push('',t('Names replaced. Timing alone cannot establish cause.','名称已替换。时间接近不能证明因果。'),
+      '',codeFor(slice,gaps));
+    return lines.join('\n');
+  }
+
+  const paths={
+    prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',close:'M6 6l12 12M6 18 18 6',
+    save:'M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+    copy:'M7 7V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3M4 7h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z',
+    open:'M3 18V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 8a1 1 0 0 1-1 1H4Z',
+    swap:'M3 7h18l-4-4M21 17H3l4 4'
+  };
+  function icon(name) {
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+    svg.setAttribute('class','ho-icon');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    path.setAttribute('d',paths[name]);svg.append(path);
+    return svg;
+  }
+  function node(tag, id, text) {
+    const el=document.createElement(tag);
+    if (id) el.id=id;
+    if (tag==='button') el.type='button';
+    if (text) el.textContent=text;
+    return el;
+  }
+  function tool(id, name) {
+    const button=node('button',id);
+    button.append(icon(name));
+    return button;
+  }
+  function nameTool(button,label) {
+    button.setAttribute('aria-label',label);button.title=label;
+  }
+
+  // Keep timeline marks and the chronological event list in lockstep.
+  // Scope shortcuts to those controls, so sliders and text fields keep
+  // their native behavior. Equal timestamps are resolved by row index.
+  function pager(count, rows, plot, choose) {
+    const holder=node('div','eventNav'), prev=tool('prevEvent','prev'), next=tool('nextEvent','next');
+    const live=node('span','eventNotice');
+    holder.setAttribute('role','group');
+    live.setAttribute('role','status');
+    const hint=node('span','eventKeys');
+    if (!rows.hasAttribute('aria-describedby')) {
+      rows.setAttribute('aria-describedby',hint.id);
+      rows.before(hint);
+    }
+    count.replaceWith(holder);
+    holder.append(prev,count,next,live);
+    let current=-1, size=0, locale;
+    function go(index,origin) {
+      if (index<0 || index>=size) return;
+      choose(index);
+      if (origin) {
+        const target=origin.querySelector('[data-event="'+index+'"]');
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'nearest',inline:'nearest'});
+      } else {
+        const row=rows.children[index];
+        if (size===1) row.focus({preventScroll:true});
+        live.textContent=row.getAttribute('aria-label') || row.innerText;
+      }
+    }
+    for (const group of [rows,plot]) {
+      group.addEventListener('keydown',event=>{
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+        const mark=event.target.closest('button[data-event]');
+        if (!mark) return;
+        const i=Number(mark.dataset.event);
+        const index=({ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:size-1})[event.key];
+        if (!Number.isInteger(index)) return;
+        event.preventDefault();
+        go(index,group);
+      });
+    }
+    prev.onclick=()=>go(current-1);
+    next.onclick=()=>go(current+1);
+    return (index,n,zh)=>{
+      current=index;size=n;
+      live.textContent='';
+      if (locale!==zh) {
+        locale=zh;
+        hint.textContent=zh?'聚焦事件后按方向键切换，Home 和 End 跳到首尾。':
+          'Use the arrow keys on an event, or Home and End to jump to either end.';
+        rows.setAttribute('role','group');rows.setAttribute('aria-label',zh?'事件记录':'Event log');
+        holder.setAttribute('aria-label',zh?'选择事件':'Choose an event');
+        nameTool(prev,zh?'上一条事件':'Previous event');
+        nameTool(next,zh?'下一条事件':'Next event');
+        for (const button of [prev,next]) button.setAttribute('aria-controls',rows.id);
+      }
+      count.textContent=n===1 && index>=0?(zh?'1 条':'1 event'):(index<0?'—':index+1)+' / '+n;
+      count.title=index<0?(zh?'首条记录之前':'Before the first event'):
+        zh?'第 '+(index+1)+' 条，共 '+n+' 条':'Event '+(index+1)+' of '+n;
+      for (const button of [prev,next]) button.hidden=!n || (n===1 && index>=0);
+      prev.setAttribute('aria-disabled',index<1);
+      next.setAttribute('aria-disabled',index>=n-1);
+    };
+  }
+
+  function preview(trigger, slice, pair, zh) {
+    const t=(en,cn)=>zh?cn:en;
+    const dialog=node('dialog','replayExport');
+    const title=node('h2','replayTitle',pair?t('Save A/B comparison','保存两段对照'):t('Save replay','保存回放'));
+    dialog.setAttribute('aria-labelledby',title.id);
+    const close=tool('closeExport','close');
+    nameTool(close,t('Close preview','关闭预览'));
+    close.onclick=()=>dialog.close();
+    const scope=node('p','exportScope',(pair?pair.demo:slice.demo)?t('Fictional sample. ','虚构示例。'):
+      t('Names are masked. Check the events and times before sharing. ','名称已替换。分享前请核对事件和时间。'));
+    const lanes=names(zh), anchor=slice.events[slice.index].lane;
+    const tracks=node('div','exportTracks');
+    tracks.setAttribute('role','group');
+    tracks.setAttribute('aria-label',t('Tracks to include','保留的轨道'));
+    let mask=15;
+    if (!pair) lanes.forEach((label,lane)=>{
+      if (!slice.events.some(e=>e.lane===lane)) return;
+      const item=node('label'),box=node('input');
+      box.type='checkbox';box.checked=true;box.disabled=lane===anchor;
+      box.dataset.lane=lane;
+      box.onchange=()=>{
+        mask=box.checked?mask | (1<<lane):mask & ~(1<<lane);
+        refresh(txt.getAttribute('aria-pressed')==='true');
+      };
+      item.append(box,label);tracks.append(item);
+    });
+    const canFilter=tracks.childElementCount>1;
+    scope.textContent+=pair?t('Includes both clips on all tracks, without gaps.','包含两段的所有轨道，不含捕获间隔。'):
+      canFilter?t('Choose tracks to keep. '+lanes[anchor]+' stays on to preserve 0 ms.',
+        '选择要保留的轨道。原始零点位于'+lanes[anchor]+'轨道，始终保留。'):
+      t('Includes one clip at the original zero.','保留一段和原始零点。');
+    dialog.setAttribute('aria-describedby',scope.id);
+    const modes=node('div','replayModes'), md=node('button','reportMode',t('Report .md','报告 .md')),
+      txt=node('button','codeMode',t('Code only .txt','纯码 .txt'));
+    modes.setAttribute('role','group');
+    modes.setAttribute('aria-label',t('File format','文件格式'));
+    modes.append(md,txt);
+    const option=node('label','exportGaps'), include=node('input','includeGaps');
+    include.type='checkbox';include.checked=true;
+    option.append(include,t('Include gaps','附上捕获间隔'));
+    const controls=node('div','replaySettings');controls.append(modes);
+    if (!pair && slice.rhythm) controls.append(option);
+    const content=node('pre','filePreview');
+    content.tabIndex=0;
+    content.setAttribute('role','region');
+    content.setAttribute('aria-label',t('File contents','文件内容'));
+    const status=node('p','exportStatus');status.setAttribute('role','status');
+    const buttons=node('div','exportActions');
+    const copy=tool('copyReplay','copy'),save=tool('downloadReplay','save');
+    copy.append(t('Copy','复制'));
+    const extension=node('span');
+    save.append(extension);
+    const refresh=codeOnly=>{
+      md.setAttribute('aria-pressed',!codeOnly);
+      txt.setAttribute('aria-pressed',codeOnly);
+      const view=pair?null:restrict(slice,mask,include.checked);
+      const code=pair?forPair(pair):codeFor(view);
+      content.textContent=codeOnly?code:pair?pairMarkdown(pair,code,zh):report(view,zh);
+      const suffix=codeOnly?'.txt':'.md';
+      save.dataset.file='LastBlip-'+code.slice(0,3)+((pair?pair.demo:slice.demo)?'-demo':'')+suffix;
+      extension.textContent=t('Save ','保存 ')+suffix;
+      content.scrollTop=0;
+      status.textContent=!pair && view.events.length<slice.events.length ?
+        t('Partial clip with '+view.events.length+' of '+slice.events.length+' events. Aliases reassigned.',
+          '已节选 '+view.events.length+' / '+slice.events.length+' 条事件，代号已重新分配。'):'';
+    };
+    md.onclick=()=>refresh(false);txt.onclick=()=>refresh(true);
+    include.onchange=()=>refresh(txt.getAttribute('aria-pressed')==='true');
+    refresh(false);
+    function selectPreview() {
+      content.focus();
+      window.getSelection()?.selectAllChildren(content);
+    }
+    content.onkeydown=e=>{
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase()==='a') {
+        e.preventDefault();selectPreview();
+      }
+    };
+    function fallback() {
+      selectPreview();
+      status.textContent=t('Copy the highlighted text manually.','请手动复制已选中的文字。');
+    }
+    copy.onclick=async()=>{
+      const value=content.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (dialog.open && content.textContent===value) status.textContent=t('Copied','已复制');
+      } catch {
+        if (dialog.open && content.textContent===value) fallback();
+      }
+    };
+    save.onclick=()=>{
+      try {
+        const a=node('a');
+        if (!('download' in a)) return fallback();
+        a.download=save.dataset.file;
+        const url=URL.createObjectURL(new Blob([content.textContent],{type:'text/plain;charset=utf-8'}));
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        a.href=url;a.click();
+        status.textContent=t('Download requested','已请求下载')+' · '+a.download;
+      } catch { fallback(); }
+    };
+    buttons.append(copy,save);
+    dialog.append(title,close,scope,controls);
+    if (canFilter) dialog.append(tracks);
+    dialog.append(content,status,buttons);
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    md.focus({preventScroll:true});
+  }
+  return {actor,flow,codeFor,forPair,restrict,report,preview,pager,icon};
+})();
+/* END docs/handoff.js */
 
 function looksLikeTwo(raw) {
   if (typeof raw !== 'string' || raw.length>2048) return false;
@@ -1662,13 +2159,46 @@ function combineCodes(raw) {
 }
 function parsePair(raw) {
   if (looksLikeTwo(raw)) return combineCodes(raw);
-  if (typeof raw !== 'string' || raw.length > 2048) return null;
-  const code=raw.trim().split('\n').pop().trim();
-  if (code.length > 256) return null;
+  const code=replayTail(raw);
+  if (!code) return null;
   const parts=/^LB3([RDPKO])([FSOU]):(LB1[^:\s]+):(LB1[^:\s]+)$/.exec(code);
   if (!parts) return null;
   const pair=compareClips(parseSlice(parts[3]),parseSlice(parts[4]),parts[1],'FSOU'.indexOf(parts[2]));
   return pair && {...pair,code};
+}
+
+// Embedded replays must contain one exact ASCII wire value. Never read a
+// fragment, a report, two lines, or a URL from the portable file's metadata.
+function exactReplay(code) {
+  return typeof code==='string' && code.length<=256 && !/[^A-Z0-9.:/-]/.test(code) &&
+    !!(parseSlice(code) || parsePair(code));
+}
+
+// Return only validated replay data. The contents before the last code
+// line and any local filenames stay out of the UI, exports and clipboard.
+async function readReplayFiles(files) {
+  if (files.length<1 || files.length>2 || files.some(f=>!/\.(?:md|txt)$/i.test(f.name))) return {error:'type'};
+  if (files.some(f=>f.size>8192)) return {error:'size'};
+  const codes=[];
+  for (const file of files) {
+    let bytes,raw;
+    try { bytes=await file.arrayBuffer(); } catch { return {error:'read'}; }
+    if (bytes.byteLength>8192) return {error:'size'};
+    try { raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes); } catch { return {error:'encoding'}; }
+    if (raw.length>2048) return {error:'size'};
+    if (raw.includes('\0')) return {error:'encoding'};
+    if (looksLikeTwo(raw)) {
+      const combined=files.length===1 && parsePair(raw);
+      return combined ? {code:combined.code} : {error:'pair'};
+    }
+    const code=replayTail(raw);
+    if (!exactReplay(code)) return {error:'code'};
+    if (files.length===2 && !parseSlice(code)) return {error:'pair'};
+    codes.push(code);
+  }
+  if (codes.length===1) return {code:codes[0]};
+  const pair=parsePair(codes.join('\n'));
+  return pair ? {code:pair.code} : {error:'pair'};
 }
 </script>
 <script>
@@ -1683,8 +2213,10 @@ const samples=[
   'LB23:38.82.144:LB1DN0/0P-A'
 ];
 const buttons=['repeat','first','second','third'];
-let zh=(navigator.language||'').toLowerCase().startsWith('zh');
+const language=document.querySelector('meta[name="lastblip-language"]').content;
+let zh=language==='zh' || (language!=='en' && (navigator.language||'').toLowerCase().startsWith('zh'));
 let page=null, chosen=0, example=-1, bad=false, relative=false;
+let request=0, fileError='';
 const signedTime=ms=>(ms>0?'+':'')+ms+' ms';
 const t=(en,cn)=>zh?cn:en;
 let dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1704,20 +2236,8 @@ function key(i) {
   k.append(glyph(i),t(['Focus','Sound','Output','USB'],['焦点','声音','输出','USB'])[i]);
   return k;
 }
-function actor(e, alias) {
-  if(alias==='-') return t('No output','无输出设备');
-  if(alias==='S') return t('System sounds','系统声音');
-  if(alias==='X') return t('Shared session','共享会话');
-  return (e.lane===3?'USB':e.lane===2?t('Output','输出'):t('App','应用'))+' '+alias;
-}
-function flow(e) {
-  const to=actor(e,e.b);
-  if(e.type==='K') return to+t(' disconnected',' 已断开');
-  if(e.type==='J') return to+t(' connected',' 已连接');
-  if(e.type==='P') return to+t(' · level rose',' · 电平升高');
-  if(e.type==='F' && e.a==='-') return to+t(' in front',' 位于前台');
-  return actor(e,e.a)+' → '+to;
-}
+const actor=(e,alias)=>ReplayTools.actor(e,alias,zh);
+const flow=e=>ReplayTools.flow(e,zh);
 function displayTiming(r) {
   get('timing').hidden=!r;
   get('gaps').replaceChildren();
@@ -1746,7 +2266,7 @@ function displayTiming(r) {
 function fitLabels(){
   // The event buttons always retain full text. Add a label beside a mark only
   // when the chart can accommodate it without obscuring the next event.
-  for(const track of get('chart').querySelectorAll('.strip')){
+  for(const track of get('chart').querySelectorAll('.trackLine')){
     const bounds=track.getBoundingClientRect();
     const marks=[...track.querySelectorAll('.mark')];
     const taken=marks.map(mark=>mark.getBoundingClientRect());
@@ -1767,16 +2287,41 @@ function fitLabels(){
     }
   }
 }
+function showStatus() {
+  const errors={
+    type:t('Choose one or two .md or .txt files.','请选择一份或两份 .md 或 .txt 文件。'),
+    size:t('Each report must fit in 2,048 characters and 8 KiB.','每份报告限 2,048 个字符，最多 8 KiB。'),
+    encoding:t('Open a UTF-8 text file.','请用 UTF-8 编码的文本文件。'),
+    read:t('Unable to read the file. Check access and try again.','读取失败，请检查文件是否可用。'),
+    code:t('Use a report that ends with one complete LB1, LB2 or LB3 code.','请用末行含完整 LB1、LB2 或 LB3 码的报告。'),
+    pair:t('Compare two LB1 or LB2 clips with the same trigger. Keep demos separate.','对照需要两份同类触发的 LB1 或 LB2 码，演示与实际记录不能混用。'),
+    embedded:t('Invalid embedded code. Ask for a new file or enter a complete replay code.','内嵌回放码无效，请重新获取文件，或输入完整回放码。')
+  };
+  const raw=get('input').value;
+  get('input').setAttribute('aria-invalid',bad);
+  set('status',fileError?errors[fileError]+(page?t(' The previous replay is still open.','当前仍显示之前的回放。'):''):
+    !bad?'':raw.length>2048?errors.size:looksLikeTwo(raw)?errors.pair:
+      t('Invalid code. Paste a complete LB1, LB2 or LB3 line.','回放码无效。请粘贴完整的 LB1、LB2 或 LB3 行。'));
+}
 function render() {
   theme();
   document.documentElement.lang=zh?'zh-CN':'en';
   document.title=t('LastBlip · Offline replay','LastBlip · 离线回放');
   set('lang',t('中文','English'));
   set('readerBook',get('caseHub').hidden?t('Cases','案例库'):t('Replay','回到回放'));
+  get('readerBook').setAttribute('aria-expanded',!get('caseHub').hidden);
+  get('readerBook').title=t('Search cases (Ctrl + K or /)','搜索案例（Ctrl + K 或 /）');
   set('intro',t('Offline replay','离线回放'));
-  set('introText',t('Open one report or paste two LB1 or LB2 codes, one per line, to compare matching triggers.', '粘贴一份报告查看回放。也可以分两行粘贴同类触发的 LB1 或 LB2 旧码，直接对照。'));
-  set('lbl',t('Replay code or report','回放码或报告'));
+  set('introText',t('Drop a report here. To compare, open two files or paste two LB1 or LB2 codes with matching triggers, one per line.',
+    '拖入报告即可查看。要对照同类触发的 LB1 或 LB2，请打开两份文件或分两行粘贴。'));
+  get('chooseFile').replaceChildren(ReplayTools.icon('open'),t('Open files','打开文件'),el('small','','.md / .txt'));
+  get('chooseFile').title=t('One or two UTF-8 files, up to 2,048 characters each','一次选择一至两份 UTF-8 文本，每份最多 2,048 个字符');
+  set('lbl',t('Or paste a code or report','也可粘贴回放码或报告'));
+  set('embeddedText',t('Clear empties this view only. Reloading opens the replay saved in this file.',
+    '清空只影响当前界面，刷新后会重新载入文件内的原片段。'));
+  set('restoreEmbedded',t('Reopen original','重开原片段'));
   set('read',t('Open replay','查看回放'));
+  get('read').title=t('Open replay (Ctrl + Enter)','查看回放（Ctrl + Enter）');
   set('clear',t('Clear','清空'));
   set('examples',t('Try a sample','试试示例'));
   set('repeat',t('Every ten minutes','每隔十分钟切一次窗'));
@@ -1788,9 +2333,7 @@ function render() {
   set('pairExample',t('Compare two clips','两段对照示例'));
   get('pairExample').setAttribute('aria-pressed',example===4);
   showDual();
-  set('status',!bad?'':looksLikeTwo(get('input').value)?
-    t('Use two LB1 or LB2 codes with matching triggers. Keep demos separate.','请用两行同类触发的 LB1 或 LB2 码，演示与实际记录不能混用。'):
-    t('Invalid code. Paste a complete LB1, LB2 or LB3 line.','回放码无效。请粘贴完整的 LB1、LB2 或 LB3 行。'));
+  showStatus();
   buttons.forEach((id,i)=>{
     const lane=[0,0,3,1][i],btn=get(id);
     btn.setAttribute('aria-pressed',i===example);
@@ -1800,16 +2343,26 @@ function render() {
   get('blank').hidden=!!page;
   const chart=get('chart'),rows=get('rows');
   rows.replaceChildren();chart.replaceChildren();
+  chart.setAttribute('aria-label',t('Original timeline. Select a mark to inspect an event.','原始时间轴。选择标记查看事件。'));
+  showEvent(page?chosen:-1,page?page.events.length:0,zh);
+  get('saveReplay').replaceChildren(ReplayTools.icon('save'),pair?t('Save A/B','保存对照'):t('Save replay','保存回放'));
   displayTiming(page && chosen===page.index ? page.rhythm : null);
   get('restore').hidden=!page || !page.rhythm || chosen===page.index;
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
-  if(!page){for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference','clock'])set(id,'');return;}
+  if(!page){
+    for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference',
+      'clock','readerTip','eventLabel','readerNotice'])set(id,'');
+    get('readerTip').onclick=null;
+    return;
+  }
   const guide=Casebook.suggest(page,chosen);
   set('readerTip',t('Explore ','查阅 ')+guide.no+' · '+(zh?guide.zh:guide.en).title+' →');
   get('readerTip').onclick=()=>visitBook(guide.id);
   const events=page.events, target=events[chosen], trip=tripAt(events,target);
   set('kind', (pair?'AB'[side]+'   /   ':'')+(page.demo?t('Demo','演示'):t('Shared replay','分享片段'))+(page.trimmed?t(' · partial',' · 节选'):''));
-  set('clock',t('Original time','原始时间轴'));
+  set('clock',signedTime(target.ms));
+  get('clock').title=t('Original time','原始时间轴');
+  set('eventLabel',flow(target));
   get('basis').hidden=events.length<2;
   get('relative').setAttribute('aria-pressed',relative);
   set('relative',t('Measure from selection','相对选中事件'));
@@ -1831,7 +2384,9 @@ function render() {
   }
   chart.append(el('span',''),ticks);
   for(let i=0;i<4;i++){
-    const track=el('div','strip');
+    // Reserve half a hit target outside either end of the four-second ruler.
+    const strip=el('div','strip'),track=el('div','trackLine');
+    strip.append(track);
     for(let j=0;j<5;j++){
       const line=el('span','tickline'+(j===2?' zero':''));
       line.style.left=j*25+'%';track.append(line);
@@ -1845,17 +2400,26 @@ function render() {
     track.append(guide);
     events.forEach((e,index)=>{
       if(e.lane!==i)return;
-      const mark=el('span','mark'+(index===chosen?' selected':''));
+      const mark=el('button','mark'+(index===chosen?' selected':''));
+      mark.type='button';
+      mark.dataset.event=index;
+      mark.tabIndex=index===chosen?0:-1;
       mark.style.left=(e.ms+2000)/40+'%';mark.style.setProperty('--tint',colors[i]);
       mark.title=(e.ms>0?'+':'')+e.ms+' ms · '+flow(e);
+      mark.setAttribute('aria-label',mark.title);
+      mark.setAttribute('aria-pressed',index===chosen);
       mark.append(glyph(i),el('span','annotation',flow(e)));
-      mark.onclick=()=>{chosen=index;render();};
+      mark.onclick=()=>{
+        chosen=index;render();
+        chart.querySelector('.mark.selected').focus({preventScroll:true});
+      };
       track.append(mark);
     });
-    chart.append(key(i),track);
+    chart.append(key(i),strip);
   }
   events.forEach((e,i)=>{
     const row=el('button','row');row.type='button';
+    row.dataset.event=i;
     row.setAttribute('aria-pressed',i===chosen);
     row.append(el('span','time',signedTime(e.ms-origin)),key(e.lane),el('span','',flow(e)));
     row.onclick=()=>{chosen=i;render();get('rows').children[i].focus({preventScroll:true});};
@@ -1880,6 +2444,9 @@ function showDual() {
   }
   const {names,scope}=pairSummary(pair,zh);
   drawPairChart(get('dualPlot'),pair,zh);
+  get('swapPair').replaceChildren(ReplayTools.icon('swap'));
+  get('swapPair').title=t('Swap A and B','交换 A 和 B');
+  get('swapPair').setAttribute('aria-label',get('swapPair').title);
   set('pairType',pair.demo?t('A/B · Demo','A/B · 演示'):t('A/B · Unverified','A/B · 未验证来源'));
   set('scopeNote',scope);
   lanes.setAttribute('aria-label',t('Compare an extra event','选择对照轨道'));
@@ -1892,7 +2459,7 @@ function showDual() {
     b.setAttribute('aria-pressed',i===pair.lane);
     b.onclick=()=>{
       pair.lane=i;
-      pair.code=pair.code.slice(0,4)+'FSOU'[i]+pair.code.slice(5);
+      pair.code=ReplayTools.forPair(pair);
       showDual();
     };
     if (!b.parentNode) lanes.append(b);
@@ -1913,6 +2480,15 @@ function showDual() {
   get('pairText').setAttribute('aria-label',t('Comparison report','对照报告'));
   get('pairText').value=pairMarkdown(pair,pair.code,zh);
 }
+get('swapPair').onclick=()=>{
+  if (!pair) return;
+  pair=compareClips(pair.right.slice,pair.left.slice,pair.trigger,pair.lane);
+  pair.code=ReplayTools.forPair(pair);
+  page=(side?pair.right:pair.left).slice;
+  chosen=page.index;relative=false;
+  render();
+  set('readerNotice',t('Clips swapped. ','两段已交换。')+pairSummary(pair,zh).headline);
+};
 get('pairExample').onclick=()=>openCode(4);
 get('copyPair').onclick=async()=>{
   if(!pair)return;
@@ -1927,7 +2503,20 @@ get('copyPair').onclick=async()=>{
     set('copyPair',t('Copy the selected text','请复制选中文字'));
   }
 };
-function openCode(index) {
+const showEvent=ReplayTools.pager(get('count'),get('rows'),get('chart'),index=>{
+  chosen=index;render();
+});
+get('saveReplay').onclick=()=>{
+  if (page) ReplayTools.preview(get('saveReplay'),page,pair,zh);
+};
+function cancelRead() {
+  ++request;
+  fileError='';
+  get('chooseFile').removeAttribute('aria-busy');
+  get('saveReplay').disabled=false;
+}
+function openCode(index,reveal=true) {
+  cancelRead();
   example=index;
   relative=false;
   if(index>=0)get('input').value=index===4?sampleAB:samples[index];
@@ -1939,18 +2528,75 @@ function openCode(index) {
   bad=!page;
   if(page)chosen=page.index;
   render();
+  if (page) {
+    set('readerNotice',pair?pairSummary(pair,zh).headline:get('headline').textContent);
+    if (reveal && matchMedia('(max-width:835px)').matches) {
+      const panel=get(pair?'dual':'result'),top=panel.getBoundingClientRect().top;
+      if (top<0 || top>innerHeight*.45) panel.scrollIntoView({block:'start'});
+    }
+  }
 }
+async function openFiles(files) {
+  cancelRead();
+  const id=request;
+  get('chooseFile').setAttribute('aria-busy','true');
+  get('saveReplay').disabled=true;
+  const result=await readReplayFiles(files).catch(()=>({error:'read'}));
+  // A later paste, Clear, sample or second drop takes precedence.
+  if (id!==request) return;
+  cancelRead();
+  if (result.error) {
+    fileError=result.error;
+    showStatus();
+    get('status').scrollIntoView({block:'nearest'});
+    return;
+  }
+  get('input').value=result.code;
+  openCode(-1);
+}
+get('chooseFile').onclick=()=>get('fileInput').click();
+get('fileInput').onchange=event=>{
+  const files=Array.from(event.target.files);
+  event.target.value='';
+  if (files.length) openFiles(files);
+};
+const fileDrag=e=>e.dataTransfer && (Array.from(e.dataTransfer.types).includes('Files') || e.dataTransfer.files.length);
+const canDrop=()=>get('caseHub').hidden && !document.querySelector('dialog[open]');
+document.addEventListener('dragover',e=>{
+  if (!fileDrag(e)) return;
+  e.preventDefault();
+  const allowed=canDrop();
+  e.dataTransfer.dropEffect=allowed?'copy':'none';
+  get('replayHome').classList.toggle('dropping',allowed);
+});
+document.addEventListener('dragleave',e=>{
+  if (!e.relatedTarget) get('replayHome').classList.remove('dropping');
+});
+document.addEventListener('drop',e=>{
+  get('replayHome').classList.remove('dropping');
+  if (!fileDrag(e)) return;
+  e.preventDefault();
+  if (canDrop()) openFiles(Array.from(e.dataTransfer.files));
+});
 get('theme').onclick=()=>{dark=!dark;theme();};
 window.addEventListener('resize',fitLabels);
 get('input').addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey) && e.key==='Enter'){e.preventDefault();openCode(-1);}
+  if(!e.isComposing && (e.ctrlKey||e.metaKey) && e.key==='Enter'){e.preventDefault();openCode(-1);}
 });
 const book=Casebook.mount(get('caseHub'));
+let returnView;
 function visitBook(id) {
+  if (get('caseHub').hidden) {
+    const source=document.activeElement;
+    returnView={source,y:window.scrollY,chart:get('chart').contains(source),index:source?.dataset.event};
+  }
+  cancelRead();
   get('caseHub').hidden=false;
   get('replayHome').hidden=true;
   book.show(zh,id);
   set('readerBook',t('Replay','回到回放'));
+  get('readerBook').setAttribute('aria-expanded','true');
+  get('readerBook').title=t('Return to replay','回到回放');
   document.title=t('LastBlip · Offline cases','LastBlip · 离线案例库');
   window.scrollTo(0,0);
 }
@@ -1961,8 +2607,24 @@ get('readerBook').onclick=()=>{
     get('replayHome').hidden=false;
     book.clear();
     render();
+    if (returnView) {
+      const {source,y,chart,index}=returnView;
+      const event=index===undefined?null:get(chart?'chart':'rows').querySelector('[data-event="'+index+'"]');
+      const target=event || (source?.isConnected && source!==document.body?source:get('readerBook'));
+      returnView=null;
+      window.scrollTo(0,y);
+      target.focus({preventScroll:true});
+    }
   }
 };
+document.addEventListener('keydown',event=>{
+  if (event.isComposing || event.altKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+  const search=event.ctrlKey && event.key.toLowerCase()==='k';
+  if (!search && (event.ctrlKey || event.key!=='/' || event.target.closest('input,textarea,select,[contenteditable]'))) return;
+  event.preventDefault();
+  if (get('caseHub').hidden) visitBook();
+  book.focusSearch();
+});
 get('lang').onclick=()=>{
   zh=!zh;
   render();
@@ -1971,10 +2633,33 @@ get('lang').onclick=()=>{
 get('read').onclick=()=>openCode(-1);
 get('relative').onclick=()=>{relative=!relative;render();};
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};
-get('input').oninput=()=>{pair=null;page=null;bad=false;example=-1;render();};
+get('input').oninput=()=>{
+  cancelRead();
+  pair=null;page=null;bad=get('input').value.length>2048;example=-1;
+  render();
+};
 get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};
 buttons.forEach((name,i)=>{get(name).onclick=()=>openCode(i);});
-openCode(0);
+function initialReplay() {
+  const metadata=document.querySelector('meta[name="lastblip-replay"]');
+  const code=metadata.content;
+  metadata.remove();
+  if (code==='') return openCode(0,false);
+  if (!exactReplay(code)) {
+    fileError='embedded';
+    render();
+    return;
+  }
+  get('embeddedNote').hidden=false;
+  get('replayHome').classList.add('preloaded');
+  const restore=()=>{
+    get('input').value=code;
+    openCode(-1,false);
+  };
+  get('restoreEmbedded').onclick=restore;
+  restore();
+}
+initialReplay();
 </script>
 </body>
 </html>

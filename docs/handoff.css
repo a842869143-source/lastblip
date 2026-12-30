@@ -1,0 +1,105 @@
+/* One compact event stepper and one file preview for both readers. */
+#eventNav,#saveReplay,#replayExport {
+  --ho-action:var(--blue,var(--accent));
+  --ho-bg:var(--panel,var(--canvas));
+  --ho-well:var(--paper,var(--rail))
+}
+.ho-icon { display:block; width:17px; height:17px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
+#eventNav,#saveReplay,#replaySettings,#replayModes,#exportGaps,#exportActions,#exportActions button,#closeExport {
+  display:flex; align-items:center
+}
+#eventNav { flex:none; gap:4px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums }
+#eventNav button,#closeExport {
+  padding:0; min-height:34px; width:34px; border:none; border-radius:8px;
+  display:grid; place-items:center; color:var(--ink); background:transparent
+}
+#eventNav button:hover,#closeExport:hover { background:var(--hover); color:var(--ho-action) }
+#eventNav button[aria-disabled=true] { color:var(--muted); opacity:.5; background:none; cursor:default }
+#count { min-width:33px; text-align:center; white-space:nowrap }
+#eventNotice,#eventKeys,.log-foot #tip {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap
+}
+#saveReplay { color:var(--ho-action); gap:7px; min-height:36px; font-size:14px }
+.log-foot:has(#saveReplay) { flex-wrap:wrap }
+.log-foot #link { margin-left:auto }
+#player.paired .log-foot #copyMD { margin-right:auto }
+#replayExport {
+  width:min(94vw,640px); max-width:94vw; max-height:94vh; max-height:94dvh; overflow:auto; overscroll-behavior:contain;
+  color:var(--ink); background:var(--ho-bg); border:1px solid var(--line); border-radius:18px;
+  padding:26px; box-shadow:0 24px 78px #05163354
+}
+#replayExport[open] { display:flex; flex-direction:column }
+#replayExport > :not(#filePreview) { flex-shrink:0 }
+#replayExport::backdrop { background:#061329b3 }
+#replayTitle { margin:0; padding-right:36px; font-size:21px; font-weight:660; line-height:1.35; letter-spacing:-.02em }
+#closeExport { position:absolute; top:20px; right:20px; --ho-action:var(--ink) }
+#closeExport svg { width:20px; height:20px }
+#exportScope { margin:9px 0 16px; color:var(--muted); font-size:14px; line-height:1.55; text-wrap:pretty }
+#replaySettings { justify-content:space-between; flex-wrap:wrap; gap:8px 14px; margin-bottom:12px }
+#replayModes { padding:3px; gap:2px; border-radius:9px; background:var(--ho-well); border:1px solid var(--line) }
+#replayModes button,#exportActions button {
+  justify-content:center; gap:7px; min-height:38px; padding:7px 14px; background:var(--ho-bg);
+  border:1px solid var(--line); color:var(--ink); border-radius:8px; font-size:14px; font-weight:600
+}
+#replayModes button { color:var(--muted); min-height:33px; background:none; padding:5px 11px; border:none; border-radius:6px; white-space:nowrap }
+#replayModes button:hover,#copyReplay:hover { background:var(--hover) }
+#replayModes button[aria-pressed=true] { color:var(--ho-action); background:var(--ho-bg); box-shadow:0 1px 4px #0b25522b }
+#exportGaps { cursor:pointer; min-height:34px; font-size:14px; font-weight:500; gap:8px }
+#exportTracks { display:flex; gap:6px 22px; align-items:center; flex-wrap:wrap; margin:-5px 0 9px }
+#exportTracks label { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; min-height:34px; cursor:pointer }
+#exportTracks label:has(:disabled) { cursor:default; color:var(--muted) }
+#exportGaps input,#exportTracks input { accent-color:var(--ho-action); width:17px; height:17px; margin:0; cursor:inherit }
+#filePreview {
+  margin:0; max-height:43vh; max-height:43dvh; min-height:76px; overflow:auto; overscroll-behavior:contain;
+  color:var(--ink); background:var(--ho-well); border:1px solid var(--line); border-radius:10px;
+  padding:16px 18px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text;
+  font:14px/1.6 "Cascadia Mono",Consolas,"Microsoft YaHei UI",monospace
+}
+#exportStatus { color:var(--muted); font-size:13px; min-height:1.5em; margin:7px 0; overflow-wrap:anywhere }
+#exportActions { gap:9px; justify-content:flex-end }
+#exportActions #downloadReplay { color:var(--panel,var(--on)); border-color:transparent; background:var(--ho-action) }
+#downloadReplay:hover { filter:brightness(.92) }
+#replayExport :focus-visible { outline:2px solid var(--ho-action);outline-offset:2px }
+@media (min-width:851px) and (max-width:980px), (max-width:390px) {
+  .log-foot #saveReplay,.log-foot #link,.log-foot #copyMD,#player.paired .log-foot #link { font-size:13px; gap:4px }
+  #player.paired .log-foot #saveReplay svg,#player.paired .log-foot #link svg { display:none }
+}
+@media (max-width:620px), (pointer:coarse) {
+  #eventNav button,#closeExport { min-height:40px; width:40px }
+  #exportActions button,#saveReplay { min-height:42px }
+  #replayModes button { min-height:37px }
+}
+@media (max-width:480px) {
+  #replayExport { padding:16px; border-radius:14px }
+  #replayTitle { font-size:19px }
+  #closeExport { top:9px; right:9px }
+  #filePreview { padding:12px; font-size:13px }
+  #replayModes { flex:1 0 auto }
+  #replayModes button { flex:auto; padding-inline:6px; font-size:13px }
+  #exportActions button { flex:auto; padding-inline:8px }
+  #exportTracks { display:grid; grid-template-columns:1fr 1fr; gap:1px 8px }
+  #replayExport:has(#exportTracks) #filePreview { max-height:34vh; max-height:34dvh }
+}
+/* Keep the action row visible. In a short window the text preview does
+   the scrolling, leaving the track controls and the save button in place. */
+@media (max-height:630px) {
+  #replayExport { padding:12px 14px }
+  #closeExport { top:5px;right:8px }
+  #replayTitle { font-size:18px }
+  #exportScope { font-size:13px; margin:5px 0 8px; line-height:1.45 }
+  #replaySettings { gap:3px 8px; margin-bottom:6px }
+  #replayModes button { min-height:32px; font-size:13px }
+  #exportTracks { margin:0 0 5px; gap:1px 14px }
+  #filePreview { min-height:68px; padding:10px 12px; font-size:13px; line-height:1.45 }
+  #exportStatus { margin:4px 0; font-size:12px }
+  #exportActions button { min-height:36px }
+}
+@media (max-height:440px) and (min-width:420px) {
+  #replayExport { padding:10px 14px }
+  #exportTracks { display:flex }
+}
+@media (forced-colors:active) {
+  #eventNav button[aria-disabled=true] { color:GrayText; opacity:1 }
+  #replayModes button[aria-pressed=true],#exportActions #downloadReplay { outline:2px solid Highlight }
+}

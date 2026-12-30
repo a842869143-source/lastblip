@@ -50,7 +50,7 @@
 #caseHub .bk-filter { min-height:34px;padding:0 9px; font-size:13px;color:var(--muted);justify-content:center }
 #caseHub .bk-filter[aria-pressed=true] { background:var(--bk-active);color:var(--bk-link) }
 .bk-list { display:grid; gap:2px; padding-top:10px; border-top:1px solid var(--line) }
-#caseHub .bk-item { display:grid; grid-template-columns:64px auto; gap:10px; padding:9px 10px; min-height:44px; font-weight:510; font-size:14.5px; line-height:1.45 }
+#caseHub .bk-item { display:grid; grid-template-columns:64px auto; gap:10px; padding:9px 10px; min-height:44px; font-weight:520; font-size:14.5px; line-height:1.45 }
 #caseHub .bk-id,.bk-ms,.bk-gaps,.bk-plot,.bk-tick { font-family:"Cascadia Mono",Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums }
 #caseHub .bk-id { display:flex; align-items:center;gap:9px;color:var(--tint);font-size:13px; font-weight:600 }
 #caseHub .bk-item[aria-current] { color:var(--bk-link);background:var(--bk-active);font-weight:670 }
@@ -93,7 +93,7 @@
   padding:7px 8px; min-height:35px; font-weight:450; font-size:13px; color:#ecf2ff; border-radius:6px;
 }
 #caseHub .bk-event:hover { background:#253d5f }
-#caseHub .bk-event[aria-pressed=true] { background:#304969;box-shadow:inset 3px 0 var(--tint) }
+#caseHub .bk-event[aria-pressed=true] { background:#304969;outline:1px solid var(--tint);outline-offset:-1px }
 #caseHub .bk-event svg { width:15px;height:15px }
 .bk-ms { color:#c1d2e9; font-size:12.5px; white-space:nowrap; text-align:right; margin-right:4px }
 .bk-field { color:var(--tint); justify-content:start; gap:6px }
@@ -111,7 +111,7 @@
 }
 #caseHub .bk-response svg,#caseHub .bk-source svg { width:16px;height:16px }
 #caseHub .bk-response[aria-pressed=true] { color:var(--bk-link);border-color:var(--bk-link);background:var(--bk-active) }
-.bk-answer { margin:14px 0 0; padding:13px 16px; background:var(--bk-bg); border-left:3px solid var(--bk-link); border-radius:0 8px 8px 0 }
+.bk-answer { margin:14px 0 0; padding:13px 16px; background:var(--bk-bg); border:1px solid var(--line); border-radius:9px }
 .bk-next { display:block; color:var(--bk-link); margin-bottom:3px; font-size:14px }
 .bk-actions { justify-content:start;flex-wrap:wrap;margin:23px 0 10px }
 #caseHub .bk-link { background:#214fcf;color:white;border-color:#214fcf }
@@ -128,9 +128,9 @@
 #readerTip:hover { text-decoration:underline }
 #readerBook { color:var(--accent);border-color:transparent }
 @media(prefers-color-scheme:dark) {
-  :root:not([data-theme]) #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+  :root:not([data-theme]):not([data-mode]) #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
 }
-:root[data-theme=dark] #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
+:root[data-theme=dark] #caseHub,:root[data-mode=dark] #caseHub { --bk-f:#92baff;--bk-s:#65dfc5;--bk-o:#ccafff;--bk-u:#ffc186 }
 @media(max-width:1130px) {
   #caseHub .bk-event { grid-template-columns:68px 70px 1fr; font-size:12.5px; gap:3px }
   .bk-events { grid-template-columns:1fr }
@@ -146,7 +146,14 @@
   .bk-nav:not(.is-open) { display:none }
   .bk-list { max-height:44vh;overflow:auto;padding:5px }
   .bk-intro { font-size:14px }
-  .bk-tools { padding-top:0 }
+  .bk-tools { position:absolute; width:1px;height:1px; padding:0; clip-path:inset(50%);overflow:hidden }
+  .bk-total { font-variant-numeric:tabular-nums; font-weight:550 }
+  #caseHub .bk-query { font-size:16px }
+  #caseHub .bk-nav.is-open .bk-list { max-height:min(52vh,552px);max-height:min(52svh,552px) }
+  #caseHub .bk-toggle { margin-bottom:10px }
+  #caseHub .bk-filter { min-height:38px }
+  .bk-filters { margin-block:6px }
+  .bk-head .bk-intro { display:none }
 }
 @media(max-width:620px) {
   #caseHub .bk-name { font-size:clamp(20px,5.6vw,26px);gap:9px }
@@ -194,6 +201,8 @@
 #caseHub .bk-card-actions .bk-response { margin-left:auto }
 @media(max-width:540px){
   .bk-dialog { padding:14px }
+  #caseHub .bk-toggle { min-height:43px }
+  #caseHub .bk-head { margin-bottom:9px }
   #caseHub .bk-card-actions button { font-size:13px; padding-inline:9px; gap:5px }
 }
 @media(max-width:410px){

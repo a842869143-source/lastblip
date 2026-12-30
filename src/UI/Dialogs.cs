@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -83,12 +84,21 @@ namespace LastBlip
         internal Border ShareView(Slice slice)
         {
             var page = new StackPanel {Width=ShareCard.Width+2};
+            var original = slice;
+            int mask = ReplayFiles.All;
+            bool allowGaps = true;
+            var toolbar=new DockPanel {Margin=new Thickness(0,0,0,10)};
+            var scope=new TextBlock {Foreground=Colors.Ink,FontWeight=FontWeights.SemiBold,FontSize=16,
+                VerticalAlignment=VerticalAlignment.Center};
             var preview = new Border {BorderBrush=Colors.Line,BorderThickness=new Thickness(1)};
             var toggle = new Button { Padding=new Thickness(10,5,10,5), Foreground=Colors.Accent,
-                HorizontalAlignment=HorizontalAlignment.Left, Margin=new Thickness(0,0,0,8) };
+                HorizontalAlignment=HorizontalAlignment.Left };
             bool textMode=false;
             Action updatePreview=delegate
             {
+                scope.Text=T("Sharing " + slice.View.Events.Length + " of " + original.View.Events.Length + " events",
+                    "分享 " + slice.View.Events.Length + " / " + original.View.Events.Length + " 条事件");
+                AutomationProperties.SetName(scope,scope.Text);
                 Icons.Label(toggle,textMode ? T("Show image preview","预览图片") : T("Preview copied text","预览复制的文字"),
                     textMode ? "photo" : "document",16);
                 if (textMode)
@@ -101,38 +111,74 @@ namespace LastBlip
                 }
                 else preview.Child=ShareCard.Compose(slice,w,true);
             };
-            page.Children.Add(toggle);
+            DockPanel.SetDock(toggle,Dock.Right);
+            toolbar.Children.Add(toggle);
+            toolbar.Children.Add(scope);
+            page.Children.Add(toolbar);
             updatePreview();
             var scroller = new ScrollViewer {Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
-                MaxHeight=Math.Max(260,SystemParameters.WorkArea.Height-340),Focusable=false};
+                MaxHeight=Math.Max(224,SystemParameters.WorkArea.Height-375),Focusable=false};
             // Keep the complete preview at a readable size with the actions in reach.
             if (ShareCard.Height(slice,w)+2>scroller.MaxHeight)
                 page.Width+=SystemParameters.VerticalScrollBarWidth;
             preview.HorizontalAlignment=HorizontalAlignment.Left;
             page.Children.Add(scroller);
             toggle.Click+=delegate { textMode=!textMode; updatePreview(); scroller.ScrollToHome(); };
-            string explanation=T("Up to 9 events within ±2 s. Copied text includes the code. Nothing is sent automatically.",
-                "仅分享前后各 2 秒内的最多 9 条事件。文字包含回放码，不会自动发送。");
+            string explanation=T("Save an offline HTML replay, a Markdown report or a plain-text code. Check the tracks first.",
+                "可另存为离线 HTML、Markdown 报告或纯码。请先核对预览，文件不会自动发送。");
             var status=Note(explanation);
+            Action restriction=delegate {
+                slice=ReplayFiles.Restrict(original,mask,allowGaps);
+                updatePreview();
+                scroller.ScrollToHome();
+                status.Text=slice.View.Events.Length!=original.View.Events.Length ?
+                    T("Partial excerpt. Only checked tracks are included. Aliases were reassigned.",
+                      "已按勾选轨道生成节选并重新编号，未选轨道不会写入。") :
+                    !allowGaps ? T("Just this clip. No capture gaps are included.","仅分享这一段，不含各次捕获间隔。") : explanation;
+                status.Foreground=Colors.Muted;
+            };
+            var options=new WrapPanel {Margin=new Thickness(0,9,0,0),Orientation=Orientation.Horizontal};
             if (slice.Rhythm!=null)
             {
-                var original=slice;
-                var include=new CheckBox {Content=T("Include gaps between captures (LB2)","附上各次捕获之间的间隔（LB2）"),
-                    IsChecked=true,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(0,15,0,3)};
+                var include=new CheckBox {Content=T("Capture gaps","捕获间隔"),
+                    IsChecked=true,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(0,5,18,5),
+                    ToolTip=T("Include time between captures (LB2)","附上各次捕获之间的间隔（LB2）")};
                 RoutedEventHandler change=delegate
                 {
-                    slice=include.IsChecked==true ? original : original.WithSpacing(null);
-                    updatePreview();
-                    scroller.ScrollToHome();
-                    status.Text=slice.Rhythm==null ? T("Single clip only. This LB1 code works with LastBlip v0.1.",
-                        "仅保留选中的片段。此 LB1 回放码可用于 LastBlip v0.1。") : explanation;
-                    status.Foreground=Colors.Muted;
+                    allowGaps=include.IsChecked==true;
+                    restriction();
                 };
                 include.Checked+=change;
                 include.Unchecked+=change;
-                page.Children.Add(include);
+                options.Children.Add(include);
             }
+            if (original.View.Events.Any(e=>e.Lane!=original.Center.Lane))
+            {
+                foreach (Track lane in Enum.GetValues(typeof(Track)))
+                {
+                    int flag=1<<(int)lane;
+                    int count=original.View.Events.Count(e=>e.Lane==lane);
+                    if (count==0) continue;
+                    var label=w.Lane(lane)+"  "+count;
+                    bool anchor=lane==original.Center.Lane;
+                    var box=new CheckBox {Content=label,IsChecked=true,IsEnabled=!anchor,
+                        Foreground=Colors.Lanes[(int)lane],Margin=new Thickness(0,5,18,5)};
+                    AutomationProperties.SetName(box,w.Lane(lane));
+                    box.ToolTip=anchor ? T("The selected event stays in the replay.","保留所选事件所在轨道。") :
+                        T("Include this track in all exports.","在所有分享格式中保留这条轨道。");
+                    ToolTipService.SetShowOnDisabled(box,true);
+                    RoutedEventHandler changed=delegate {
+                        if (anchor) return;
+                        if (box.IsChecked==true) mask |= flag; else mask &= ~flag;
+                        restriction();
+                    };
+                    box.Checked+=changed;
+                    box.Unchecked+=changed;
+                    options.Children.Add(box);
+                }
+            }
+            if (options.Children.Count>0) page.Children.Add(options);
             page.Children.Add(status);
             var actions=Actions();
             page.Children.Add(actions);
@@ -145,7 +191,8 @@ namespace LastBlip
                     status.Foreground=Colors.Lanes[3];
                 }
             };
-            actions.Children.Add(ButtonFor(T("Copy text","复制文字"),"document",true,() =>
+            actions.Children.Add(ReplayButton(page,status,()=>new ReplayFiles(slice)));
+            actions.Children.Add(ButtonFor(T("Copy text","复制文字"),"document",false,() =>
                 perform(() => Clipboard.SetText(w.Summary(slice)),T("Summary and code copied.","已复制摘要和回放码。"))));
             actions.Children.Add(ButtonFor(T("Copy code","复制回放码"),"copy",false,() =>
                 perform(() => Clipboard.SetText(slice.Code),T("Code copied.","已复制回放码。"))));
@@ -159,25 +206,31 @@ namespace LastBlip
                     perform(() => File.WriteAllBytes(save.FileName,Art.Encode(ShareCard.ImageOf(slice,w))),
                         T("PNG saved.","已保存 PNG。"));
             }));
+            foreach(Button b in actions.Children)
+            {
+                b.Padding=new Thickness(9,9,9,9);
+                b.Margin=new Thickness(0,0,6,0);
+            }
             return Body(page,true);
         }
 
-        public Slice Read()
+        public Slice Read(bool invalidFile=false)
         {
             Slice result=null;
             ClipPair pair=null;
-            var view=ReaderView(s=>result=s,p=>pair=p);
+            var view=ReaderView(s=>result=s,p=>pair=p,invalidFile);
             Present(T("Read a replay code","读取回放码"),view);
             if (pair!=null) Compare(new PairSelection(pair));
             return result;
         }
-        internal Border ReaderView(Action<Slice> open,Action<ClipPair> compare=null)
+        internal Border ReaderView(Action<Slice> open,Action<ClipPair> compare=null,bool invalidFile=false)
         {
             var page=new StackPanel {Width=482};
-            page.Children.Add(Heading(T("Paste a replay code","粘贴回放码"),"code"));
-            page.Children.Add(Note(T("Paste a code or report. To compare older LB1 or LB2 codes with the same trigger, paste one per line.",
-                "粘贴回放码或完整报告。也可分两行粘贴同类触发的 LB1 或 LB2 旧码，直接对照。")));
-            var input=new TextBox {Height=110,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MaxLength=2048,
+            var header=Heading(T("Open a replay","读取回放码"),"code");
+            page.Children.Add(header);
+            page.Children.Add(Note(T("Paste a report or drop a .md or .txt file here. To compare two clips with the same trigger, drop both files or paste one code per line.",
+                "粘贴回放码或拖入 .md、.txt 报告。要对照同一触发类型的两段记录，可拖入两份文件，或每行粘贴一条回放码。")));
+            var input=new TextBox {Height=110,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MaxLength=ReplayFiles.MaxChars,IsUndoEnabled=false,
                 Padding=new Thickness(10),BorderThickness=new Thickness(0),Background=Brushes.Transparent,
                 FontFamily=new FontFamily("Consolas, Microsoft YaHei UI"),FontSize=14,CaretBrush=Colors.Accent,
                 VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Foreground=Colors.Ink};
@@ -190,20 +243,20 @@ namespace LastBlip
                 "数据由分享者提供，无法验证其真实性。");
             var note=Note(warning);
             page.Children.Add(note);
+            if (invalidFile)
+            {
+                note.Foreground=Colors.Lanes[3];
+                note.Text=T("Cannot open that file. Choose a .txt or .md report, or paste the last code line.",
+                    "无法打开此文件。请选择 .txt 或 .md 报告，或粘贴末行回放码。");
+            }
             input.TextChanged+=delegate { note.Text=warning; note.Foreground=Colors.Muted; };
+            FilePicker(page,input,note,header);
             Action submit=delegate
             {
-                Slice result;
-                ClipPair pair;
-                if (compare!=null && ClipPair.TryPaste(input.Text,out pair))
+                ReplayFiles replay;
+                if (ReplayFiles.Parse(input.Text,out replay) && (replay.Single!=null || compare!=null))
                 {
-                    compare(pair);
-                    var dialog=Window.GetWindow(page);
-                    if (dialog!=null) dialog.Close();
-                }
-                else if (!ClipPair.LooksLikeTwo(input.Text) && Slice.TryPaste(input.Text,out result))
-                {
-                    open(result);
+                    if (replay.Single!=null) open(replay.Single); else compare(replay.Pair);
                     var dialog=Window.GetWindow(page);
                     if (dialog!=null) dialog.Close();
                 }
@@ -257,6 +310,8 @@ namespace LastBlip
                 "提前启动，收至系统托盘。按 Ctrl + Shift + F8 静默固定最近最多 60 秒，再按一次会替换。若快捷键被占用，可用托盘右键菜单。点托盘图标查看。关闭窗口即退出。")));
             text.Children.Add(Note(T("Select a mark or event to pin it. Zoom to ±2 s for the fine timing. The shaded bands connect matching foreground changes. Return to live to release the pin.",
                 "点选标记或记录即可固定片段，切到「前后 2 秒」可看清时间差。焦点轨道的色带连接相邻且匹配的切换。返回实时会释放固定片段。")));
+            text.Children.Add(Note(T("Press Ctrl+K or Ctrl+Shift+P to find actions and cases. Search for a symptom or case number, then press Enter.",
+                "按 Ctrl+K 或 Ctrl+Shift+P 查找操作和案例。输入现象或案例编号，按 Enter 打开。")));
             text.Children.Add(Note(T("Ctrl+F searches the current view for an app, device, event or alias. Enter and Shift+Enter move through matches. In live view Enter first pins the minute. Esc clears. The query is never shared. A shared clip can include nearby events hidden by the search.",
                 "按 Ctrl+F 搜索当前视图中的应用、设备、事件或代号。Enter 和 Shift+Enter 切换结果。实时状态下首次按 Enter 固定这一分钟。Esc 清除。搜索词不会被分享，附近被筛掉的事件仍可能出现在分享片段中。")));
             text.Children.Add(Note(T("Summary uses local rules on the selected event. Evidence includes nearby tracks, even when filtered. Sharing recalculates the summary from the masked clip alone. Check Preview copied text first.",
@@ -273,6 +328,13 @@ namespace LastBlip
                 "点「两段对照」，选中的片段就是 B。「推荐 A」优先找出这条轨道上结果不同的片段。可以换一段、交换 A 和 B 或预览 Markdown。LB3 码包含两段的所有轨道，不带捕获间隔，代号在每段里单独编号。")));
             text.Children.Add(Note(T("Use Read code for a shared report. Two LB1 or LB2 codes on separate lines can be paired if the triggers match. Compare the timing and read the events before drawing conclusions.",
                 "在「读取回放码」粘贴收到的报告。两条触发类型相同的 LB1 或 LB2 旧码也能分两行粘贴。核对两段的相对时间和事件，再判断接下来要查什么。")));
+            text.Children.Add(Note(T("In the group overview, compare all four tracks across up to eight clips. A question mark means there was too little evidence to tell. The group table omits names, capture gaps and codes.",
+                "「整组对照」展示最多八段的四条轨道。问号表示片段不全，无法判断该轨道是否还有变化。整组表格不含名称、捕获间隔或回放码。")));
+            text.Children.Add(Note(T("Save or open a report","保存和打开报告"),true));
+            text.Children.Add(Note(T("In a single-clip preview, uncheck tracks to leave them out of every format. A partial mark stays on the excerpt. The selected event stays included.",
+                "单段预览里可取消勾选轨道。所有分享格式会同步删减并标记为节选。所选事件所在轨道始终保留。")));
+            text.Children.Add(Note(T("Save replay creates an offline HTML file, Markdown report or plain-text code. Open trusted HTML in a browser. For a report from an unknown sender, ask for a .txt or .md file and drop it into Read code.",
+                "「保存回放」可导出离线 HTML、Markdown 报告或纯码。可信的 HTML 用浏览器打开。来源不明时，请对方提供 .txt 或 .md 文件，拖进「读取回放码」。")));
             text.Children.Add(Note(T("Read the four tracks","如何读懂四条轨道"),true));
             text.Children.Add(Note(T("Focus records foreground process changes. It cannot tell a manual switch from focus theft. Sound measures playback levels on the default multimedia output. Quiet or brief sounds and other outputs may be missed. A reading cannot prove audibility.",
                 "焦点表示前台进程变化，不能判断是否人为。声音来自默认多媒体输出的播放电平，可能漏掉短促、微弱或走其他输出的声音。读到电平不等于实际听到。")));

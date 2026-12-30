@@ -146,6 +146,8 @@ namespace LastBlip
             Text("ScopeNote").Text = "";
             Text("ScopeNote").ToolTip = null;
             Text("ClipInfo").ToolTip = null;
+            Text("Pattern").ToolTip = null;
+            Visible("GroupOverview",false);
             revision = -1;
             Get<StackPanel>("GroupList").Children.Clear();
             Get<UniformGrid>("Steps").Children.Clear();
@@ -190,8 +192,8 @@ namespace LastBlip
             Text("Limits").Text = T("Up to 12 groups of 8 clips. Clips expire one hour after watching stops. Clear, pause or quit to forget them earlier.",
                 "最多 12 组，每组保留最近 8 段。停止观察 1 小时后自动清除。可提前清空、暂停或退出。");
             Text("ShareTitle").Text = T("You choose what to share", "由你选择分享内容");
-            Text("ShareDetails").Text = T("Preview one clip with names replaced. You can include the gaps between captures. Nothing is uploaded.",
-                "预览一段已替换名称的片段。可以附上每次捕获的间隔。不会自动上传。");
+            Text("ShareDetails").Text = T("Preview one clip, compare two or copy the whole group as a table. Names stay on this PC. Nothing is uploaded.",
+                "可预览单段、对照两段或复制整组表格。名称留在本机，不会自动上传。");
         }
 
         public void Show(Words words, Watch source, bool preview, bool enabled, long now)
@@ -327,6 +329,11 @@ namespace LastBlip
         {
             var spacing=group.Intervals(clip);
             Text("Pattern").Text=w.Pattern(spacing);
+            Text("Pattern").ToolTip=Text("Pattern").Text;
+            Visible("GroupOverview",CanOpenOverview);
+            Icons.Label(B("GroupOverview"),T("Group overview","整组对照"),"all",16);
+            B("GroupOverview").ToolTip=T("Compare all four tracks across the retained clips. Preview or copy a Markdown table.",
+                "一起查看各段的四条轨道，可预览或复制整组 Markdown 表格。");
             Text("Gaps").Text=spacing==null ? T("Waiting for a second capture","再次捕获后显示间隔") :
                 T("Gaps in minutes and seconds","间隔（分:秒）");
             var steps=Get<UniformGrid>("Steps");

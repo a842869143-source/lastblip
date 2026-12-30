@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -114,10 +115,12 @@ namespace LastBlip
         }
         private static BitmapSource RenderDialog(Border dialog)
         {
+            dialog.ClearValue(FrameworkElement.WidthProperty);
+            dialog.ClearValue(FrameworkElement.HeightProperty);
             dialog.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
             return Art.Render(dialog,(int)Math.Ceiling(dialog.DesiredSize.Width),(int)Math.Ceiling(dialog.DesiredSize.Height),2);
         }
-        private static Point Target(Border host,Button button,BitmapSource image)
+        private static Point Target(Border host,FrameworkElement button,BitmapSource image)
         {
             Rect rect=DialogBounds(image);
             var p=button.TranslatePoint(new Point(button.ActualWidth*.5,button.ActualHeight*.5),host);
@@ -136,33 +139,38 @@ namespace LastBlip
                 w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,Demo.Patterns(Triggers.Focus),false);
             var window=Screen(app);
             var overview=Scene(window,night);
-            var open=Location(app.Root,app.B("BookButton"));
             var dialogs=new Dialogs(null,app,w);
-            var file=Casebook.All[0];
-            var book=dialogs.BookView(file,s=>{},p=>{});
-            var first=RenderDialog(book);
-            var example=Scene(window,night,first);
-            var missing=Checks.FindButton(book,CaseFile.Answer(w,2));
-            var response=Target(book,missing,first);
-            missing.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            var answer=RenderDialog(book);
-            var selected=Scene(window,night,answer);
-            var image=Target(book,Checks.FindButton(book,w.T("Case image","排查卡")),answer);
-            var summary=Scene(window,night,RenderDialog(dialogs.CardPreview(file,2)));
-            var points=new [] {new Point(Width*.6,Height*.45),open,response,image};
-            var cuts=new [] {20,53,94};
-            var scenes=new [] {overview,example,selected,summary};
+            var share=dialogs.ShareView(Slice.Create(demo,demo.Suggest(null),true));
+            var scenes=new BitmapSource[5];
+            scenes[0]=overview;
+            var points=new Point[6];
+            points[0]=new Point(Width*.6,Height*.45);
+            points[1]=Location(app.Root,app.B("Share"));
+            // Show the real preview shrinking from five events to two.
+            // The final pointer stops on Save without opening a file dialog.
+            var cuts=new [] {20,46,66,86,120};
+            for (int index=1;index<=4;++index)
+            {
+                var picture=RenderDialog(share);
+                scenes[index]=Scene(window,night,picture);
+                if (index<4)
+                {
+                    var box=Checks.Descend<CheckBox>(share).First(b=>b.IsEnabled && b.IsChecked==true);
+                    points[index+1]=Target(share,box,picture);
+                    box.IsChecked=false;
+                }
+                else points[5]=Target(share,Checks.FindButton(share,w.T("Save replay…","保存回放…")),picture);
+            }
             string name=lang+(night ? "-night" : "");
             for (int frame=0;frame<144;++frame)
             {
                 int step=Array.FindIndex(cuts,n=>n>frame);
-                if (step<0) step=cuts.Length;
+                if (step<0) step=cuts.Length-1;
                 var dv=new DrawingVisual();
                 using (var dc=dv.RenderOpen())
                 {
                     dc.DrawImage(scenes[step],new Rect(0,0,Width,Height));
-                    if (step<cuts.Length)
-                        Pointer(dc,Move(points[step],points[step+1],frame,cuts[step]),
+                    Pointer(dc,Move(points[step],points[step+1],frame,cuts[step]),
                             step==0 ? -1 : frame-cuts[step-1]);
                 }
                 var bmp=new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);

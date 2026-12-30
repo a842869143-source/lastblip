@@ -8,20 +8,39 @@
 </p>
 
 <p align="center">
-  <strong>What just interrupted you?</strong><br>
-  Pin the last minute on Windows. Find the interruption, check a similar case and send the next step.
+  <strong>What interrupted your game?</strong><br>
+  Pin the last minute of Windows activity. Compare focus, audio and USB changes. Share a filtered replay.
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#en/cases"><img src="https://a842869143-source.github.io/lastblip/images/try-cases-en.svg" alt="Explore 12 Windows cases in your browser" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group"><img src="https://a842869143-source.github.io/lastblip/images/try-group-en.svg" alt="Try the interactive four-clip example" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-en.svg" alt="Download LastBlip for Windows x64, portable ZIP" width="192"></a>
 </p>
 
 <p align="center">
   <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
-  <a href="docs/cases.md">Case index</a> &nbsp;·&nbsp;
+  <a href="https://a842869143-source.github.io/lastblip/#en/cases">12 cases</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">Offline reader</a> &nbsp;·&nbsp;
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">Releases</a>
 </p>
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group">
+    <picture>
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/align-mobile-en.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/align-en.svg" width="100%" alt="Output switched 720 and 280 ms before focus returned, 460 ms after it returned, and once no switch was seen. Open this example.">
+    </picture>
+  </a>
+</p>
+
+**Try it in your browser.** Open the [four fictional clips](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group) and select **+460 ms**. The output switched after focus returned in clip 3. In clips 1 and 2, the order was reversed. [Compare clips 3 and 4](https://a842869143-source.github.io/lastblip/#en/repeat/460/4/pair/3/output/a) to see why a single incident can be misleading. No download or device access needed.
+
+**Looking for a symptom?** On Windows, press <kbd>Ctrl</kbd> + <kbd>K</kbd> to [find an action or case](docs/images/quick-cases-en.png). Search for “chime” or “USB”, then use ↑ ↓ and Enter. From a summary, open the suggested case with one click. In the browser, press <kbd>/</kbd> to search the casebook.
+
+A different symptom? Try [a mystery chime](https://a842869143-source.github.io/lastblip/#en/cases/mystery-chime), [headphones switching to speakers](https://a842869143-source.github.io/lastblip/#en/cases/headset-speakers) or [several USB devices dropping together](https://a842869143-source.github.io/lastblip/#en/cases/hub-burst). [Browse all 12](https://a842869143-source.github.io/lastblip/#en/cases) in English or Chinese. Every replay in the casebook is fictional.
+
+<details>
+<summary><strong>The game stayed minimized. Which case should I use?</strong></summary>
 
 <p align="center">
   <a href="https://a842869143-source.github.io/lastblip/#en/cases/game-flash">
@@ -34,9 +53,9 @@
 
 **Did the game come right back?** Open [F01](https://a842869143-source.github.io/lastblip/#en/cases/game-flash) and choose **Not captured**. The default watch expects a return within two seconds. If you had to click the taskbar to get back, [F03](https://a842869143-source.github.io/lastblip/#en/cases/game-stays-out) shows how to catch the departure itself.
 
-A different symptom? Try [a mystery chime](https://a842869143-source.github.io/lastblip/#en/cases/mystery-chime), [headphones switching to speakers](https://a842869143-source.github.io/lastblip/#en/cases/headset-speakers) or [several USB devices dropping together](https://a842869143-source.github.io/lastblip/#en/cases/hub-burst). [Browse all 12](https://a842869143-source.github.io/lastblip/#en/cases) in English or Chinese. Every replay in the casebook is fictional.
-
 **Helping someone else?** Copy the case link or send a [QR image](docs/images/case-card-en.png). The checklist and image include the answer you chose. The link and QR open only the public example. Your device events stay out of all three. The same cases work [on Windows](docs/images/book-en.png) and in the [offline HTML reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html).
+
+</details>
 
 ## Catch the next one
 
@@ -46,16 +65,28 @@ LastBlip runs locally on Windows 10 and 11 x64. It doesn't record your screen, a
 2. **When it happens**, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>. LastBlip pins the last minute without opening a window. Pressing again replaces that pin.
 3. **When you're ready**, open the tray icon. Use <kbd>Ctrl</kbd> + <kbd>F</kbd> to [find an app or device](docs/images/search-en.png), press <kbd>Enter</kbd> for the next match and switch to [**±2 s**](docs/images/zoom-en.png) to see nearby events.
 
+## Send just the focus change
+
+Choose **Share safely**. Uncheck Sound, Output and USB to **reduce five events to two**. The selected track stays. LastBlip assigns fresh aliases, recalculates the summary and marks the excerpt as partial. Check **Preview copied text**. Searching or filtering the timeline only changes what you see.
+
 <p align="center">
   <picture>
-    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-en.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/book-night-en.png?v=070">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/book-en.png?v=070">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=070">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=070" width="100%" alt="Windows demo. Open the casebook, choose Not captured and preview a QR image.">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/share-mobile-en.svg">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/handoff-night-en.png?v=080">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/handoff-en.png?v=080">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-en.gif?v=080">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=080" width="100%" alt="LastBlip on Windows. Review five events, keep the focus track and save a two-event replay.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.7.0 &nbsp;·&nbsp; <a href="docs/images/book-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/book-night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub>Windows v0.8.0 &nbsp;·&nbsp; <a href="docs/images/handoff-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/handoff-night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+
+| Goal | Choose **Save replay** on Windows | How to open it |
+| --- | --- | --- |
+| Send a replay someone can click through | Interactive HTML | Open a trusted file in a browser, even offline. The code stays in the file. |
+| Attach a readable bug report | Markdown | Read the text or drop the .md into the reader to inspect the events. |
+| Exchange a single code | Plain text | Drop the .txt into **Read code** or the [offline reader](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html). Drop two single clips with the same trigger to compare them. |
+
+**Just reading a report?** Ask for .txt or .md from unfamiliar senders and use your own reader. Drop a file onto LastBlip.exe or launch <code>LastBlip.exe --reader</code> to start with sensors off. Other running windows keep their current state. The public demo only uses fictional data. Both browser views can save .md and .txt.
 
 ## Pick a symptom before it happens
 
@@ -69,6 +100,8 @@ Open [**Repeats**](docs/images/watch-en.png), or choose **View preset** in a sum
 | [Headset cuts out](https://a842869143-source.github.io/lastblip/#en/usb/360) | Default output changes or USB disconnects | Compare the app’s own output with the Windows default. |
 
 On the [headset example](https://a842869143-source.github.io/lastblip/#en/usb), **USB drops** matches one event. [**Headset cuts out**](docs/images/preset-headset-en.png) also matches the output change **360 ms later**. Use **Copy preset link** under the player to share the example and your trigger choices. The page uses fictional events only.
+
+After **two to eight** captures of the same trigger, open [Group overview](docs/images/group-en.png). Select a time to inspect the event. Copy a Markdown table for all four tracks without replay codes, names or capture gaps. A dash means no extra event was seen. A question mark means the clip was incomplete and there was no match.
 
 ## Share a pair for a second opinion
 
@@ -113,6 +146,21 @@ The fourth switch lasted **420 ms**. The gaps between captures were **10:00**, *
 </details>
 
 <details>
+<summary><strong>Keyboard shortcuts and screenshots</strong></summary>
+
+| Task | Controls | Windows preview |
+| --- | --- | --- |
+| Pin the last minute | Ctrl + Shift + F8 while observing | [Light](docs/images/demo-en.png) · [Dark](docs/images/night-en.png) |
+| Find a command | Ctrl + K or Ctrl + Shift + P | [Light](docs/images/quick-en.png) · [Dark](docs/images/quick-night-en.png) |
+| Find a case | Type a symptom in Quick actions. Move with ↑ ↓ and open with Enter. In a browser, press / | [Light](docs/images/quick-cases-en.png) · [Dark](docs/images/quick-cases-night-en.png) |
+| Find an event | Ctrl + F, then Enter or Shift + Enter | [Search results](docs/images/search-en.png) |
+| Inspect several clips | In Group overview, move with the arrows and press Enter | [Light](docs/images/group-en.png) · [Dark](docs/images/group-night-en.png) |
+| Share fewer events | Uncheck tracks in the single-clip preview | [Light](docs/images/reduced-en.png) · [Dark](docs/images/reduced-night-en.png) |
+| Open two reports | In Read code, drop two reports and press Ctrl + Enter | [Pair import](docs/images/read-pair-en.png) |
+
+</details>
+
+<details>
 <summary><strong>Reading the timeline and switching themes</strong></summary>
 
 Search apps, devices, tracks or replay aliases with <kbd>Ctrl</kbd> + <kbd>F</kbd>. The first <kbd>Enter</kbd> in live view pins the minute. Then use <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>Enter</kbd> to step between matches. <kbd>Esc</kbd> clears the search. Your query stays private. Nearby events hidden by filters can still appear in the share preview.
@@ -148,9 +196,10 @@ Build with Windows PowerShell. No NuGet restore is needed. Use `--demo` to explo
 .\build.ps1 -Render -Package
 .\build\LastBlip.exe --demo --en
 node tests/reader.cjs
+node tests/handoff.cjs
 ```
 
-The optional Node.js check compares the browser reader against Windows exports. [Build and test guide](CONTRIBUTING.md)
+The optional Node.js checks compare the browser reader with Windows exports. [Build and test guide](CONTRIBUTING.md)
 
 </details>
 

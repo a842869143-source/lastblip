@@ -6,7 +6,7 @@ const page = 'web/LastBlip-Replay.html';
 const read = file => fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const original = read(page);
 let html = original;
-for (const file of ['brief.js','pair.js','pair.css','guide-data.js','case-card.js','casebook.js','casebook.css']) {
+for (const file of ['brief.js','pair.js','pair.css','handoff.js','handoff.css','guide-data.js','case-card.js','casebook.js','casebook.css']) {
     const start = '/* BEGIN docs/'+file+' */';
     const end = '/* END docs/'+file+' */';
     const begin = html.indexOf(start);

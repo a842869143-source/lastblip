@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -11,6 +12,39 @@ namespace LastBlip
         private Track? associated;
         private Comparison comparison;
         private bool individual;
+
+        public bool CanOpenOverview
+        {
+            get { return group!=null && watch!=null && watch.Groups.Contains(group) &&
+                group.Count>=2 && group.Clips.Contains(clip); }
+        }
+
+        public void OpenOverview(Dialogs dialogs)
+        {
+            if (!CanOpenOverview) return;
+            var snapshot = new GroupSummary(group,demo,watch.Limited);
+            // Remember identity, not a shifting row number. Weak handles do not
+            // keep expired names, times or recordings alive inside a modal view.
+            var clips = group.Clips.Select(c=>new WeakReference(c)).ToArray();
+            bool jumped=false;
+            dialogs.GroupOverview(snapshot,group.Clips.IndexOf(clip),associated ?? snapshot.Primary,
+                (row,lane) => jumped=InspectClip(clips[row].Target as Clip,lane));
+            if (jumped && CanOpenOverview && comparison!=null)
+            {
+                var rows=Get<StackPanel>("CompareRows").Children;
+                int index=group.Clips.IndexOf(clip);
+                if (index<rows.Count) rows[index].Focus();
+            }
+        }
+
+        internal bool InspectClip(Clip selected,Track lane)
+        {
+            if (!CanOpenOverview || (uint)lane>=4 || !group.Clips.Contains(selected)) return false;
+            clip=selected;
+            associated=lane;
+            ShowIndividual(false);
+            return true;
+        }
 
         private void BindComparison()
         {

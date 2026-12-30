@@ -2,11 +2,15 @@
 
 ## Scope and time
 
-The desktop app starts observing when opened normally. Launch with `--demo` for a fictional timeline with all sensors off. Opening a demo or a received code from a running session leaves the live buffer running in the background. The toolbar indicates that state. **Pause & clear** tears down observation and discards the local pin, preview and live records.
+The desktop app starts observing when opened normally. Launch with `--demo` for a fictional timeline with all sensors off. Launch with `--reader` or drop a text report on the EXE for a separate reader with sensors off. Opening a demo or a received code from a running session leaves the live buffer running in the background. The toolbar indicates that state. **Pause & clear** tears down observation and discards the local pin, preview and live records.
 
 The live view holds at most 512 changes over 60 seconds, plus one intentionally pinned snapshot. All tracks use [system uptime](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-gettickcount64). A button or hotkey pin captures events delivered so far. Selecting a live row pins the view as displayed. The main display refreshes about every third of a second. Delayed events and changes after the pin can be absent. Re-pin to include later observations.
 
 The ±2 s window is a limit on which observed rows are included. It does not guarantee two full seconds of observation on either side. Timestamps are shown in milliseconds for comparison. Windows clock resolution, polling, scheduling and driver delays make them approximate. The two events closest in time need not be causally related.
+
+## Find an action or a case
+
+Press **Ctrl+K** or **Ctrl+Shift+P** while the main window is active. The list contains available actions and fictional cases, with aliases in English and Chinese. It does not search the event buffer. Typing a track name ranks its own cases ahead of keyword matches. Type a symptom, use the arrow keys, then press Enter to choose or Esc to cancel. Opening a preset still requires a separate decision to start a watch.
 
 ## Searching the minute
 
@@ -69,6 +73,8 @@ The selected track contributes at most one extra event per row. The trigger and 
 
 **Share this clip** includes one excerpt and optional rounded gaps. [A/B review](replay.md) separately offers two chosen excerpts without gaps. The first suggested A favors a clip with a contrasting match on the selected track when both clips are complete. If both have matches, a larger difference in offset ranks higher. Remember that choosing contrasting clips introduces selection bias. The remaining clips stay local. [The public demo](https://a842869143-source.github.io/lastblip/#en/repeat) provides four independent fictional LB2 examples. It cannot infer four excerpts from one code.
 
+**Group overview** shows all four tracks together. The nearest extra change on each track is relative to the trigger for that row. Select a time to open its event. Only the current group's timing table and caveats appear in the Markdown. A question mark means no match in a partial clip. A delayed callback that falls inside a closed clip's window marks that clip incomplete. It does not rewrite the retained events or mark unrelated windows.
+
 ## Four sources
 
 | Track | Source | Boundaries |
@@ -88,6 +94,7 @@ A quick return requires consecutive foreground transitions A → B and B → A w
 - No screenshot, title text, clipboard monitoring, keyboard logging, microphone access, raw playback recording, telemetry, network client, startup task, service, device modification or automatic activity file is part of the desktop app. [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) listens for one chord while watching.
 - Export builds a new [bounded code](replay.md), parses it and draws the card from that parsed code. It does not capture the window. Copying or saving is explicit. Check the preview. Event patterns can still reveal context.
 - Clearing releases application references. It is not secure erasure. OS-managed memory, crash reports, clipboard history, copies saved elsewhere and files the user exported are outside the buffer.
+- Single-clip sharing can exclude entire tracks, keeping the selected track. A reduced code is marked partial. A/B includes all available tracks from both clips. [File formats and limits](replay.md) cover interactive HTML, Markdown and plain text. A saved HTML replay carries its code, even after clearing the visible input. Treat the file as a copy of your data.
 - The HTML reader parses locally, does not fetch data and uses no app storage. Its GitHub link opens the project only if clicked. Your browser or extensions may have their own behavior.
 
 [Source](../src) · [Validation](../CONTRIBUTING.md) · [Home](../README.md)

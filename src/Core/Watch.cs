@@ -11,7 +11,7 @@ namespace LastBlip
     // One short local excerpt. Never reference the live trail or the manual pin here.
     internal sealed class Clip
     {
-        public readonly Frame Context;
+        public Frame Context { get; private set; }
         public readonly PointEvent Mark, Partner;
         public long At { get { return Mark.At; } }
 
@@ -32,6 +32,15 @@ namespace LastBlip
             // Reuse the exact departure already in the excerpt. Never infer a
             // different partner from a subset of the foreground events.
             Partner = partner != null && Array.IndexOf(near, partner) >= 0 ? partner : null;
+        }
+
+        // Replacing the frame keeps the selected clip stable without mutating
+        // an existing preview or inserting rows into an already classified trip.
+        public bool FlagLate(long at)
+        {
+            if (Context.Trimmed || Math.Abs(at - At) > Slice.Radius) return false;
+            Context = new Frame(Context.End, Context.Events, true);
+            return true;
         }
     }
 
@@ -118,11 +127,23 @@ namespace LastBlip
 
         public void Add(PointEvent e, long now)
         {
-            if (!Active || e.At < began || e.At > now || e.At > Deadline) return;
+            if (!HasSession || e.At < began || e.At > now || e.At > Deadline || now >= Expires) return;
+            if (!Active && e.At > through) return;
+            // A callback can arrive after a clip was finalized, even if its
+            // timestamp is still eligible as a future trigger. Missing evidence
+            // must follow affected clips into comparisons and masked exports.
+            bool changed = false;
+            if (e.At <= through + Slice.Radius)
+                foreach (var series in Groups)
+                    foreach (var clip in series.Clips) changed |= clip.FlagLate(e.At);
+            if (changed) { Limited = true; Revision++; }
+            if (!Active) return;
             if (e.At <= through || now - e.At > Trail.Window)
             {
                 // A late foreground transition can invalidate a pending quick return.
                 if (e.Kind == Kind.Focus) previous = null;
+                // Future clips can also overlap this rejected callback.
+                droppedAt = Math.Max(droppedAt, e.At);
                 if (!Limited) { Limited = true; Revision++; }
                 return;
             }
@@ -131,7 +152,7 @@ namespace LastBlip
             pending.Insert(pos,e);
             if (pending.Count > Trail.Limit)
             {
-                droppedAt = pending[0].At;
+                droppedAt = Math.Max(droppedAt, pending[0].At);
                 pending.RemoveAt(0);
                 previous = null;
                 if (!Limited) { Limited = true; Revision++; }

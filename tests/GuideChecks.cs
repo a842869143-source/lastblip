@@ -17,10 +17,23 @@ namespace LastBlip
             var fixtures = new List<string>();
             for (int lane=0; lane<4; ++lane)
                 Check(Casebook.Search("",lane).Length == 3,"three cases per lane");
+            Check(Casebook.Search("  usb ",-1).Take(3).Select(c=>c.Number).SequenceEqual(new[]{"U01","U02","U03"}) &&
+                Casebook.Search("USB",-1).Any(c=>c.Number=="S03") &&
+                Casebook.Search("输出",-1).Take(3).All(c=>c.Lane==Track.Output),"track priority retains related cases");
             Check(Casebook.Search("掉桌面",-1).Any(c=>c.Number=="F01") &&
                   Casebook.Search("USB  Disconnect",3).Any(c=>c.Number=="U01") &&
                   Casebook.Search("耳机 外放",2).First().Number=="O01" &&
                   Casebook.Search(".*",1).Length==0 && Casebook.Search("f02",2).Length==0,"literal case search");
+            foreach (var code in new[] {"LB1RN1/-10K-A/0J-B", "LB1RN0/0J-A/20K-A", "LB1RN1/0K-A/0J-A",
+                "LB1RN0/0K-A/20J-B", "LB1RN0/0K-A/0J-A", "LB1RN1/-10J-A/0K-A"})
+            {
+                Slice unpaired;
+                Check(Slice.TryRead(code,out unpaired) && Casebook.Suggest(unpaired).Number=="U03",
+                    "no USB return from a different label, reversal or tie");
+            }
+            Slice arrival;
+            Check(Slice.TryRead("LB1RN1/-10K-A/0J-A",out arrival) && Casebook.Suggest(arrival).Number=="U01",
+                "selected arrival matches an earlier removal");
             foreach (var c in all)
             {
                 var slice = c.Sample();

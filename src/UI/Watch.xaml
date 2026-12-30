@@ -104,6 +104,8 @@
                             <Button x:Name="Individual" Style="{DynamicResource switch}"/>
                         </StackPanel>
                     </Border>
+                    <Button x:Name="GroupOverview" DockPanel.Dock="Right" Style="{DynamicResource outline}"
+                            Margin="8,0,9,0" Padding="11,6" VerticalAlignment="Center" Visibility="Collapsed"/>
                     <TextBlock x:Name="Pattern" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 </DockPanel>
                 <Border x:Name="Comparison" CornerRadius="13" Padding="14,12,14,10" Visibility="Collapsed"

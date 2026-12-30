@@ -14,6 +14,14 @@ $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4
 if ($runtime.Release -lt 528040) { throw '.NET Framework 4.8 or later is required.' }
 Push-Location $PSScriptRoot
 try {
+    # Never package a report that a user exported in place of the blank reader.
+    $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'web\LastBlip-Replay.html'))
+    foreach ($field in @('lastblip-replay','lastblip-language')) {
+        $marker = '<meta name="' + $field + '" content="">'
+        if (!$template.Contains($marker) -or [regex]::Matches($template, '<meta\s+name="' + $field + '"', 'IgnoreCase').Count -ne 1) {
+            throw "A blank offline reader is required. Check $field before building."
+        }
+    }
     $null = New-Item -Path 'build' -ItemType Directory -Force
     $options = @('/nologo','/warn:4','/warnaserror+','/optimize+','/codepage:65001','/platform:x64',
         '/r:System.dll','/r:System.Core.dll','/r:System.Xml.dll','/r:System.Runtime.Serialization.dll','/r:System.Xaml.dll','/r:System.Drawing.dll',
@@ -25,7 +33,7 @@ try {
     if ($LASTEXITCODE) { throw 'Could not render the icon.' }
     $options += @('/resource:src\UI\Shell.xaml,Shell.xaml','/resource:src\UI\Watch.xaml,Watch.xaml',
                   '/resource:build\LastBlip.ico,LastBlip.ico','/resource:docs\guide-data.js,guide-data.js',
-                  '/win32icon:build\LastBlip.ico')
+                  '/resource:web\LastBlip-Replay.html,Replay.html','/win32icon:build\LastBlip.ico')
     $sources = @(Get-ChildItem -LiteralPath 'src' -Recurse -Filter '*.cs' | Sort-Object FullName | ForEach-Object FullName)
     & $csc @options /target:winexe /main:LastBlip.Program /win32manifest:src\app.manifest /out:build\LastBlip.exe @sources
     if ($LASTEXITCODE) { throw 'Application compilation failed.' }

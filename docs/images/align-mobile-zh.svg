@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="632" viewBox="0 0 680 632" role="img" aria-labelledby="title" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="title">游戏切回四次。输出两次提前变化，一次晚了 460 毫秒，还有一段未见变化。</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.45"><stop stop-color="#0b172c"/><stop offset="1" stop-color="#142d52"/></linearGradient>
+    <linearGradient id="time"><stop stop-color="#435c85" stop-opacity="0"/><stop offset=".28" stop-color="#52719e"/><stop offset=".72" stop-color="#52719e"/><stop offset="1" stop-color="#435c85" stop-opacity="0"/></linearGradient>
+    <linearGradient id="focus"><stop stop-color="#7db7ff" stop-opacity=".26"/><stop offset="1" stop-color="#7db7ff" stop-opacity=".75"/></linearGradient>
+  </defs>
+  <rect width="100%" height="100%" rx="24" fill="url(#bg)"/>
+  <path d="M38 47h22" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M38 54h14" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M38 61h26" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <text x="80" y="61" font-size="22" font-weight="650" fill="#78efd6" text-anchor="start" letter-spacing="1.3">焦点切回   /   4 段对照</text>
+  <text x="38" y="129" font-size="41" font-weight="700" fill="#f9fbff" text-anchor="start">每次切回游戏，输出都换了吗？</text>
+  <text x="38" y="179" font-size="26" font-weight="500" fill="#c0d1e8" text-anchor="start">两次在切回前，一次在切回后，一段未见。</text>
+  <path d="M104 262v256" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M199.5 262v256" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M295 262v256" stroke="#78efd6" stroke-width="2" fill="none"/>
+  <path d="M390.5 262v256" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M486 262v256" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <text x="104" y="240" font-size="20" font-weight="500" fill="#c0d1e8" text-anchor="middle">−1 s</text>
+  <text x="295" y="240" font-size="21" font-weight="650" fill="#78efd6" text-anchor="middle">切回游戏</text>
+  <text x="486" y="240" font-size="20" font-weight="500" fill="#c0d1e8" text-anchor="middle">+1 s</text>
+  <text x="644" y="240" font-size="21" font-weight="600" fill="#d9b9ff" text-anchor="end">输出变化</text>
+  <path d="M287 253h16l-8 9z" fill="#78efd6"/>
+  <text x="75" y="302" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">01</text>
+  <path d="M94 294H499" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="222" y="288" width="73" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M222 286v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M295 294H157" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <path d="M157 282l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="286" y="285" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="644" y="302" font-size="24" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">−720 ms</text>
+  <text x="75" y="366" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">02</text>
+  <path d="M94 358H499" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="198" y="352" width="97" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M198 350v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M295 358H242" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <path d="M242 346l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="286" y="349" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="644" y="366" font-size="24" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">−280 ms</text>
+  <rect x="26" y="397" width="636" height="50" rx="10" fill="#4882da" fill-opacity=".18" stroke="#4c74ad"/>
+  <text x="75" y="430" font-size="22" font-weight="600" fill="white" text-anchor="end">03</text>
+  <path d="M94 422H499" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="230" y="416" width="65" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M230 414v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M295 422H383" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <circle cx="383" cy="422" r="17" fill="#bf94ff" fill-opacity=".14" stroke="#d2b1ff" stroke-width="1.5"/>
+  <path d="M383 410l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="286" y="413" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="644" y="430" font-size="24" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">+460 ms</text>
+  <text x="75" y="494" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">04</text>
+  <path d="M94 486H499" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="215" y="480" width="80" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M215 478v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <rect x="286" y="477" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="644" y="494" font-size="24" font-weight="600" fill="#c0d1e8" text-anchor="end" font-variant-numeric="tabular-nums">未见</text>
+  <text x="38" y="588" font-size="27" font-weight="650" fill="#78efd6" text-anchor="start">打开整组对照</text>
+  <path d="M226 580h27m-10-10 10 10-10 10" stroke="#78efd6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

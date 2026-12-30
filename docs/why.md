@@ -42,6 +42,14 @@ A [game focus report in PowerToys](https://github.com/microsoft/PowerToys/issues
 
 The [Windows audio guide](https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows) distinguishes app volume and per-app output from system settings. That is why a meter rise prompts a mixer check and an output switch prompts a routing check. The headset preset explicitly accepts either a USB removal or a default output change. A quiet application can leave neither trace.
 
+## How to make a handoff smaller
+
+The [Windows Terminal palette](https://learn.microsoft.com/en-us/windows/terminal/command-palette) and [PowerToys Command Palette](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/overview) let people look up actions by name. In LastBlip a search for a symptom can also land on an example. The local picker has no shell commands or plugins. Typing a track name puts its own cases first.
+
+[lnav](https://github.com/tstack/lnav) brings different logs onto a common timeline. [Perfetto](https://perfetto.dev/docs/visualization/perfetto-ui) makes it easy to open a local trace and explore its tracks. The problem here is comparing different occurrences of the same interruption. Each row gets its own zero. In the [four-clip example](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group) the order reverses and one clip has no observed output change. An average delay would hide both facts.
+
+[Firefox Profiler](https://github.com/firefox-devtools/profiler/blob/main/docs-user/guide-getting-started.md#share-a-profile) provides choices about data to exclude before sharing. In LastBlip a sender can remove entire tracks from one clip, inspect the result and save a local file. A helper who needs only the timing pattern can receive the group's Markdown table. If they need to see both events, a two-row text code can be enough. Public links are reserved for fictional examples.
+
 ## When another tool fits better
 
 This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.

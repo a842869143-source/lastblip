@@ -34,7 +34,9 @@ Use a 64-bit Windows 10 or 11 system with .NET Framework 4.8 or newer. The Power
 | `.\build.ps1` | `build\LastBlip.exe` |
 | `.\build.ps1 -Test` | Synthetic edge cases, privacy checks, generated replay fixtures |
 | `.\build.ps1 -Render` | The above plus off-screen WPF layout and interaction checks in both languages and themes |
-| `node tests/reader.cjs` | Optional browser-codec parity checks after a test build, Node.js 20+ |
+| `node tests/reader.cjs` | Browser codec, casebook and group table parity checks after a test build, Node.js 20+ |
+| `node tests/handoff.cjs` | File limits, track masks, prefilled HTML and Windows/browser Markdown parity |
+| `node tools/story.cjs --check` | Check the responsive four-clip README artwork. Omit the flag to regenerate it. |
 | `.\build.ps1 -Probe` | Optional local check with live Windows interfaces and a three-second digital silence stream |
 | `.\build.ps1 -Package` | Allowlisted ZIP, individual EXE, offline HTML and SHA-256 checksums under `build\dist` |
 | `.\tools\media.ps1` | After `-Render`, create light and dark demo GIFs plus two silent MP4 files with FFmpeg |
@@ -60,3 +62,11 @@ For manual verification, start in demo mode. Open ±2 s and return to 60 s. Reve
 ### Two-clip checks
 
 Open A/B review from Repeats. Use captures 3 and 4 from the demo. Verify that only A shows a +460 ms output change. Swap the clips, review the Markdown and reopen the final LB3 line in Windows and in the offline reader. Check both languages and both themes. For an incomplete clip with no matching extra event, expect Unknown. Compare two older codes on separate lines and reject mismatched anchors. After editing `docs/brief.js`, `docs/pair.js` or `docs/pair.css`, run `node tools/sync-reader.cjs` from the repository root. Commit the updated HTML reader alongside the sources. `node tests/reader.cjs` verifies the shared files and compares the reports from both readers.
+
+### File and navigation checks
+
+Start `build\LastBlip.exe --demo --zh`. Press Ctrl+K, search for `F03`, open the case and close it with Esc. Open its suggested preset and verify a watch requires a separate click on **Watch for 1 hour**. Check Ctrl+F still searches events. In the group overview, inspect the third output offset, then copy the table. It should contain no replay code or capture interval.
+
+Open the five-event example and share only Focus. Expect two events, a partial marker and the same selected return. Save .html, .md and .txt. Open your own HTML offline. Its embedded code should match the text files. After clearing the view, reopen the original file to see the report again. Drop two compatible reports onto the EXE and confirm sensors stay off. Repeat in the offline reader. Check that a malformed second file cannot replace the first with a partial comparison.
+
+Run `node tools/sync-reader.cjs` before compiling if shared web assets changed. Leave both prefill fields empty in `web/LastBlip-Replay.html`. Keep the public site restricted to fictional examples. Check both languages, narrow layouts, forced colors, keyboard-only navigation and clipboard fallback. Share no local file names, real app labels, search queries or pasted data in page URLs, illustrations or fixtures.

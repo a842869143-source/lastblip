@@ -128,6 +128,7 @@ namespace LastBlip
                 Slice dense;
                 Check(Slice.TryRead(widest, out dense), "read dense report");
                 DialogChecks(w,sample,dense,suffix);
+                GroupViews(w,suffix);
                 app.Show(w, dense.View, dense.Center, null, Mode.Replay, false, false, "", false, dense);
                 Save("replay-dense-" + suffix, app.Root, Dashboard.MinWidth, Dashboard.MinHeight);
                 File.WriteAllBytes("build/previews/dense-" + suffix + ".png", Art.Encode(ShareCard.ImageOf(dense, w)));

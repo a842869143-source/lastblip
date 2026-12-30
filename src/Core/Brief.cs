@@ -83,7 +83,9 @@ namespace LastBlip
                 }
             }
             if (facts.Count == 0)
-                facts.Add(other.Length == 0 ?
+                facts.Add(frame.Trimmed ?
+                    T("This excerpt cannot rule out changes on other tracks.","这是节选，无法排除其他轨道也有变化。") :
+                    other.Length == 0 ?
                     T("No other changes in the available 2 seconds on either side.","在前后各 2 秒的可用记录中，未见其他变化。") :
                     T("Only this track has other events within ±2 s ("+other.Length+" more).",
                         "前后各 2 秒内仅这条轨道有其他记录，共 "+other.Length+" 条。"));

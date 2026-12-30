@@ -6,7 +6,7 @@ try {
     & .\build\Checks.exe --tour
     if ($LASTEXITCODE) { throw 'Demo rendering failed.' }
     foreach ($lang in @('en','zh')) {
-        foreach ($kind in @('demo','night','book','book-night','case-card','pair','pair-night','pair-card','zoom','share','repeats','repeat-night','search','individual','timing','disconnect','watch','target','preset-game','preset-headset','preset-night','evidence','download','reader')) {
+        foreach ($kind in @('demo','night','book','book-night','case-card','pair','pair-night','pair-card','zoom','share','repeats','repeat-night','search','individual','timing','disconnect','watch','target','preset-game','preset-headset','preset-night','evidence','group','group-night','quick','quick-night','quick-cases','quick-cases-night','handoff','handoff-night','reduced','reduced-night','read-pair','download','reader')) {
             Copy-Item -LiteralPath "build/previews/$kind-$lang.png" -Destination 'docs/images' -Force
         }
         $inputPattern = "build/tour/$lang-%03d.png"

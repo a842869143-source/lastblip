@@ -22,3 +22,10 @@ jobs:
         run: .\build.ps1 -Render -Package
       - name: Check Windows and offline reader compatibility
         run: node tests/reader.cjs
+      - name: Check offline file sharing and embedded reader
+        run: node tests/handoff.cjs
+      - name: Verify shared web sources are in sync
+        run: |
+          node tools/story.cjs --check
+          node tools/sync-reader.cjs
+          git diff --exit-code -- web/LastBlip-Replay.html

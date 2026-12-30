@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -36,7 +37,7 @@ namespace LastBlip
         private string T(string en, string zh) { return w.T(en, zh); }
         private Dialogs Popup { get { return new Dialogs(this, dash, w); } }
 
-        public DesktopWindow(bool demo, bool zh)
+        public DesktopWindow(bool demo, bool zh, string[] reader = null)
         {
             w = new Words(zh);
             Icon = Art.Logo();
@@ -79,7 +80,15 @@ namespace LastBlip
                     if (e.Button == Forms.MouseButtons.Left) Reveal();
                 };
                 tray.Visible = true;
-                if (demo) { session.ShowDemo(); Refresh(); }
+                if (reader != null)
+                {
+                    session.Reset(false);
+                    Refresh();
+                    Dispatcher.BeginInvoke(new Action(delegate {
+                        if (!closing) OpenReports(reader);
+                    }),DispatcherPriority.ContextIdle);
+                }
+                else if (demo) { session.ShowDemo(); Refresh(); }
                 else Reset(true);
                 timer.Interval = TimeSpan.FromMilliseconds(330);
                 timer.Tick += Tick;
@@ -160,6 +169,7 @@ namespace LastBlip
             panel.B("Stop").Click += delegate { session.Capture.Stop(Clock.Now); Refresh(); };
             panel.B("ClearClips").Click += delegate { session.Capture.Clear(); Refresh(); };
             panel.B("Leave").Click += delegate { session.ClosePreview(); Refresh(); };
+            panel.B("GroupOverview").Click += delegate { panel.OpenOverview(Popup); };
             panel.B("ExportPair").Click += delegate { Popup.Compare(panel.Pair()); };
             panel.B("ExportClip").Click += delegate
             {
@@ -169,6 +179,13 @@ namespace LastBlip
             dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
             // Handle Ctrl+F at window level before any child needs to have focus.
             PreviewKeyDown += dash.SearchKeyDown;
+            dash.B("Quick").Click += delegate { ShowQuickActions(); };
+            PreviewKeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (e.Handled || !QuickAction.IsShortcut(e.Key, Keyboard.Modifiers)) return;
+                e.Handled = true;
+                if (!e.IsRepeat) ShowQuickActions();
+            };
             dash.Find += delegate(string text)
             {
                 session.Find(text);
@@ -202,19 +219,12 @@ namespace LastBlip
             {
                 var e = session.Selection(visible);
                 var excerpt = repeatOpen ? panel.Selected() : e==null ? null : session.Export(visible,e);
-                Action<Preset> configure = null;
-                if (!session.Capture.HasSession) configure = delegate(Preset preset)
-                {
-                    if (session.Capture.HasSession) return;
-                    session.ClosePreview();
-                    session.Find("");
-                    repeatOpen = true;
-                    Refresh();
-                    panel.ApplyPreset(preset);
-                };
-                Popup.BrowseCases(Casebook.Suggest(excerpt), delegate(Slice sample) {
-                    repeatOpen = false; session.Open(sample); Refresh();
-                }, configure);
+                ShowCase(Casebook.Suggest(excerpt));
+            };
+            dash.B("MatchingCase").Click += delegate
+            {
+                var mark=session.Selection(visible);
+                if (mark!=null) ShowCase(Casebook.Suggest(session.Export(visible,mark)));
             };
             dash.B("Share").Click += delegate
             {
@@ -234,6 +244,72 @@ namespace LastBlip
             dash.B("Clear").Click += delegate { Reset(session.Running); };
             dash.B("Pause").Click += delegate { Reset(!session.Running); };
             dash.B("Help").Click += delegate { Popup.Help(Health()); };
+        }
+
+        private void OpenReports(string[] files)
+        {
+            ReplayFiles replay;
+            if (files.Length != 0 && ReplayFiles.TryOpen(files,out replay))
+            {
+                if (replay.Pair != null) Popup.Compare(new PairSelection(replay.Pair));
+                else { session.Open(replay.Single); Refresh(); }
+                return;
+            }
+            var slice = Popup.Read(files.Length != 0);
+            if (slice != null) { session.Open(slice); Refresh(); }
+        }
+
+        private void ShowCase(CaseFile file)
+        {
+            Action<Preset> configure = null;
+            if (!session.Capture.HasSession) configure = delegate(Preset preset)
+            {
+                if (session.Capture.HasSession) return;
+                session.ClosePreview();
+                repeatOpen = true;
+                Refresh();
+                dash.Repeats.ApplyPreset(preset);
+            };
+            Popup.BrowseCases(file, delegate(Slice sample) {
+                repeatOpen = false; session.Open(sample); Refresh();
+            }, configure);
+        }
+
+        private UIElement QuickTarget(string id)
+        {
+            if (id == "Search") return dash.Get<TextBox>(id);
+            if (id == "ExportClip" || id == "ExportPair" || id == "GroupOverview")
+                return dash.Repeats.B(id);
+            return dash.B(id);
+        }
+        private bool CanOffer(string id)
+        {
+            if (id == "GroupOverview" && !dash.Repeats.CanOpenOverview) return false;
+            if (id == "Zoom" && dash.Zoomed || id == "Overview" && !dash.Zoomed) return false;
+            if (id == "AutoBrief" && !dash.ShowingEvidence || id == "EvidenceTab" && dash.ShowingEvidence) return false;
+            var target = QuickTarget(id);
+            return target.IsVisible && target.IsEnabled;
+        }
+        private void ShowQuickActions()
+        {
+            var prior = Keyboard.FocusedElement as UIElement;
+            var chosen = Popup.QuickPick(QuickAction.List(session.Mode, repeatOpen, dash.Colors.Night, CanOffer));
+            if (closing || !IsVisible) return;
+            if (prior == null || !prior.IsVisible || !prior.IsEnabled || !prior.Focus())
+                dash.B("Quick").Focus();
+            if (chosen == null) return;
+            if (chosen.Example != null) { ShowCase(chosen.Example); return; }
+            // A global pin or an expiring watch can change the available actions
+            // while the picker is open. Never invoke a repurposed or hidden button.
+            var available = QuickAction.List(session.Mode, repeatOpen, dash.Colors.Night, CanOffer);
+            if (!Array.Exists(available, item => item.Id == chosen.Id)) return;
+            var target = QuickTarget(chosen.Id);
+            if (target is TextBox)
+            {
+                target.Focus();
+                ((TextBox)target).SelectAll();
+            }
+            else target.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
         [System.Runtime.InteropServices.DllImport("dwmapi.dll")]

@@ -10,6 +10,24 @@ The example is fictional. It contains a USB removal, an output change, a system 
 
 Starting in 0.5, Windows and the single-file reader independently summarize parsed events. A code carries neither human commentary nor a machine diagnosis. For ordinary text reports, the reader uses the final code line. A summary can change when you select a different event or when the masked clip has less context than the original minute. An LB2 header cannot establish which other tracks changed in the omitted clips.
 
+## Files and previews in 0.8
+
+The interchange format is still LB1, LB2 or LB3. Windows **Save replay** and browser **Save replay** both offer the first two text formats below. Only the Windows app builds a prefilled interactive page.
+
+| Format | What is saved | How to open |
+| --- | --- | --- |
+| .txt | One code | Drop into **Read code** or the project's offline reader. |
+| .md | Regenerated report with a code on the final line | Read as text, or import like .txt. |
+| .html | The standalone reader with a validated ASCII code and a language flag | Open a trusted copy in a browser. It can run scripts. The text importer rejects HTML. |
+
+An imported file must be UTF-8, with or without a byte order mark. Each file is limited to 8,192 bytes and 2,048 UTF-16 code units after decoding. NULs and ambiguous code lines are rejected. A matching pair of single-clip files opens as A/B. Windows expects local files. The desktop reader ignores any prose before the accepted code when building a new export. [Implementation](../src/Core/ReplayFiles.cs) · [Round-trip checks](../tests/handoff.cjs)
+
+To review a report without starting observation, use `LastBlip.exe --reader` or drop a report onto the executable. Existing sessions are independent. The desktop app never needs to open an HTML report. For an unfamiliar sender, request a text file and use your own copy of the reader. Opening a saved interactive HTML replay restores the embedded report even after you cleared an earlier view. Anyone who gets the file can extract its code.
+
+**Single-clip sharing** retains the selected track. Removing another track discards all of its rows before generating the code, assigns aliases again and sets the existing partial flag. A whole track is removed at once to avoid inventing a round trip by deleting a focus transition. You can remove LB2 gaps independently. Ordinary timeline filters do not have this effect. A/B exports have their own preview and keep both sets of available tracks.
+
+**Group overview** is a separate Markdown table of nearest offsets. It cannot be opened as a replay and contains no code, aliases, wall clock or gaps. A table can still reveal a timing pattern.
+
 ## LB3 · Two independently masked clips
 
 ```text

@@ -15,7 +15,10 @@ body:
         - Output / 输出
         - USB
         - Repeats or interval detection / 重复观察与间隔判断
-        - Replay or export / 回放与导出
+        - Group or A/B comparison / 整组与两段对照
+        - Replay, file import or export / 回放与文件导入导出
+        - Casebook or quick actions / 案例库与快捷操作
+        - Online demo or offline reader / 在线演示与离线回放页
         - Window, tray or shortcut / 界面与快捷键
         - Other / 其他
     validations:
@@ -23,7 +26,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: LastBlip version and Windows version · 程序及系统版本
+      label: LastBlip version and Windows or browser version · 程序及系统或浏览器版本
+      description: For the web version, include browser, screen width and theme if relevant. 网页端可附浏览器、窗口宽度和主题。
     validations:
       required: true
   - type: textarea

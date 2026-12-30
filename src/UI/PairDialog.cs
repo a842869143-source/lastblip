@@ -126,7 +126,8 @@ namespace LastBlip
             };
             var actions=Actions();
             actions.Margin=new Thickness(0,9,0,0);
-            actions.Children.Add(ButtonFor(T("Copy Markdown","复制 Markdown"),"document",true,()=>
+            actions.Children.Add(ReplayButton(page,status,()=>new ReplayFiles(selection.Current)));
+            actions.Children.Add(ButtonFor(T("Copy Markdown","复制 Markdown"),"document",false,()=>
                 perform(()=>Clipboard.SetText(message.Text),T("Table and replay code copied.","已复制对照表和回放码。"))));
             actions.Children.Add(ButtonFor(T("Copy LB3 code","复制 LB3 码"),"code",false,()=>
                 perform(()=>Clipboard.SetText(selection.Current.Code),T("Two-clip code copied.","已复制两段对照码。"))));
@@ -140,6 +141,7 @@ namespace LastBlip
                 if (save.ShowDialog(Window.GetWindow(page))==true)
                     perform(()=>File.WriteAllBytes(save.FileName,Art.Encode(PairCard.ImageOf(pair,w))),T("PNG saved.","已保存 PNG。"));
             }));
+            foreach (Button b in actions.Children) b.Padding=new Thickness(10,9,10,9);
             page.Children.Add(actions);
             refresh();
             return Body(page);

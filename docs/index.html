@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Explore 12 Windows troubleshooting cases. Inspect fictional replays, choose the next check and share a checklist without personal events.">
+  <meta name="description" content="Compare four Windows focus, audio and USB timelines. Try 12 troubleshooting cases and save a sample report. The demo uses fictional events only.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Twelve interactive cases for lost focus, mystery sounds, audio switches and USB drops.">
+  <meta property="og:description" content="Compare four interruptions, try twelve cases and preview a filtered replay without sharing PC activity.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -19,8 +19,11 @@
   <link rel="icon" href="images/pulse.svg" type="image/svg+xml">
   <link rel="stylesheet" href="demo.css">
   <link rel="stylesheet" href="pair.css">
+  <link rel="stylesheet" href="handoff.css">
   <script src="brief.js" defer></script>
   <script src="pair.js" defer></script>
+  <script src="handoff.js" defer></script>
+  <script src="overview.js" defer></script>
   <link rel="stylesheet" href="casebook.css">
   <script src="guide-data.js" defer></script>
   <script src="case-card.js" defer></script>
@@ -33,6 +36,9 @@
       <a class="brand" href="./"><img width="34" height="34" src="images/pulse.svg" alt="">LastBlip</a>
       <nav>
         <a href="https://github.com/a842869143-source/lastblip#readme" id="github" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5 1 12l7 7m8-14 7 7-7 7m-2-16-4 18"/></svg>GitHub</a>
+        <button id="theme" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIcon" d="M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+        </button>
         <button id="lang" type="button">中文</button>
         <a class="primary" href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip" id="download">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5"/></svg>
@@ -116,10 +122,11 @@
           <button id="inspectA" type="button" aria-controls="rows"></button>
           <button id="inspectB" type="button" aria-controls="rows"></button>
         </div>
-        <div id="rows"></div>
+        <div id="rows" aria-describedby="tip"></div>
         <div id="pairFoot" hidden><p id="pairNote"></p><p id="pairLimit"></p></div>
         <div id="intervals" hidden></div>
         <div class="log-foot">
+          <button type="button" class="text" id="saveReplay" aria-haspopup="dialog"></button>
           <button type="button" class="text" id="copyMD" hidden></button>
           <span id="tip">Select a row to jump to it.</span>
           <button type="button" class="text" id="link">
@@ -129,6 +136,7 @@
         </div>
       </div>
     </section>
+    <details id="groupSummary" hidden></details>
     <details id="mdFallback" hidden><summary id="mdHint"></summary><pre id="mdText" tabindex="0"></pre></details>
     <div id="fallback" hidden><label for="address" id="fallbackText"></label><input type="text" readonly id="address"></div>
     <span class="sr" id="notice" role="status"></span>

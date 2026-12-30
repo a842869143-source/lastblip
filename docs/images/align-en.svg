@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="384" viewBox="0 0 1200 384" role="img" aria-labelledby="title" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="title">4 focus returns. Output changed 720 and 280 ms before, 460 ms after, and once no change was seen.</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.45"><stop stop-color="#0b172c"/><stop offset="1" stop-color="#142d52"/></linearGradient>
+    <linearGradient id="time"><stop stop-color="#435c85" stop-opacity="0"/><stop offset=".28" stop-color="#52719e"/><stop offset=".72" stop-color="#52719e"/><stop offset="1" stop-color="#435c85" stop-opacity="0"/></linearGradient>
+    <linearGradient id="focus"><stop stop-color="#7db7ff" stop-opacity=".26"/><stop offset="1" stop-color="#7db7ff" stop-opacity=".75"/></linearGradient>
+  </defs>
+  <rect width="100%" height="100%" rx="24" fill="url(#bg)"/>
+  <path d="M54 47h22" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M54 54h14" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M54 61h26" stroke="#78efd6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <text x="96" y="61" font-size="18" font-weight="650" fill="#78efd6" text-anchor="start" letter-spacing="1.3">FOCUS   /   4 CLIPS</text>
+  <text x="54" y="135" font-size="46" font-weight="700" fill="#f9fbff" text-anchor="start">Did the output</text>
+  <text x="54" y="191" font-size="46" font-weight="700" fill="#f9fbff" text-anchor="start">switch every time?</text>
+  <text x="54" y="243" font-size="22" font-weight="500" fill="#c0d1e8" text-anchor="start">Output changed in 3 of the 4 clips.</text>
+  <path d="M514 43V341" stroke="#364d70" stroke-width="1" fill="none"/>
+  <path d="M631 85v228" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M720.5 85v228" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M810 85v228" stroke="#78efd6" stroke-width="2" fill="none"/>
+  <path d="M899.5 85v228" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <path d="M989 85v228" stroke="#486080" stroke-width="1" fill="none" stroke-dasharray="3 6"/>
+  <text x="631" y="63" font-size="20" font-weight="500" fill="#c0d1e8" text-anchor="middle">−1 s</text>
+  <text x="810" y="63" font-size="21" font-weight="650" fill="#78efd6" text-anchor="middle">Focus returns</text>
+  <text x="989" y="63" font-size="20" font-weight="500" fill="#c0d1e8" text-anchor="middle">+1 s</text>
+  <text x="1152" y="63" font-size="21" font-weight="600" fill="#d9b9ff" text-anchor="end">Output</text>
+  <path d="M802 76h16l-8 9z" fill="#78efd6"/>
+  <text x="602" y="122" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">01</text>
+  <path d="M621 114H1002" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="742" y="108" width="68" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M742 106v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M810 114H681" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <path d="M681 102l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="801" y="105" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="1152" y="122" font-size="22" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">−720 ms</text>
+  <text x="602" y="179" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">02</text>
+  <path d="M621 171H1002" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="719" y="165" width="91" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M719 163v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M810 171H760" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <path d="M760 159l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="801" y="162" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="1152" y="179" font-size="22" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">−280 ms</text>
+  <rect x="553" y="203" width="617" height="50" rx="10" fill="#4882da" fill-opacity=".18" stroke="#4c74ad"/>
+  <text x="602" y="236" font-size="22" font-weight="600" fill="white" text-anchor="end">03</text>
+  <path d="M621 228H1002" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="749" y="222" width="61" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M749 220v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <path d="M810 228H892" stroke="#d9b9ff" stroke-width="2" fill="none"/>
+  <circle cx="892" cy="228" r="17" fill="#bf94ff" fill-opacity=".14" stroke="#d2b1ff" stroke-width="1.5"/>
+  <path d="M892 216l12 12-12 12-12-12z" fill="#d9b9ff" stroke="#142747" stroke-width="2.5"/>
+  <rect x="801" y="219" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="1152" y="236" font-size="22" font-weight="600" fill="#d9b9ff" text-anchor="end" font-variant-numeric="tabular-nums">+460 ms</text>
+  <text x="602" y="293" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end">04</text>
+  <path d="M621 285H1002" stroke="url(#time)" stroke-width="2" fill="none"/>
+  <rect x="735" y="279" width="75" height="12" rx="3" fill="url(#focus)"/>
+  <path d="M735 277v16" stroke="#91c3ff" stroke-width="2" fill="none"/>
+  <rect x="801" y="276" width="18" height="18" rx="4" fill="#91c3ff" stroke="#112545" stroke-width="3"/>
+  <text x="1152" y="293" font-size="22" font-weight="600" fill="#c0d1e8" text-anchor="end" font-variant-numeric="tabular-nums">None seen</text>
+  <text x="54" y="322" font-size="22" font-weight="650" fill="#78efd6" text-anchor="start">Explore the four clips</text>
+  <path d="M290 314h27m-10-10 10 10-10 10" stroke="#78efd6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

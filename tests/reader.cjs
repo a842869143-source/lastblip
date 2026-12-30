@@ -149,6 +149,13 @@ for (const [en, zh] of [['README.md','README.zh-CN.md'], ['docs/cases.md','docs/
     assert.ok(codes.length > 0, en);
     assert.deepEqual(checkGuide(zh), codes);
 }
+for (const lang of ['en','zh']) {
+    const share=fs.readFileSync('docs/images/share-mobile-'+lang+'.svg','utf8');
+    const code=share.match(/>\s*(LB1[^<]+)</)[1];
+    const sample=api.parseSlice(code);
+    assert.ok(sample.demo && sample.trimmed && sample.events.length===2);
+    assert.equal(sample.events[sample.index].ms,0);
+}
 console.log('PASS: links, image variants and bilingual replay codes in both READMEs and case guides.');
 
 // The public demo offers only named samples. The offline reader accepts user input.
@@ -191,6 +198,19 @@ for (const [i,code] of aligned.entries()) {
     assert.equal(view.events.find(e=>e.type==='O')?.ms,[-720,-280,460,undefined][i]);
 }
 console.log('PASS: all four comparison clips are separate Windows exports with matching timing.');
+const groupSource=fs.readFileSync('docs/overview.js','utf8');
+const groupApi=vm.runInNewContext(groupSource+'\nGroupOverview;',api);
+const expectedGroup=fs.readFileSync('build/public-group.tsv','utf8').trim().split(/\r?\n/);
+assert.equal(expectedGroup.length,2);
+for(const lang of [0,1]){
+    const slices=aligned.map(code=>({...api.parseSlice(code),rhythm:null}));
+    const table=groupApi.model(slices,!!lang);
+    assert.equal(table.markdown,Buffer.from(expectedGroup[lang],'base64').toString('utf8'));
+    assert.deepEqual(Array.from(table.rows,row=>row[2]),[-720,-280,460,null]);
+    assert.ok(!/LB[123]|OrbitRacer|600|601/.test(table.markdown));
+    assert.throws(()=>groupApi.model([{...slices[0],demo:false},...slices.slice(1)],!!lang));
+}
+console.log('PASS: four public clips, group Markdown matches Windows in both languages.');
 // Connection and object loads inherit the default deny policy.
 const policy = site.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(policy.startsWith("default-src 'none';"));
@@ -219,6 +239,11 @@ assert.equal(items.length,12);
 assert.equal(new Set(items.map(c=>c.id)).size,12);
 assert.equal(new Set(items.map(c=>c.code)).size,12);
 assert.equal(new Set(items.map(c=>c.no)).size,12);
+for(const code of ['LB1RN1/-10K-A/0J-B','LB1RN0/0J-A/20K-A','LB1RN1/0K-A/0J-A',
+    'LB1RN0/0K-A/20J-B','LB1RN0/0K-A/0J-A','LB1RN1/-10J-A/0K-A','LB1RN1/-10K-A/0J-A']) {
+    const example=api.parseSlice(code);
+    assert.equal(book.suggest(example,example.index).no,code==='LB1RN1/-10K-A/0J-A'?'U01':'U03');
+}
 for(const c of items) {
     assert.ok(['github.com','support.microsoft.com','learn.microsoft.com'].includes(new URL(c.source).hostname));
     assert.ok(c.source.startsWith('https://'));
@@ -242,6 +267,9 @@ for(const c of items) {
     }
 }
 for (let i=0;i<4;i++) assert.equal(book.search('',i).length,3);
+for (const [term,prefix] of [[' usb ','U'],['声音','S'],['Output','O'],['焦点','F']])
+    assert.equal(book.search(term,-1).slice(0,3).map(c=>c.no).join(' '),[1,2,3].map(n=>prefix+'0'+n).join(' '));
+assert.ok(book.search('USB',-1).some(c=>c.no==='S03'));
 for (const [term,number] of [['游戏掉桌面','F01'],['耳机突然外放','O01'],['USB chime','S03'],['鼠标断连','U01']])
     assert.ok(book.search(term,-1).some(c=>c.no===number));
 for (const term of ['../../','__proto__','?q=paste','C:\\tmp\\private.exe','LB1RN0/0K-A']) {
@@ -298,7 +326,7 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
                 assert.ok((extra.length===4 || (extra.length===5 && extra[4]==='a')) &&
                     /^[1-4]$/.test(extra[2]) && extra[0]!==extra[2] &&
                     ['focus','sound','output','usb'].includes(extra[3]),href);
-            } else assert.ok(extra.length===1 || (extra.length===2 && extra[1]==='one'),href);
+            } else assert.ok(extra.length===1 || (extra.length===2 && ['one','group'].includes(extra[1])),href);
             const index=extra[4]==='a'?extra[2]:extra[0];
             points=api.parseSlice(aligned[Number(index)-1]).events;
         }

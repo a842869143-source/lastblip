@@ -22,11 +22,20 @@ const Casebook = (() => {
     return lines.join('\n');
   }
   function search(query, lane) {
-    const terms = query.trim().toLowerCase().split(/\s+/);
+    const phrase=query.trim().toLowerCase();
+    const terms=phrase.split(/\s+/);
+    // Keep in step with Casebook.MatchRank. A bare lane wins over keywords.
+    const rank=c=>{
+      const names=[c.en.title.toLowerCase(),c.zh.title.toLowerCase()];
+      if (c.no.toLowerCase()===phrase || names.includes(phrase)) return 0;
+      if (tracks[c.lane].some(name=>name.toLowerCase()===phrase)) return 1;
+      if (names.some(name=>name.startsWith(phrase))) return 2;
+      return names.some(name=>name.includes(phrase)) ? 3 : 4;
+    };
     return lastBlipCases.filter(c=>{
       const text = [c.no,c.en.title,c.zh.title,c.keys,...tracks[c.lane]].join(' ').toLowerCase();
       return (lane < 0 || lane === c.lane) && terms.every(term=>text.includes(term));
-    });
+    }).sort((a,b)=>rank(a)-rank(b));
   }
   // This decoder only reads the twelve embedded demo constants. Tests check
   // every row against the full offline LB1/LB2 parser and the Windows codec.
@@ -51,7 +60,9 @@ const Casebook = (() => {
     else if (e.type==='O') no = has('K') ? 'O01' : has('J') ? 'O02' : 'O03';
     else if (rows.filter(p=>p.type==='K').length > 1) no = 'U02';
     else if (e.type==='J' && !has('K')) no = has('O') ? 'O02' : 'U01';
-    else no = rows.some(p=>p.type==='J' && p.b===e.b && (e.type==='J' || p.ms>e.ms)) ? 'U01' : 'U03';
+    else no = rows.some(p=>p.b===e.b && (e.type==='J'
+      ? p.type==='K' && p.ms<e.ms
+      : p.type==='J' && p.ms>e.ms)) ? 'U01' : 'U03';
     return lastBlipCases.find(c=>c.no===no);
   }
 
@@ -129,7 +140,8 @@ const Casebook = (() => {
         return b;
       }));
       const hits=search(input.value,lane);
-      count.textContent=t(hits.length+' cases',hits.length+' 个案例');
+      count.textContent=t(hits.length+(hits.length===1?' case':' cases'),hits.length+' 个案例');
+      toggle.querySelector('.bk-total').textContent=String(hits.length);
       list.replaceChildren(...hits.map(c=>{
         const b=btn('item','',()=>open(c));
         const badge=node('span','id',c.no);
@@ -330,11 +342,15 @@ const Casebook = (() => {
       pane.replaceChildren(title,timeline(c),steps,branch,share,foot);
     }
     function show(Chinese,id) {
+      // Preserve the current task across a language change. Search text
+      // stays in memory and never becomes part of the canonical case URL.
+      const prior=chosen && zh!==Chinese && (!id || id===chosen.id) ?
+        {q:input.value,lane,expanded:nav.classList.contains('is-open'),top:list.scrollTop} : null;
       zh=Chinese;
       const target=byId(id)||lastBlipCases[0];
       if (chosen!==target) choice=-1;
       chosen=target;
-      lane=-1;
+      lane=prior?.lane??-1;
       const head=node('div','head');
       const heading=node('h1','name',t('Windows casebook','Windows 异常排查案例库'));
       heading.prepend(icon('book'));
@@ -355,9 +371,11 @@ const Casebook = (() => {
       input.spellcheck=false;
       input.placeholder=t('Search “chime”, “USB”…','搜“掉桌面”“外放”“断连”…');
       input.setAttribute('aria-label',t('Search cases','搜索案例'));
+      input.value=prior?.q||'';
       input.oninput=renderList;
       input.onkeydown=e=>{
         if (e.isComposing) return;
+        if (e.key==='ArrowDown') { e.preventDefault();list.querySelector('.bk-item')?.focus(); }
         if (e.key==='Enter') { e.preventDefault();list.querySelector('.bk-item')?.click(); }
         if (e.key==='Escape') { input.value='';renderList(); }
       };
@@ -366,20 +384,32 @@ const Casebook = (() => {
       filter.setAttribute('role','group');
       filter.setAttribute('aria-label',t('Filter track','轨道筛选'));
       list=node('div','list');
+      list.onkeydown=e=>{
+        if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        const row=e.target.closest('.bk-item');
+        if(!row) return;
+        const next=e.key==='ArrowDown'?row.nextElementSibling||row:
+          e.key==='ArrowUp'?row.previousElementSibling||input:e.key==='Escape'?input:
+          e.key==='Home'?list.firstElementChild:e.key==='End'?list.lastElementChild:null;
+        if(next){ e.preventDefault();next.focus(); }
+      };
       nav.append(tools,searchbox,filter,list);
       pane=node('div','pane');
       toggle=btn('toggle',t('Search all cases','查找全部案例'),()=>{
         expand(!nav.classList.contains('is-open'));
         if (nav.classList.contains('is-open')) input.focus();
       },'find');
-      toggle.append(icon('more'));
-      expand(!id);
+      toggle.append(node('span','total'),icon('more'));
+      expand(prior ? prior.expanded : !id);
       grid.append(nav,pane);
       host.replaceChildren(head,toggle,grid);
       renderList();
+      if(prior) list.scrollTop=prior.top;
       renderDetail();
     }
-    return {show, current:()=>chosen, clear:()=>{host.replaceChildren();chosen=null;choice=-1;}};
+    return {show, current:()=>chosen,
+      focusSearch:()=>{expand(true);input.focus();input.select();},
+      clear:()=>{host.replaceChildren();chosen=null;choice=-1;input=list=filter=nav=toggle=pane=count=null;}};
   }
   return {mount, byId, canonical, sample, suggest, checklist, search};
 })();

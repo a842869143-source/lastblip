@@ -9,9 +9,11 @@ namespace LastBlip
     {
         public readonly Track Lane;
         public readonly PointEvent[] Nearest;
+        private readonly PointEvent[,] matches;
         public readonly int[] Counts = new int[4];
         public readonly int Before, After, Together, Missing, Unknown, Partial;
         public int Hits { get { return Counts[(int)Lane]; } }
+        public PointEvent NearestOn(int clip, Track lane) { return matches[clip,(int)lane]; }
 
         public static PointEvent Closest(Frame frame, PointEvent mark, PointEvent partner, Track lane)
         {
@@ -29,7 +31,7 @@ namespace LastBlip
         {
             var clips = series.Clips;
             if (clips.Count == 0) throw new ArgumentException("No clips to compare.");
-            var matches = new PointEvent[clips.Count,4];
+            matches = new PointEvent[clips.Count,4];
             for (int i=0; i<clips.Count; i++)
             {
                 var clip = clips[i];
@@ -81,20 +83,29 @@ namespace LastBlip
 
         public string TimingSummary(Comparison c, bool missingOnly = false)
         {
+            return TimingSummary(c.Before,c.Together,c.After,c.Missing,c.Unknown,missingOnly);
+        }
+
+        private string TimingSummary(int before,int together,int after,int missing,int unknown,bool missingOnly)
+        {
             var parts = new System.Collections.Generic.List<string>();
-            if (!missingOnly && c.Before>0) parts.Add(c.Before + T(" before"," 次在触发前"));
-            if (!missingOnly && c.Together>0) parts.Add(c.Together + T(" at zero"," 次同时"));
-            if (!missingOnly && c.After>0) parts.Add(c.After + T(" after"," 次在触发后"));
-            if (c.Missing>0) parts.Add(c.Missing + T(" with none seen"," 段未见"));
-            if (c.Unknown>0) parts.Add(c.Unknown + T(" unknown"," 段未知"));
+            if (!missingOnly && before>0) parts.Add(before + T(" before"," 次在触发前"));
+            if (!missingOnly && together>0) parts.Add(together + T(" at zero"," 次同时"));
+            if (!missingOnly && after>0) parts.Add(after + T(" after"," 次在触发后"));
+            if (missing>0) parts.Add(missing + T(" with none seen"," 段未见"));
+            if (unknown>0) parts.Add(unknown + T(" unknown"," 段未知"));
             return string.Join(T(", ","，"),parts) + T(".","。");
         }
 
         public string TriggerLabel(Series group)
         {
-            switch (group.Latest.Mark.Kind)
+            return TriggerLabel(group.Latest.Mark.Kind,group.Departure);
+        }
+        private string TriggerLabel(Kind trigger, bool departure)
+        {
+            switch (trigger)
             {
-                case Kind.Focus: return group.Departure ? T("switch away","切走") : T("focus return","焦点切回");
+                case Kind.Focus: return departure ? T("switch away","切走") : T("focus return","焦点切回");
                 case Kind.UsbOut: return T("disconnect","设备断开");
                 case Kind.Peak: return T("meter rise","电平升高");
                 default: return T("output switch","输出切换");

@@ -279,6 +279,16 @@
                         <TextBlock x:Name="Mode" FontSize="12.5" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
+                <Button x:Name="Quick" Margin="18,0,0,0" Padding="10,7" VerticalAlignment="Center"
+                        Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                        AutomationProperties.AcceleratorKey="Ctrl+K">
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl x:Name="QuickIcon" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="QuickLabel" Margin="8,0,0,0" Foreground="{DynamicResource InkBrush}"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Margin="8,0,0,0" Text="Ctrl+K" VerticalAlignment="Center" FontWeight="Normal"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </DockPanel>
 
@@ -428,6 +438,13 @@
                                         <TextBlock x:Name="FollowLabel" Style="{StaticResource minorTitle}"/>
                                     </DockPanel>
                                     <TextBlock x:Name="NextStep" Margin="0,4,0,0" LineHeight="21" TextWrapping="Wrap"/>
+                                    <Button x:Name="MatchingCase" Margin="0,7,0,0" Padding="4,4" HorizontalAlignment="Left"
+                                      Foreground="{DynamicResource AccentBrush}" HorizontalContentAlignment="Left" FontSize="13">
+                                        <DockPanel LastChildFill="True">
+                                            <ContentControl x:Name="CaseMark" Margin="0,1,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="MatchingCaseText" TextWrapping="Wrap" LineHeight="19"/>
+                                        </DockPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

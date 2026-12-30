@@ -84,15 +84,30 @@ namespace LastBlip
                     return (CaseFile[])new DataContractJsonSerializer(typeof(CaseFile[])).ReadObject(bytes);
             }
         }
+        // A bare track name should lead with that track, even when another
+        // case mentions it in a keyword. Keep catalog order inside each tier.
+        internal static int MatchRank(CaseFile c,string query)
+        {
+            const StringComparison mode=StringComparison.OrdinalIgnoreCase;
+            var en=c.English.Title;
+            var zh=c.Chinese.Title;
+            if (c.Number.Equals(query,mode) || en.Equals(query,mode) || zh.Equals(query,mode)) return 0;
+            if (new Words(false).Lane(c.Lane).Equals(query,mode) ||
+                new Words(true).Lane(c.Lane).Equals(query,mode)) return 1;
+            if (en.StartsWith(query,mode) || zh.StartsWith(query,mode)) return 2;
+            return en.IndexOf(query,mode)>=0 || zh.IndexOf(query,mode)>=0 ? 3 : 4;
+        }
+
         public static CaseFile[] Search(string query, int lane)
         {
+            query=query.Trim();
             var terms = query.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             return All.Where(c => {
                 var haystack = String.Join(" ", c.Number, c.English.Title, c.Chinese.Title, c.Keys,
                     new Words(false).Lane(c.Lane), new Words(true).Lane(c.Lane));
                 return (lane < 0 || (int)c.Lane == lane) &&
                     terms.All(q => haystack.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
-            }).ToArray();
+            }).OrderBy(c=>MatchRank(c,query)).ToArray();
         }
         // Suggest a reading from the shape of a single masked excerpt. A shared
         // label stands for one alias only within that track, in this one clip.
@@ -119,8 +134,11 @@ namespace LastBlip
                     if (drops > 1) number = "U02";
                     else if (e.Kind == Kind.UsbIn && drops == 0)
                         number = rows.Any(p => p.Kind == Kind.Output) ? "O02" : "U01";
-                    else number = rows.Any(p => p.Kind == Kind.UsbIn && Subject.Same(p.To,e.To) &&
-                        (e.Kind == Kind.UsbIn || p.At > e.At)) ? "U01" : "U03";
+                    // Whichever edge was selected, require a matching earlier
+                    // removal and a strictly later arrival. Ties have no order.
+                    else number = rows.Any(p => Subject.Same(p.To,e.To) && (e.Kind == Kind.UsbIn
+                        ? p.Kind == Kind.UsbOut && p.At < e.At
+                        : p.Kind == Kind.UsbIn && p.At > e.At)) ? "U01" : "U03";
                     break;
             }
             return All.First(c => c.Number == number);

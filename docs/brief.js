@@ -63,7 +63,9 @@ function automaticBrief(events, index, zh, trimmed = false) {
         '断开 '+delay+' 后，记录到相同标识的设备接入。'));
     }
   }
-  if (!facts.length) facts.push(!near.length
+  if (!facts.length) facts.push(trimmed
+    ? t('This excerpt cannot rule out changes on other tracks.','这是节选，无法排除其他轨道也有变化。')
+    : !near.length
     ? t('No other changes in the available 2 seconds on either side.','在前后各 2 秒的可用记录中，未见其他变化。')
     : t('Only this track has other events within ±2 s ('+near.length+' more).',
         '前后各 2 秒内仅这条轨道有其他记录，共 '+near.length+' 条。'));

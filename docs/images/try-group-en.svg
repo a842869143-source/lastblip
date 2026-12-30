@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="50" viewBox="0 0 202 50" role="img" aria-label="Try a replay">
+  <rect x="3" y="1" width="196" height="46" rx="10" fill="#214fdb" stroke="#416ae3"/>
+  <path transform="translate(35 24)" d="M0-8Q0-11 3-9L16-1Q18 0 16 2L3 10Q0 11 0 8Z" fill="#fff"/>
+  <text x="115" y="29.5" fill="white" font-size="16" font-weight="600" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">Try a replay</text>
+</svg>

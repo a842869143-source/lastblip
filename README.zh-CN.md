@@ -8,20 +8,39 @@
 </p>
 
 <p align="center">
-  <strong>刚才那一下，发生了什么？</strong><br>
-  固定 Windows 最近一分钟，找到异常，对照案例，把下一步发给朋友。
+  <strong>刚才是谁把游戏切走了？</strong><br>
+  固定 Windows 最近一分钟，查窗口切换、声音和 USB 变化。选好要分享的轨道，再发给朋友。
 </p>
 
 <p align="center">
-  <a href="https://a842869143-source.github.io/lastblip/#zh/cases"><img src="https://a842869143-source.github.io/lastblip/images/try-cases-zh.svg" alt="在线浏览 12 个 Windows 排查案例" width="192"></a>
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/0/4/group"><img src="https://a842869143-source.github.io/lastblip/images/try-group-zh.svg" alt="在线试用四段对照" width="192"></a>
   <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-win-x64.zip"><img src="https://a842869143-source.github.io/lastblip/images/get-zh.svg" alt="下载 Windows x64 便携版 ZIP" width="192"></a>
 </p>
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="docs/cases.zh-CN.md">案例索引</a> &nbsp;·&nbsp;
+  <a href="https://a842869143-source.github.io/lastblip/#zh/cases">12 个案例</a> &nbsp;·&nbsp;
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">离线回放页</a> &nbsp;·&nbsp;
   <a href="https://github.com/a842869143-source/lastblip/releases/latest">版本下载</a>
 </p>
+
+<p align="center">
+  <a href="https://a842869143-source.github.io/lastblip/#zh/repeat/0/4/group">
+    <picture>
+      <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/align-mobile-zh.svg">
+      <img src="https://a842869143-source.github.io/lastblip/images/align-zh.svg" width="100%" alt="四次切回游戏，输出两次提前变化，一次晚了 460 毫秒，还有一段未见变化。点击打开整组对照。">
+    </picture>
+  </a>
+</p>
+
+**先用浏览器试一次。** 打开[四段虚构记录](https://a842869143-source.github.io/lastblip/#zh/repeat/0/4/group)，点表里的 **+460 ms**。第 3 段先切回游戏，随后输出才变化。前两段顺序相反。[把第 3、4 段放到一起](https://a842869143-source.github.io/lastblip/#zh/repeat/460/4/pair/3/output/a)，会发现第 4 段没有记录到输出变化。无需安装，网页不读取电脑活动。
+
+**有现象，没头绪？** 在 Windows 按 <kbd>Ctrl</kbd> + <kbd>K</kbd>，[搜操作和案例](docs/images/quick-cases-zh.png)。输入「掉桌面」或「USB」，用 ↑ ↓ 选择，按 Enter 打开。自动摘要旁也能直接打开匹配案例。网页按 <kbd>/</kbd> 就能搜案例。
+
+也可以从[莫名响一声](https://a842869143-source.github.io/lastblip/#zh/cases/mystery-chime)、[耳机突然外放](https://a842869143-source.github.io/lastblip/#zh/cases/headset-speakers)或[键鼠一起掉线](https://a842869143-source.github.io/lastblip/#zh/cases/hub-burst)查起。[全部 12 个案例](https://a842869143-source.github.io/lastblip/#zh/cases)都用虚构事件，点开就能试。
+
+<details>
+<summary><strong>游戏最小化后没回来，该看哪一例？</strong></summary>
 
 <p align="center">
   <a href="https://a842869143-source.github.io/lastblip/#zh/cases/game-flash">
@@ -34,9 +53,9 @@
 
 **游戏自己切回来了吗？** 在 [F01](https://a842869143-source.github.io/lastblip/#zh/cases/game-flash) 里选「没抓到」试试。默认预设等的是两秒内切回。如果你得自己点任务栏才能回来，按 [F03](https://a842869143-source.github.io/lastblip/#zh/cases/game-stays-out) 选中游戏名，就能在切出时捕获。
 
-也可以从[莫名响一声](https://a842869143-source.github.io/lastblip/#zh/cases/mystery-chime)、[耳机突然外放](https://a842869143-source.github.io/lastblip/#zh/cases/headset-speakers)或[键鼠一起掉线](https://a842869143-source.github.io/lastblip/#zh/cases/hub-burst)查起。[全部 12 个案例](https://a842869143-source.github.io/lastblip/#zh/cases)都用虚构事件，点开就能试。
-
 **帮朋友排查时**，复制案例链接，或者发一张[带二维码的排查卡](docs/images/case-card-zh.png)。清单和图片会写上你选的回答，链接和二维码只打开公开示例。三种方式都不附带本机事件。[Windows 客户端](docs/images/book-zh.png)和[离线 HTML 回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)里也有整套案例。
+
+</details>
 
 ## 下次再闪，怎么抓住它？
 
@@ -46,16 +65,28 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 2. **窗口一闪**，按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd>。程序会固定最近一分钟，不弹窗。再按一次就会替换上次固定的记录。
 3. **回来排查时**，点托盘图标，按 <kbd>Ctrl</kbd> + <kbd>F</kbd> [搜索应用或设备](docs/images/search-zh.png)。按 <kbd>Enter</kbd> 切到下一条，再点[**前后 2 秒**](docs/images/zoom-zh.png)查看附近变化。
 
+## 怎样只把切窗过程发给别人？
+
+点「脱敏分享」，取消勾选声音、输出和 USB，**5 条事件就只剩 2 条**。所选事件所在轨道始终保留。软件重新分配代号、计算摘要并标明节选。点「预览复制的文字」核对实际内容。时间线上的搜索和筛选只改变显示。
+
 <p align="center">
   <picture>
-    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/glance-zh.svg">
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/book-night-zh.png?v=070">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/book-zh.png?v=070">
-    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=070">
-    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=070" width="100%" alt="Windows 演示。打开排查案例库，选「没抓到」，预览可扫码的排查卡。">
+    <source media="(max-width: 640px)" srcset="https://a842869143-source.github.io/lastblip/images/share-mobile-zh.svg">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/handoff-night-zh.png?v=080">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://a842869143-source.github.io/lastblip/images/handoff-zh.png?v=080">
+    <source media="(prefers-color-scheme: dark)" srcset="https://a842869143-source.github.io/lastblip/images/tour-night-zh.gif?v=080">
+    <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=080" width="100%" alt="Windows 中预览 5 条事件，只保留焦点轨道，将剩下的 2 条事件保存为回放。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.7.0 &nbsp;·&nbsp; <a href="docs/images/book-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/book-night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub>Windows v0.8.0 &nbsp;·&nbsp; <a href="docs/images/handoff-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/handoff-night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+
+| 你想做什么 | 在 Windows 选择「保存回放」 | 对方怎样打开 |
+| --- | --- | --- |
+| 发一份能点开的回放 | 互动 HTML | 在浏览器打开可信的文件，断网也能看。回放码保存在文件里。 |
+| 提交问题或写排查记录 | Markdown 报告 | 直接读正文，或把 .md 拖入回放页重看事件。 |
+| 只交换一行回放码 | 纯码 TXT | 拖入「读取回放码」或[离线回放页](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html)。两份同类触发的单段文件可以一起拖进去对照。 |
+
+**只想看别人发来的记录？** 从陌生人处接收报告时，优先要 .txt 或 .md，使用自己下载的阅读器。把文件拖到 LastBlip.exe 图标上，或运行 <code>LastBlip.exe --reader</code>，新窗口的观察默认关闭。已运行的窗口保持原状态。网页演示只用虚构记录，浏览器端可另存 .md 和 .txt。
 
 ## 来不及按快捷键时，先选一个场景
 
@@ -69,6 +100,8 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
 | [耳机突然无声](https://a842869143-source.github.io/lastblip/#zh/usb/360) | 默认输出改变或 USB 断开 | 核对应用实际使用的设备，可能与系统默认输出不同。 |
 
 拿[同一段耳机记录](https://a842869143-source.github.io/lastblip/#zh/usb)试试。「USB 反复断开」只命中一次。换成[「耳机突然无声」](docs/images/preset-headset-zh.png)，还能抓到 **360 毫秒后**的输出变化。在线演示只用虚构记录。点「复制条件链接」，别人可以看到相同的示例、时刻和勾选项。
+
+同一触发条件抓到 **2 至 8 段**后，打开[整组对照](docs/images/group-zh.png)。点时间回看原事件，也能只复制四轨 Markdown 表格，里面没有回放码、名称或捕获间隔。横线表示未见额外变化，问号表示片段不完整、无法判断。
 
 ## 把差别发给别人看
 
@@ -113,6 +146,21 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 </details>
 
 <details>
+<summary><strong>快捷键和界面图解</strong></summary>
+
+| 想做什么 | 操作 | Windows 预览 |
+| --- | --- | --- |
+| 固定最近一分钟 | 观察开启时按 Ctrl + Shift + F8 | [浅色](docs/images/demo-zh.png) · [深色](docs/images/night-zh.png) |
+| 查找操作 | Ctrl + K 或 Ctrl + Shift + P | [浅色](docs/images/quick-zh.png) · [深色](docs/images/quick-night-zh.png) |
+| 查找案例 | 在快捷操作中输入现象，用 ↑ ↓ 选择，按 Enter 打开。网页可按 / | [浅色](docs/images/quick-cases-zh.png) · [深色](docs/images/quick-cases-night-zh.png) |
+| 搜本机事件 | Ctrl + F，按 Enter 前进，Shift + Enter 后退 | [事件搜索](docs/images/search-zh.png) |
+| 核对多次捕获 | 打开整组对照，用方向键和 Enter 回看 | [浅色](docs/images/group-zh.png) · [深色](docs/images/group-night-zh.png) |
+| 只发部分事件 | 在单段预览取消勾选不需要的轨道 | [浅色](docs/images/reduced-zh.png) · [深色](docs/images/reduced-night-zh.png) |
+| 查看两段报告 | 在「读取回放码」里拖入两份报告，按 Ctrl + Enter | [双段回放](docs/images/read-pair-zh.png) |
+
+</details>
+
+<details>
 <summary><strong>怎么看时间线，如何切换深浅主题？</strong></summary>
 
 按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 可查应用、设备、轨道或回放代号。实时状态下第一次按 <kbd>Enter</kbd> 会固定这一分钟。之后用 <kbd>Enter</kbd> 和 <kbd>Shift</kbd> + <kbd>Enter</kbd> 来回切换，<kbd>Esc</kbd> 清除。搜索词不会被分享，预览中仍可能有被筛掉的附近事件。
@@ -148,9 +196,10 @@ LB23:600.599.601:LB1DN1/-420FAB/0FBA
 .\build.ps1 -Render -Package
 .\build\LastBlip.exe --demo --zh
 node tests/reader.cjs
+node tests/handoff.cjs
 ```
 
-最后一行是可选的 Node.js 检查，用来对照 Windows 和浏览器的回放结果。[构建与验证说明](CONTRIBUTING.md)
+最后两行是可选的 Node.js 检查，用来对照 Windows 和浏览器的回放结果。[构建与验证说明](CONTRIBUTING.md)
 
 </details>
 
