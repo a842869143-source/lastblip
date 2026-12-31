@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <strong>What changed when your game lost focus?</strong><br>
-  Pin the last minute on Windows. Measure the time between a USB disconnect, an output change and a window switch.
+  <strong>What interrupted your game?</strong><br>
+  Pin the last minute on Windows. Compare focus, audio and USB&nbsp;events.
 </p>
 
 <p align="center">
@@ -18,10 +18,9 @@
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
-  <a href="https://a842869143-source.github.io/lastblip/#en/cases">12 cases</a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">Offline reader</a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest">Releases</a>
+  <a href="README.zh-CN.md"><strong>中文</strong></a> ·
+  <a href="https://a842869143-source.github.io/lastblip/#en/cases">12 cases</a> ·
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">Offline reader</a>
 </p>
 
 <p align="center">
@@ -56,7 +55,7 @@ Select an event. Hold **Shift** and click another row or mark, or press **Ctrl +
     <img src="https://a842869143-source.github.io/lastblip/images/tour-en.gif?v=090" width="100%" alt="Windows demo. Change B from the output switch at 360 ms to the game return at 1,320 ms. Preview a measurement card.">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.9.0 &nbsp;·&nbsp; <a href="docs/images/interval-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/interval-night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/tag/v0.9.0">Windows v0.9.0</a> &nbsp;·&nbsp; <a href="docs/images/interval-en.png">Light</a> &nbsp;·&nbsp; <a href="docs/images/interval-night-en.png">Dark</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-en.mp4">12 s video</a></sub></p>
 
 **Need a second opinion?** Share a [PNG card](docs/images/interval-card-en.png) or copy Markdown. Both show the endpoint types, interval, order and counts per track. They omit names, clock times and replay codes. Timing alone cannot establish cause.
 

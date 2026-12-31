@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <strong>刚才游戏闪回桌面，前后发生了什么？</strong><br>
-  一键固定 Windows 最近一分钟，把窗口、声音、输出和 USB 变化放在同一条时间线上。
+  <strong>游戏切走前，发生了什么？</strong><br>
+  固定 Windows 最近一分钟，看清切窗、声音和 USB 变化的先后。
 </p>
 
 <p align="center">
@@ -18,10 +18,9 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://a842869143-source.github.io/lastblip/#zh/cases">12 个案例</a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">离线回放页</a> &nbsp;·&nbsp;
-  <a href="https://github.com/a842869143-source/lastblip/releases/latest">版本下载</a>
+  <a href="README.md"><strong>English</strong></a> ·
+  <a href="https://a842869143-source.github.io/lastblip/#zh/cases">12 个案例</a> ·
+  <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html">离线回放</a>
 </p>
 
 <p align="center">
@@ -56,7 +55,7 @@ LastBlip 在 Windows 10 和 11 x64 上本地运行。记录前台切换、播放
     <img src="https://a842869143-source.github.io/lastblip/images/tour-zh.gif?v=090" width="100%" alt="Windows 演示。将终点从 360 毫秒时的输出切换换成 1320 毫秒时的游戏切回，预览测量卡。">
   </picture>
 </p>
-<p align="center"><sub>Windows v0.9.0 &nbsp;·&nbsp; <a href="docs/images/interval-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/interval-night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
+<p align="center"><sub><a href="https://github.com/a842869143-source/lastblip/releases/tag/v0.9.0">Windows v0.9.0</a> &nbsp;·&nbsp; <a href="docs/images/interval-zh.png">浅色</a> &nbsp;·&nbsp; <a href="docs/images/interval-night-zh.png">深色</a> &nbsp;·&nbsp; <a href="https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-zh.mp4">12 秒演示</a></sub></p>
 
 **只想给别人看间隔？** 保存[测量卡 PNG](docs/images/interval-card-zh.png)或复制 Markdown。两者只展示端点类型、间隔、顺序和各轨道计数等信息，省去名称、实际钟点和回放码。时间接近不能证明因果。
 
