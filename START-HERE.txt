@@ -1,4 +1,4 @@
-LastBlip 0.8.0     Windows x64     English / 简体中文
+LastBlip 0.9.0     Windows x64     English / 简体中文
 
 Choose how to start
 
@@ -6,7 +6,7 @@ Choose how to start
   LastBlip.exe --demo    Try fictional events with sensors off.
   LastBlip.exe --reader  Read a code or report with sensors off.
 
-Dropping one or two .txt or .md reports onto the EXE opens a separate
+Dropping one to eight .txt or .md reports onto the EXE opens a separate
 reader. Other windows keep their current state. Switching to a demo or
 reading a report in an already active session leaves observation running.
 Use Pause & clear to stop it and discard the in-memory history.
@@ -18,6 +18,21 @@ events instead. Open a suggested case from the summary to check it.
 To catch the next interruption, start LastBlip.exe ahead of time.
 Hide to tray, press Ctrl + Shift + F8 when something happens, then click
 the tray icon. Pin again to replace the previous minute. Closing exits.
+
+Measure an interval with Ctrl+M or select an event and Shift+click another
+mark or row. Alt+A and Alt+B choose the endpoints. Only events strictly
+between them count. A PNG or Markdown summary keeps the interval and track
+counts without names, clock times or codes. A tie cannot establish order.
+
+Press Ctrl+B, then Add clip to keep a masked excerpt for later. The shelf
+holds up to eight clips in memory. Each can include hidden tracks within
+two seconds on either side, up to nine events. Match selects compatible
+clips. Starting observation, pausing, clearing or quitting empties the shelf.
+
+Open reports accepts 2 to 8 single-clip files together or one LB1 or LB2
+code per line. Keep demo and real clips separate. Use the same trigger.
+Choose Try 4 clips and press Ctrl+Enter. Select a time in the Output column
+to compare two clips. A question mark means the evidence is incomplete.
 
 Open Casebook and search for a symptom, such as "chime" or "USB".
 Click a time, then answer Matches, Different or Not captured.
@@ -55,7 +70,7 @@ with v0.1. Share this clip includes only the selected capture.
 For two clips, choose A/B review. Keep B and try Suggest A, or choose both.
 Check View Markdown before copying a report. LB3 includes both masked clips
 from all tracks with independent aliases, no gaps and no other captures.
-Use Read code or the included HTML reader. Two older LB1 or LB2 codes
+Use Open reports or the included HTML reader. Two older LB1 or LB2 codes
 can be pasted on separate lines if both mark the same kind of event.
 The Windows reader also has a Try A/B sample.
 
@@ -68,10 +83,10 @@ Save replay lets you choose an interactive .html file, a readable .md
 report or a plain .txt code. A trusted HTML replay works offline, with the
 code stored in the file. Clearing the view cannot change a saved copy.
 For an unfamiliar sender, ask for .txt or .md and use your own reader.
-Drop it into Read code or the included LastBlip-Replay.html file.
+Drop it into Open reports or the included LastBlip-Replay.html file.
 Choose two single clips with matching triggers for a comparison.
 Choose Preview copied text to see the report and code before copying.
-Paste the code into Read code or open LastBlip-Replay.html in a browser.
+Paste the code into Open reports or open LastBlip-Replay.html in a browser.
 In the HTML reader, select an event and choose Measure from selection.
 Time order is approximate. A meter reading does not prove audibility.
 Only changes after launch are visible. No automatic uploads. Avoid sharing
@@ -83,7 +98,7 @@ screenshots of the live view when you want to keep local names private.
   LastBlip.exe --demo    只看虚构示例，观察默认关闭。
   LastBlip.exe --reader  读取回放码或报告，观察默认关闭。
 
-把一两份 .txt 或 .md 报告拖到 EXE 图标上，会打开独立阅读窗口。
+把一至八份 .txt 或 .md 报告拖到 EXE 图标上，会打开独立阅读窗口。
 原有窗口状态不变。在正在观察的窗口里点“看演示”或读取报告，观察仍会在
 后台继续。点“暂停并清空”会关闭观察并清除内存记录。
 
@@ -93,6 +108,18 @@ Esc 关闭。Ctrl+F 用来搜索事件。还可以从摘要旁直接打开匹配
 想捕捉下次异常，先打开 LastBlip.exe。
 收至托盘后，出问题时按 Ctrl + Shift + F8，稍后点托盘图标查看。
 再次固定会替换原有片段。关闭主窗口即退出。
+
+按 Ctrl+M，或选中事件后按住 Shift 点另一行或标记。Alt+A 和 Alt+B
+可更换端点。只统计严格在两端之间的变化，同毫秒的事件无法判断先后。
+测量卡和 Markdown 保留间隔、轨道计数等信息，省去名称、钟点和回放码。
+
+按 Ctrl+B 打开片段夹，点“暂存当前片段”才会保存。内存最多存 8 段，
+每段独立脱敏，包含前后各 2 秒内最多 9 条记录，可能包含隐藏轨道。
+点“同类”选中可对照的片段。开始观察、暂停、清空和退出都会清空片段夹。
+
+“读取回放码”可以一次拖入 2 至 8 份单段报告，或每行粘贴一条 LB1 或
+LB2 码。触发类型要一致，演示与实际记录分开看。点“四段示例”，
+按 Ctrl+Enter，在“输出”列选一个时间即可对照两段。问号表示证据不足。
 
 打开“排查案例库”搜“掉桌面”“外放”或“断连”。点时间核对示例，再选
 “吻合”“不吻合”或“没抓到”。“使用预设”只带你到“重复观察”设置页。

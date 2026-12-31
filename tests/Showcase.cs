@@ -135,32 +135,34 @@ namespace LastBlip
             var demo=Demo.Example();
             var app=new Dashboard();
             app.SetTheme(night);
-            app.Show(w,demo,demo.Suggest(null),null,Mode.Demo,false,false,
+            // Start at the disconnect. The next event is an output switch
+            // 360 ms later. Moving B to the return changes the span to 1320 ms.
+            app.Show(w,demo,demo.Events[13],null,Mode.Demo,false,false,
                 w.T("Fictional events   ·   Sensors off","示例数据   ·   未开启观察"),true,null,Demo.Patterns(Triggers.Focus),false);
             var window=Screen(app);
             var overview=Scene(window,night);
             var dialogs=new Dialogs(null,app,w);
-            var share=dialogs.ShareView(Slice.Create(demo,demo.Suggest(null),true));
-            var scenes=new BitmapSource[5];
+            var measure=dialogs.IntervalView(demo,demo.Events[13],true);
+            var scenes=new BitmapSource[4];
             scenes[0]=overview;
-            var points=new Point[6];
-            points[0]=new Point(Width*.6,Height*.45);
-            points[1]=Location(app.Root,app.B("Share"));
-            // Show the real preview shrinking from five events to two.
-            // The final pointer stops on Save without opening a file dialog.
-            var cuts=new [] {20,46,66,86,120};
-            for (int index=1;index<=4;++index)
-            {
-                var picture=RenderDialog(share);
-                scenes[index]=Scene(window,night,picture);
-                if (index<4)
-                {
-                    var box=Checks.Descend<CheckBox>(share).First(b=>b.IsEnabled && b.IsChecked==true);
-                    points[index+1]=Target(share,box,picture);
-                    box.IsChecked=false;
-                }
-                else points[5]=Target(share,Checks.FindButton(share,w.T("Save replay…","保存回放…")),picture);
-            }
+            var points=new Point[5];
+            points[0]=new Point(Width*.46,Height*.45);
+            points[1]=Location(app.Root,app.B("Measure"));
+            var cuts=new [] {21,51,87,117};
+            var picture=RenderDialog(measure);
+            scenes[1]=Scene(window,night,picture);
+            var end=Checks.Descend<ComboBox>(measure).Last();
+            points[2]=Target(measure,end,picture);
+            end.SelectedIndex=17;
+            picture=RenderDialog(measure);
+            scenes[2]=Scene(window,night,picture);
+            var preview=Checks.FindButton(measure,w.T("Preview PNG","预览图片"));
+            points[3]=Target(measure,preview,picture);
+            preview.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            picture=RenderDialog(measure);
+            scenes[3]=Scene(window,night,picture);
+            // No file dialog, copy or save is triggered by rendering the tour.
+            points[4]=Target(measure,Checks.FindButton(measure,w.T("Save PNG","保存图片")),picture);
             string name=lang+(night ? "-night" : "");
             for (int frame=0;frame<144;++frame)
             {

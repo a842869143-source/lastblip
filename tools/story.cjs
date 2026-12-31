@@ -109,7 +109,90 @@ function handoff(lang) {
   lines.push('</svg>');
   save('share-mobile-'+lang,lines);
 }
+
+// The first row of the sample is at −1320 ms and the game returns at zero.
+// Distances, the two bounds and the four symbols come from that same sample.
+function measurement(lang,mobile) {
+  const zh=lang==='zh',t=(a,b)=>zh?b:a;
+  const width=mobile?680:1200, height=mobile?718:398;
+  const first=mobile?155:638,last=mobile?622:1143;
+  const at=ms=>+(first+(last-first)*ms/1320).toFixed(2);
+  const top=mobile?302:78, gap=mobile?60:62, left=mobile?36:53;
+  const fg='#f8fbff',muted='#c4d4ef',mint='#83f1dd';
+  const lines=[
+    '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-labelledby="title" font-family="'+fonts+'">',
+    '  <title id="title">'+t('USB disconnected 1320 ms before the game regained focus. The focus switch lasted 420 ms.',
+      '游戏切回前 1320 毫秒，USB 已断开。焦点离开了 420 毫秒。')+'</title>',
+    '  <defs><linearGradient id="ink" x2="1" y2=".38"><stop stop-color="#0c192f"/><stop offset="1" stop-color="#132d51"/></linearGradient></defs>',
+    '  <rect width="100%" height="100%" rx="24" fill="url(#ink)"/>'
+  ];
+  const put=(x,y,size,label,color=fg,weight=500,anchor='start')=>lines.push(
+    '  <text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+label+'</text>');
+  const line=(x,y,xx,yy,color,weight=2,dash='')=>lines.push(
+    '  <path d="M'+x+' '+y+'L'+xx+' '+yy+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>');
+  const title=t(['When did the','headset drop?'],['先断连，','还是先切窗？']);
+  const body=t(['The game lost focus for 420 ms.','USB dropped 900 ms earlier.'],
+    ['游戏失去焦点 420 毫秒。','耳机在切出前 900 毫秒就已断开。']);
+  if(mobile) {
+    put(left,69,zh?42:36,t('When did the headset drop?','先断连，还是先切窗？'),fg,700);
+    put(left,126,27,body[0],muted);
+    put(left,167,27,body[1],muted);
+    line(36,207,644,207,'#294462');
+  } else {
+    put(left,96,zh?47:42,title[0],fg,700);
+    put(left,155,zh?47:42,title[1],fg,700);
+    put(left,225,23,body[0],muted);
+    put(left,262,23,body[1],muted);
+    line(487,47,487,351,'#274567');
+  }
+  const by=top-17,mid=(first+last)/2;
+  line(first,by,mid-90,by,mint); line(mid+90,by,last,by,mint);
+  for (const x of [first,last]) {
+    line(x,by-9,x,by+9,mint,3);
+    line(x,by+13,x,top+4*gap+21,'#689db8',1.5,'4 6');
+  }
+  put(mid,by+9,29,'1320 ms',mint,700,'middle');
+  const labels=t(['USB','Output','Sound','Focus'],['USB','输出','声音','焦点']);
+  const names=t(['Disconnected','Changed','Level rose','420 ms'],['已断开','切换输出','电平升高','420 ms']);
+  const hues=['#ffbd7a','#d3b4ff','#64e1ce','#84baff'];
+  for(let i=0;i<4;i++) {
+    const y=top+gap*(i+1),x=at([0,360,580,900][i]),tone=hues[i];
+    put(mobile?36:521,y+8,mobile?25:22,labels[i],muted,550);
+    line(first,y,last,y,'#3c5779',1.5);
+    for(let v=1;v<22;v++)line(at(v*60),y-4,at(v*60),y+4,'#3c5779',1.2);
+    if(i===3) {
+      lines.push('  <rect x="'+x+'" y="'+(y-20)+'" width="'+(last-x)+'" height="40" rx="7" fill="#214876"/>');
+      for (const pos of [x,last]) lines.push('  <rect x="'+(pos-9)+'" y="'+(y-9)+'" width="18" height="18" rx="4" fill="'+tone+'"/>');
+      put((last+x)/2,y+8,23,names[i],fg,650,'middle');
+    } else {
+      const mark=i===0?'M0-12 12 10H-12Z':i===1?'M0-12 12 0 0 12-12 0Z':'M10 0A10 10 0 1 1-10 0A10 10 0 1 1 10 0Z';
+      lines.push('  <path d="'+mark+'" transform="translate('+x+' '+y+')" fill="'+tone+'"/>');
+      lines.push('  <rect x="'+(x+17)+'" y="'+(y-19)+'" width="'+(zh?125:157)+'" height="38" rx="6" fill="#112644"/>');
+      put(x+25,y+8,mobile?24:22,names[i],tone,550);
+    }
+    if(i!==3) line(x,y+16,at([360,580,900][i]),y+gap-16,'#7fa0bf',1.8,'4 7');
+  }
+  const link=t('Measure two events','换两个事件量一量');
+  const y=mobile?666:341, size=mobile?29:23;
+  put(left,y,size,link,mint,650);
+  const arrow=left+Math.round(size*(zh?8.8:10.5));
+  lines.push('  <path d="M'+arrow+' '+(y-8)+'h34m-11-11 11 11-11 11" fill="none" stroke="'+mint+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>');
+  lines.push('</svg>');
+  save('measure-'+(mobile?'mobile-':'')+lang,lines);
+}
+function measureButton(lang) {
+  const label=lang==='zh'?'试用间隔测量':'Try the timeline';
+  save('try-measure-'+lang,[
+    '<svg xmlns="http://www.w3.org/2000/svg" width="202" height="50" viewBox="0 0 202 50" role="img" aria-label="'+label+'">',
+    '  <rect x="3" y="1" width="196" height="46" rx="10" fill="#214fdb" stroke="#416ae3"/>',
+    '  <path transform="translate('+(lang==='zh'?30:22)+' 24)" d="M0-8V8 M20-8V8 M0 0H20 M5-5 0 0 5 5 M15-5 20 0 15 5" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/>',
+    '  <text x="117" y="29.5" fill="white" font-size="16" font-weight="600" text-anchor="middle" font-family="'+fonts+'">'+label+'</text>',
+    '</svg>'
+  ]);
+}
 for (const lang of ['en','zh']) {
+  measureButton(lang);
+  for (const mobile of [false,true]) measurement(lang,mobile);
   handoff(lang);
   const label=lang==='zh'?'试用整组对照':'Try a replay';
   const x=lang==='zh'?31:35;

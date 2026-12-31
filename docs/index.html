@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
   <title>LastBlip · What just happened on Windows?</title>
-  <meta name="description" content="Compare four Windows focus, audio and USB timelines. Try 12 troubleshooting cases and save a sample report. The demo uses fictional events only.">
+  <meta name="description" content="Measure the gap between focus, audio and USB events. Compare four clips and try 12 Windows troubleshooting cases using fictional events.">
   <meta property="og:title" content="LastBlip · What just happened on Windows?">
-  <meta property="og:description" content="Compare four interruptions, try twelve cases and preview a filtered replay without sharing PC activity.">
+  <meta property="og:description" content="Measure two events, compare interruptions and share a filtered replay using fictional examples.">
   <meta property="og:image" content="https://a842869143-source.github.io/lastblip/images/lastblip.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -24,7 +24,10 @@
   <script src="pair.js" defer></script>
   <script src="handoff.js" defer></script>
   <script src="overview.js" defer></script>
+  <link rel="stylesheet" href="interval.css">
+  <script src="interval.js" defer></script>
   <link rel="stylesheet" href="casebook.css">
+  <link rel="stylesheet" href="workbench.css">
   <script src="guide-data.js" defer></script>
   <script src="case-card.js" defer></script>
   <script src="casebook.js" defer></script>
@@ -48,9 +51,10 @@
     </header>
     <div class="hero wrap">
       <div class="art" aria-hidden="true"></div>
-      <h1 id="headline">Which app took focus?</h1>
-      <p id="intro">Select a mark to read its summary. Then try a preset to see what Windows would catch.</p>
+      <h1 id="headline">Why did the game lose focus?</h1>
+      <p id="intro">The headset disconnected. How long until the game regained focus?</p>
       <div class="hero-links">
+        <button id="tryMeasure" class="primary" type="button" aria-controls="intervalPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m18-14v14M3 12h18m-14-4-4 4 4 4m10-8 4 4-4 4"/></svg><span id="measureCTA">Measure interval</span></button>
         <a href="#en/cases" id="openBook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6q3 0 3 3v14q0-3-3-3H3z M21 4h-6q-3 0-3 3v14q0-3 3-3h6z"/></svg><span id="openText">12 Windows cases</span></a>
         <button type="button" id="tryPair"><span id="pairCTA"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
       </div>
@@ -100,6 +104,7 @@
           <div id="keys" aria-hidden="true"></div>
           <div id="surface">
             <div class="axis" aria-hidden="true"></div>
+            <div id="measureBand" hidden aria-hidden="true"></div>
             <div id="marks"></div>
             <span id="playhead" aria-hidden="true"></span>
           </div>
@@ -135,6 +140,7 @@
           </button>
         </div>
       </div>
+      <div id="intervalPanel" hidden></div>
     </section>
     <details id="groupSummary" hidden></details>
     <details id="mdFallback" hidden><summary id="mdHint"></summary><pre id="mdText" tabindex="0"></pre></details>

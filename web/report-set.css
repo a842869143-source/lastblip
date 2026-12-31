@@ -1,0 +1,98 @@
+/* The interactive table uses the same four shapes and ±2 s axis as the
+   replay. Keep actual offsets readable even when the axes have to go. */
+#reportSet { container-type:inline-size; margin:0 0 12px; scroll-margin-top:14px }
+#setHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 12px }
+#setTitle { margin:0; font-size:clamp(20px,4cqi,26px); text-wrap:balance }
+#setTitle .set-short { display:none }
+#copySet,#suggestA { color:var(--accent); padding:7px 11px }
+#copySet { display:flex; align-items:center; gap:8px; justify-content:center }
+#setFeedback { grid-column:1/-1; font-size:14px; color:var(--sound); text-align:right }
+#setInsight { font-size:16px; font-weight:600; line-height:1.5; margin:7px 0 3px; text-wrap:pretty }
+#setTable { width:100%; table-layout:fixed; border-spacing:3px; font-variant-numeric:tabular-nums }
+#setTable caption { color:var(--muted); text-align:left; padding:0 0 10px; text-wrap:pretty; font-size:14px }
+#setTable :is(th,td) { padding:0; text-align:center }
+#setTable thead th { font-size:14px; padding:6px 0; font-weight:600 }
+#setTable thead th:first-child { width:12% }
+#setTable .dot { width:9px; height:9px }
+#setTable thead .dot { margin-right:7px }
+#setTable small { font-size:13px; font-weight:500; margin-left:7px }
+#setTable button {
+  font-size:14px; font-weight:600; position:relative; border:0; display:flex; align-items:center;
+  justify-content:center; gap:7px; width:100%; padding:5px 3px; min-height:39px; border-radius:6px;
+  color:var(--tint,var(--muted)); font-variant-numeric:tabular-nums; background:var(--rail)
+}
+#setTable th button { background:transparent }
+#setTable .set-side:empty { display:none }
+#setTable .set-missing { color:var(--muted); font-weight:450 }
+#setTable .set-selected,#setTable tr:not([data-side=""]) th button { background:var(--chosen) }
+#setTable tr:not([data-side=""]) th button { color:var(--accent) }
+#setTable .set-selected { box-shadow:inset 0 0 0 1px var(--accent) }
+#setTable button:hover { background:var(--hover); box-shadow:inset 0 0 0 2px var(--accent) }
+#setTable button:focus-visible { z-index:1 }
+#setTable .set-axis { display:none }
+#setLegend,#setHint,#setMarkdown { color:var(--muted); font-size:13.5px; line-height:1.55; text-wrap:pretty }
+#setLegend { margin:8px 0 3px }
+#setMarkdown { margin:6px 0 15px }
+#setMarkdown summary { color:var(--accent); width:fit-content; cursor:pointer; padding-block:4px }
+#setMarkdown summary:hover { text-decoration:underline; text-underline-offset:4px }
+#setText { white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; min-height:164px }
+#setPicker { display:flex; align-items:center; justify-content:flex-start; gap:16px;
+  border-top:1px solid var(--line); padding-top:16px; scroll-margin-top:10px }
+#setPicker label { display:flex; gap:8px; align-items:center; flex:1 1 0; min-width:0; max-width:184px; color:var(--accent) }
+#setPicker select { background:var(--canvas); color:var(--ink); border:1px solid var(--rule);
+  border-radius:8px; cursor:pointer; font:inherit; min-height:38px; width:100%; min-width:0; padding:4px 9px }
+#setPicker select:hover { background:var(--hover) }
+@container (min-width:590px) {
+  #setTable td button:not(.set-missing) { display:grid; grid-template-columns:69px 1fr; gap:9px; padding:6px 13px 6px 5px }
+  #setTable .set-axis { display:block; position:relative; height:1px; background:var(--rule) }
+  #setTable .set-axis::before { content:""; position:absolute; width:1px; height:15px; top:-7px; left:50%; background:var(--rule) }
+  #setTable .set-axis .dot { position:absolute; top:-4px; margin-left:-4px }
+}
+@container (max-width:550px) {
+  #setTable small { display:block; margin:0; font-size:12px }
+  #setTable { border-spacing:2px }
+  #setTable thead th:first-child { width:14% }
+  #setTable button { min-height:42px; padding-inline:1px; gap:4px }
+  #setPicker { gap:10px }
+  #setPicker label { gap:6px }
+  #setPicker select { padding-inline:6px }
+  #setTitle { font-size:19px }
+}
+@container (max-width:430px) {
+  #setTitle .set-short { display:inline }
+  #setTitle .set-wide { display:none }
+  #setTable button,#setTable thead th { font-size:13px }
+  #setTable thead .dot,#copySet .ho-icon { display:none }
+  #setTable caption,#setLegend,#setHint { font-size:13px }
+  #setInsight { font-size:15px }
+  #setPicker { gap:6px }
+  #setPicker select { padding-inline:4px }
+  #copySet,#suggestA { font-size:13px; padding-inline:7px }
+}
+@container (max-width:340px) {
+  #setTable button { font-size:12px; gap:2px }
+  #setPicker select { padding-inline:1px; font-size:13px }
+  #setPicker label { gap:3px }
+  #setHead { gap:0 5px }
+  #setTitle { font-size:17px; letter-spacing:-.2px }
+}
+@container (max-width:300px) {
+  #setTable .set-unit { display:none }
+  #setTable .set-scale { display:block; margin:0 }
+}
+@container (min-width:301px) {
+  #setTable .set-scale { display:none }
+}
+@container (max-width:250px) {
+  #setPicker { flex-wrap:wrap }
+  #setPicker label { flex-basis:40% }
+  #setHead { grid-template-columns:1fr; gap:6px }
+}
+@media(pointer:coarse) {
+  #setTable button,#setPicker select,#suggestA,#copySet { min-height:44px }
+}
+@media(forced-colors:active) {
+  #setTable button { border:1px solid ButtonText }
+  #setTable .set-selected,#setTable tr:not([data-side=""]) th button { border:2px solid Highlight }
+  #setTable .set-axis { display:none }
+}

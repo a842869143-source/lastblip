@@ -50,6 +50,12 @@ The [Windows Terminal palette](https://learn.microsoft.com/en-us/windows/termina
 
 [Firefox Profiler](https://github.com/firefox-devtools/profiler/blob/main/docs-user/guide-getting-started.md#share-a-profile) provides choices about data to exclude before sharing. In LastBlip a sender can remove entire tracks from one clip, inspect the result and save a local file. A helper who needs only the timing pattern can receive the group's Markdown table. If they need to see both events, a two-row text code can be enough. Public links are reserved for fictional examples.
 
+## How far apart were two changes?
+
+[PowerToys Screen Ruler](https://learn.microsoft.com/en-us/windows/powertoys/screen-ruler) makes a measurement a shortcut away. [Perfetto's area selection](https://perfetto.dev/docs/visualization/perfetto-ui) lets you inspect activity across tracks. LastBlip uses two recorded events as handles. Move the start from the [loss of focus](https://a842869143-source.github.io/lastblip/#en/switch/0?measure=4-5) to the [USB disconnect](https://a842869143-source.github.io/lastblip/#en/switch/0?measure=1-5). The end stays fixed. The interval changes from 420 to 1,320 ms.
+
+[CopyQ](https://github.com/hluk/CopyQ) lets you browse and reuse saved items. LastBlip keeps only the clips you add to the shelf during a session. It never monitors the clipboard. [Grafana Explore](https://grafana.com/docs/grafana/latest/explore/get-started-with-explore/) offers side-by-side investigation. Here you choose a cell in a group to compare two excerpts, then decide whether a timing table alone will answer the question.
+
 ## When another tool fits better
 
 This comparison uses the linked project descriptions. It is not a head-to-head accuracy or performance test.
@@ -65,7 +71,7 @@ This comparison uses the linked project descriptions. It is not a head-to-head a
 
 ## How to help someone with a code
 
-1. Open the [offline reader from the project release](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) or use **Read code** in the Windows app. Ask for the replay code in plain text.
+1. Open the [offline reader from the project release](https://github.com/a842869143-source/lastblip/releases/latest/download/LastBlip-Replay.html) or use **Open reports** in the Windows app. Ask for the replay code in plain text.
 2. Paste a report. The selected event is at zero. Pick another row to examine it. The chart keeps the original zero. In the offline reader, **Measure from selection** changes the list offsets so you can read the difference directly.
 3. Ask what the person noticed, then propose one reversible check. For a focus trip, see whether it recurs without manual switching. For an output change, compare Windows Sound settings with the app's selected output.
 4. If that check makes no difference, keep the negative result. Nearby changes may be unrelated.

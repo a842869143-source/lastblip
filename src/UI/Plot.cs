@@ -13,7 +13,7 @@ namespace LastBlip
             FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         private static readonly Typeface Strong = new Typeface(Face.FontFamily,
             FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-        private static readonly Brush Wash = Art.Brush("#142C6AFF"), DarkWash = Art.Brush("#2289AEFF"),
+        private static readonly Brush Wash = Art.Brush("#142C6AFF"), DarkWash = Art.Brush("#1789AEFF"),
             Shade = Art.Brush("#0D58709A"), DarkShade = Art.Brush("#14BACDF9");
         public Palette Colors;
         public Frame Frame;
@@ -23,7 +23,8 @@ namespace LastBlip
         public long Origin;
         public Track? Filter;
         private EventSearch search = EventSearch.Empty;
-        public Action<PointEvent> Click;
+        public Action<PointEvent> Click, Hover;
+        private static readonly Brush CursorInk=Art.Brush("#83EFDB"), TimeWash=Art.Brush("#156AE1C8");
         public bool Masked;
         private PointEvent hovered, rowOver;
         private readonly List<KeyValuePair<Rect,PointEvent>> labels = new List<KeyValuePair<Rect,PointEvent>>();
@@ -55,6 +56,7 @@ namespace LastBlip
         {
             if (item == rowOver) return;
             rowOver = item;
+            if (Hover!=null) Hover(item);
             InvalidateVisual();
         }
         private FormattedText Format(string text, double size, Brush brush, bool strong)
@@ -74,14 +76,15 @@ namespace LastBlip
         private void Guide(DrawingContext dc, PointEvent mark, bool withTime)
         {
             double x = X(mark.At);
-            var color = Colors.Accent;
+            var color = Colors.Night ? CursorInk : Colors.Accent;
             dc.DrawLine(new Pen(color, 1.25), new Point(x, Axis-3), new Point(x, ActualHeight-2));
             if (!withTime) return;
             string when = Small ? Words.Offset(mark.At - Origin) : W.Stamp(mark.At - Origin);
             var value = Format(when, 12, Colors.OnFill, true);
             double width = Math.Ceiling(value.Width)+15;
             double start = Math.Round(Math.Min(ActualWidth - width - 2, Math.Max(0,x - width/2)));
-            dc.DrawRoundedRectangle(Colors.Fill, null, new Rect(start,2,width,21), 5,5);
+            var labelBrush=Colors.Night ? CursorInk : Colors.Fill;
+            dc.DrawRoundedRectangle(labelBrush, null, new Rect(start,2,width,21), 5,5);
             dc.DrawText(value,new Point(start+7,Math.Round(12.5-value.Height/2)));
             var pointer = new StreamGeometry();
             using (var g = pointer.Open())
@@ -90,7 +93,7 @@ namespace LastBlip
                 g.LineTo(new Point(x+4,22),true,false);
                 g.LineTo(new Point(x,27),true,false);
             }
-            dc.DrawGeometry(Colors.Fill,null,pointer);
+            dc.DrawGeometry(labelBrush,null,pointer);
         }
 
         // Keep annotations in data coordinates. A band requires both observed
@@ -190,7 +193,14 @@ namespace LastBlip
             var rule = new Pen(Colors.Line,1);
             var ticks = Small ? 4 : 6;
             var active = InRange(hovered) ? hovered : InRange(rowOver) ? rowOver : Selected;
-            if (!Small && InRange(Selected))
+            if (InRange(active) && InRange(Selected) && active!=Selected)
+            {
+                double first=X(Selected.At), last=X(active.At);
+                dc.DrawRectangle(TimeWash,null,new Rect(Math.Min(first,last),Axis,Math.Abs(first-last),ActualHeight-Axis-1));
+                dc.DrawLine(new Pen(Colors.Accent,1){DashStyle=DashStyles.Dash},
+                    new Point(first,Axis),new Point(first,ActualHeight-2));
+            }
+            else if (!Small && InRange(Selected))
             {
                 double start = Math.Max(Left,X(Selected.At-Slice.Radius));
                 double end = Math.Min(Right,X(Selected.At+Slice.Radius));
@@ -280,6 +290,7 @@ namespace LastBlip
             Cursor = item==null || Click==null ? Cursors.Arrow : Cursors.Hand;
             if (hovered==item) return;
             hovered=item;
+            if (Hover!=null) Hover(item);
             ToolTip = item==null ? null : W.Flow(item,Masked);
             InvalidateVisual();
         }
@@ -287,6 +298,7 @@ namespace LastBlip
         {
             base.OnMouseLeave(e);
             hovered=null; ToolTip=null;
+            if (Hover!=null) Hover(null);
             InvalidateVisual();
         }
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)

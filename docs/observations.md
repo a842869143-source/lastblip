@@ -18,6 +18,18 @@ Ctrl+F searches the current minute or received excerpt. It matches part of an ap
 
 Typing leaves live observation running. Enter first pins the displayed frame in live mode. Subsequent Enter and Shift+Enter follow the event list and wrap. Esc clears the query. Switching to Repeats, re-pinning via the global shortcut, changing previews, hiding, minimizing, clearing or pausing also clears it. Text-box undo is disabled. The app does not save or export search terms. Focus analysis and sharing use the unfiltered frame. Review the masked excerpt, which can include events hidden by a search or track filter.
 
+## Measuring an interval
+
+Select a row, then Shift+click another row or mark. **Ctrl+M** opens both selectors. The measurement uses the underlying snapshot, including tracks hidden from the list. Only events strictly between A and B enter the four counts. Other events with the same timestamp as either endpoint are counted separately. Two events in the same millisecond have no known order. Swapping A and B reverses the sign without changing the counts.
+
+A measurement [card](images/interval-card-en.png) and Markdown use endpoint categories, interval, order, counts and demo or partial indicators. They omit event names, absolute times, intermediate offsets and replay codes. Review a timing pattern before sharing. A full minute can contain events that will fall outside a short replay.
+
+## Saving a few examples in memory
+
+**Ctrl+B** opens the Windows shelf. **Add clip** makes a new masked LB1 excerpt around the selected event, with up to nine rows from all tracks within ±2 s. It drops any capture gaps. Each entry has its own aliases. The shelf has eight slots. Remove an entry to make space. Adding an excerpt lets it outlive the current minute. Starting observation, pausing, clearing or exiting discards the shelf. It does not monitor the clipboard, save a file or restore clips after restart.
+
+**Match** selects the same inferred trigger and demo status. Reviewing two entries opens a pair. Three to eight open the [report table](replay.md#comparing-several-reports). Shelf order determines the row numbers.
+
 ## How a summary is built
 
 Selecting a mark runs [local rules](../src/Core/Brief.cs). There is no account, web request, external model or downloaded knowledge base. **Summary** separates a recorded timing relationship, one check you can try and a limitation. **Evidence** shows up to nine rows from all tracks within ±2 s of the selected event. Under load the selected edge, its partner and the rows used for the observation take priority. The full minute stays available in the event list.

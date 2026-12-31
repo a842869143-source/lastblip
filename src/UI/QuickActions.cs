@@ -39,7 +39,9 @@ namespace LastBlip
             Action<QuickAction> add = item => { if (enabled(item.Id)) result.Add(item); };
             add(new QuickAction("BookButton","book","Browse cases","浏览排查案例库","casebook troubleshoot guide 排查 故障 示例"));
             add(new QuickAction("ReadButton","code","Read a replay code or file","读取回放码或文件",
-                "open import report LB1 LB2 LB3 paste drop .txt .md markdown 选择文件 导入文件 打开文件 拖入 粘贴 报告 文本"));
+                "open import report LB1 LB2 LB3 paste drop compare files .txt .md markdown 选择文件 导入文件 打开文件 拖入 粘贴 报告 文本 批量 多份 对照"));
+            add(new QuickAction("ShelfButton","shelf","Open clip shelf","打开片段夹",
+                "bookmark keep review collection clips 收藏 暂存 收集 跨分钟 对照","Ctrl+B"));
             const string formats = "share export report save file offline .html .md .txt .png markdown 导出文件 保存报告 保存回放 离线文件 离线回放 图片 脱敏";
             if (repeats)
             {
@@ -61,6 +63,8 @@ namespace LastBlip
                     add(new QuickAction("Zoom","zoom","Inspect ±2 seconds","查看前后 2 秒","zoom selection 2s 放大 细节 前后两秒"));
                     add(new QuickAction("Overview","clock","Show all 60 seconds","显示完整 60 秒","overview reset zoom minute 全览 缩小 一分钟"));
                 }
+                if (mode!=Mode.Paused) add(new QuickAction("Measure","ruler","Measure interval","测量间隔",
+                    "measure duration time elapsed delta milliseconds gap between events 时差 两点 时间差 毫秒 持续","Ctrl+M"));
                 add(new QuickAction("Share","share","Preview masked report","预览脱敏分享报告",formats+" 片段"));
                 add(new QuickAction("AutoBrief","document","Show summary","查看自动摘要","brief summary 总结 分析"));
                 add(new QuickAction("EvidenceTab","timeline","Inspect evidence","查看事件依据","nearby related clues 线索 附近 证据"));

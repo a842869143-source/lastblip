@@ -179,6 +179,24 @@ namespace LastBlip
             dash.Choose += delegate(PointEvent e) { session.Choose(visible, e); Refresh(); };
             // Handle Ctrl+F at window level before any child needs to have focus.
             PreviewKeyDown += dash.SearchKeyDown;
+            dash.B("Measure").Click += delegate { Measure(null); };
+            dash.MeasureTo += Measure;
+            dash.B("ShelfButton").Click += delegate
+            {
+                var selected=session.Selection(visible);
+                var clip=repeatOpen ? panel.Selected() : selected==null ? null : session.Export(visible,selected);
+                var choice=Popup.BrowseShelf(session.Shelf,clip);
+                if (choice!=null) { repeatOpen=false; session.Open(choice); }
+                Refresh();
+            };
+            PreviewKeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (e.Handled || Keyboard.Modifiers!=ModifierKeys.Control || (e.Key!=Key.M && e.Key!=Key.B)) return;
+                var action=dash.B(e.Key==Key.M ? "Measure" : "ShelfButton");
+                if (!action.IsVisible || !action.IsEnabled) return;
+                e.Handled=true;
+                if (!e.IsRepeat) action.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
             dash.B("Quick").Click += delegate { ShowQuickActions(); };
             PreviewKeyDown += delegate(object sender, KeyEventArgs e)
             {
@@ -246,8 +264,19 @@ namespace LastBlip
             dash.B("Help").Click += delegate { Popup.Help(Health()); };
         }
 
+        private void Measure(PointEvent second)
+        {
+            var selected=session.Selection(visible);
+            if (repeatOpen || selected==null) return;
+            if (session.Mode==Mode.Live) { session.Choose(visible,selected); Refresh(); }
+            Popup.Measure(visible,selected,session.Synthetic,session.Mode==Mode.Replay,second);
+        }
+
         private void OpenReports(string[] files)
         {
+            ReportSet set;
+            ReportProblem problem;
+            if (ReportSet.TryOpen(files,out set,out problem)) { Popup.CompareReports(set); return; }
             ReplayFiles replay;
             if (files.Length != 0 && ReplayFiles.TryOpen(files,out replay))
             {
@@ -255,7 +284,7 @@ namespace LastBlip
                 else { session.Open(replay.Single); Refresh(); }
                 return;
             }
-            var slice = Popup.Read(files.Length != 0);
+            var slice = Popup.Read(files.Length != 0,problem);
             if (slice != null) { session.Open(slice); Refresh(); }
         }
 
@@ -324,6 +353,9 @@ namespace LastBlip
 
         private void Reset(bool start)
         {
+            // Tray commands remain usable during a modal review. Remove old
+            // views too, so they cannot restore an excerpt after Pause & clear.
+            foreach (Window dialog in OwnedWindows) dialog.Close();
             StopSensors();
             session.Reset(start);
             if (start)
@@ -412,7 +444,7 @@ namespace LastBlip
             previousHealth = health;
             dash.Show(w, visible, session.Selection(visible), session.Filter,
                 session.Mode, session.Running, bound, health, session.Synthetic,
-                session.Received, DisplayWatch, repeatOpen, Clock.Now, session.Search, !session.Capture.HasSession);
+                session.Received, DisplayWatch, repeatOpen, Clock.Now, session.Search, !session.Capture.HasSession, session.Shelf.Count);
         }
 
         private void Refresh()

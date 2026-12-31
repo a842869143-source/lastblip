@@ -62,10 +62,10 @@ textarea::placeholder{color:var(--muted)}
 #status:empty{display:none}
 #samples{margin-top:26px;border-top:1px solid var(--line);padding-top:21px;display:grid;gap:5px}
 #samples strong{margin-bottom:5px}
-#samples button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border-color:transparent;
+#samples>button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border-color:transparent;
   padding:9px 10px;font-weight:450}
-#samples button:hover{background:var(--hover)}
-#samples button[aria-pressed=true]{background:var(--chosen);color:var(--accent);font-weight:600}
+#samples>button:hover{background:var(--hover)}
+#samples>button[aria-pressed=true]{background:var(--chosen);color:var(--accent);font-weight:600}
 article{min-width:0}
 h2{font-size:clamp(21px,2.25vw,26px);font-weight:650;letter-spacing:-.45px;margin:11px 0 20px;line-height:1.3}
 #kind{display:flex;align-items:center;gap:7px;line-height:1;font-size:13px;color:var(--output);font-weight:600}
@@ -168,7 +168,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   .layout.preloaded article{order:-1}
   aside p{margin-bottom:14px}
   #samples{margin:15px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-top:none;padding-top:0}
-  #samples strong{margin:0}#samples button{padding:6px 8px;gap:6px}
+  #samples strong{margin:0}#samples>button{padding:6px 8px;gap:6px}
   textarea{min-height:76px;height:82px}
 }
 @media(max-width:520px){
@@ -177,7 +177,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   .brand{font-size:20px}.brand svg{width:30px}
   #samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #samples strong{grid-column:span 2}
-  #samples button{font-size:13px;line-height:1.3}
+  #samples>button{font-size:13px;line-height:1.3}
   #timing{padding:13px}#gaps{font-size:12px}
   .gap{gap:2px;padding:0 1px}
   .node{width:21px;height:21px}
@@ -253,11 +253,13 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
 }
 /* END docs/pair.css */
 
-#pairExample{
-  display:flex;align-items:center;gap:11px;font-weight:600;margin-top:8px;padding:10px;
+.compare-examples{display:grid;gap:7px;flex-basis:100%;grid-column:1/-1;margin-bottom:5px}
+.compare-examples small{margin-left:auto;font-weight:450}
+#pairExample,#setExample{
+  display:flex;align-items:center;gap:11px;font-weight:600;padding:10px;
   text-align:left;border-color:var(--line);width:100%;background:var(--canvas);color:var(--accent)
 }
-#pairExample:hover,#pairExample[aria-pressed=true]{background:var(--chosen)}
+#pairExample:hover,#pairExample[aria-pressed=true],#setExample:hover,#setExample[aria-pressed=true]{background:var(--chosen)}
 #pairExample::before{content:"A/B";font:700 13px Consolas,monospace;letter-spacing:-.4px}
 #dual{margin:0 0 18px}
 #dualPlot{background:#111f38;padding:20px 22px;border-radius:15px}
@@ -275,7 +277,12 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #dualPlot{padding:15px 12px}
   #pairLanes{gap:1px}
   #pairLanes button{padding:7px 6px;font-size:13px}
-  #pairExample{justify-content:center}
+  #pairExample,#setExample{justify-content:center}
+}
+@media(max-width:835px){
+  .compare-examples{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0}
+  .compare-examples small{display:none}
+  #pairExample,#setExample{padding-inline:6px;font-size:13px;line-height:1.3;gap:7px}
 }
 /* BEGIN docs/casebook.css */
 /* The public demo and the single-file reader share one casebook. */
@@ -598,6 +605,215 @@ footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:13px;flex-
   #replayModes button[aria-pressed=true],#exportActions #downloadReplay { outline:2px solid Highlight }
 }
 /* END docs/handoff.css */
+/* BEGIN docs/interval.css */
+/* The measurement can sit inside either the example player or a file opened offline. */
+.iv {
+  --iv-accent:var(--blue,var(--accent)); --iv-paper:var(--panel,var(--canvas));
+  --iv-track:var(--paper,var(--rail)); --iv-chosen:var(--active,var(--chosen));
+  container-type:inline-size; color:var(--ink); font-variant-numeric:tabular-nums;
+  border-top:1px solid var(--line); min-width:0;
+}
+.iv svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round }
+.iv button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:36px; font-size:14px;
+  font-weight:600; color:var(--iv-accent); padding:4px 9px; border:0; background:none; border-radius:7px }
+.iv button:hover:not(:disabled) { background:var(--hover) }
+.iv :is(button,select,summary):focus-visible { outline:3px solid var(--iv-accent);outline-offset:2px }
+.iv .iv-toggle { width:100%; min-height:51px; padding:10px 0; border-radius:0; text-align:left; gap:12px }
+.iv .iv-toggle:focus-visible { outline-offset:-2px }
+.iv .iv-toggle:hover:not(:disabled) { background:none }
+.iv-toggle:hover .iv-title { text-decoration:underline; text-underline-offset:4px }
+.iv-title,.iv-duration { flex:none }
+.iv-compact { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:400; color:var(--muted) }
+.iv-duration { margin-left:auto; color:var(--ink) }
+.iv .iv-toggle[aria-expanded=true] .iv-duration { visibility:hidden }
+.iv .iv-toggle[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+.iv-body { padding-block:2px 16px }
+.iv-fields,.iv-field,.iv-field label,.iv-ledger,.iv-foot,.iv-tally { display:flex;align-items:center;gap:12px }
+.iv-fields { gap:18px }
+.iv-field,.iv-field label { flex:1 1 0;min-width:0;gap:7px }
+.iv-field label { border-radius:8px;background:var(--iv-track);border:1px solid var(--line);padding:0 7px 0 12px }
+.iv-field label:focus-within { border-color:var(--iv-accent) }
+.iv-letter { font-size:14px;font-weight:700;color:var(--iv-accent) }
+.iv-field select { width:100%;min-width:0;color:var(--ink);background:transparent;cursor:pointer;
+  font:inherit;font-size:14px; font-variant-numeric:tabular-nums; min-height:40px; padding:6px 4px; border:0; border-radius:4px }
+.iv-field option { color:var(--ink); background-color:var(--iv-paper) }
+.iv-field option:disabled { color:var(--muted) }
+.iv-field .iv-use { font-size:13px }
+.iv button:disabled { color:var(--muted); font-weight:400; cursor:default }
+.iv .iv-swap { color:var(--ink);border:1px solid var(--line);height:38px;width:38px;flex:none }
+.iv-ledger { margin:18px 0 4px; flex-wrap:wrap }
+.iv-ledger strong { font-size:clamp(23px,3cqi,32px);letter-spacing:-.026em;line-height:1.15;font-weight:670 }
+.iv-order { color:var(--iv-accent);font-weight:600;font-size:15px }
+.iv-ruler { position:relative; flex:1; min-width:100px; margin:0; height:22px }
+.iv-scale { position:absolute; inset:0 24px; overflow:hidden;
+  background:linear-gradient(var(--iv-accent),var(--iv-accent)) center / 100% 2px no-repeat }
+.iv-ruler::before,.iv-ruler::after { position:absolute; line-height:22px; color:var(--iv-accent); font-size:14px; font-weight:680 }
+.iv-ruler::before { content:attr(data-first); left:1px; width:23px; border-right:2px solid }
+.iv-ruler::after { content:attr(data-last); right:1px; width:23px; text-align:right; border-left:2px solid }
+.iv-ruler i { position:absolute;top:50%;transform:translate(-50%,-50%);height:15px;width:4px;background:var(--iv-lane);box-shadow:0 0 0 2px var(--iv-paper) }
+.iv-tally { flex-wrap:wrap; gap:6px 17px; padding:9px 0 13px; font-size:14px }
+.iv-between { font-weight:600 }
+.iv-lane0 { --iv-lane:var(--focus,#265bc3) }
+.iv-lane1 { --iv-lane:var(--sound,#077361) }
+.iv-lane2 { --iv-lane:var(--output,#763ab8) }
+.iv-lane3 { --iv-lane:var(--usb,#a54c08) }
+:root[data-mode=dark] .iv { --focus:#8dbeff; --sound:#58e0cc; --output:#c9a5ff; --usb:#ffb476 }
+.iv-tally [class^=iv-lane] { display:flex; gap:7px; align-items:center }
+.iv-tally [class^=iv-lane]::before { content:""; display:block; width:9px; height:9px; background:var(--iv-lane); border-radius:2px }
+.iv-tally .iv-lane1::before { border-radius:50% }
+.iv-tally .iv-lane2::before { border-radius:1px; transform:rotate(45deg) }
+.iv-tally .iv-lane3::before { clip-path:polygon(50% 0,100% 100%,0 100%) }
+.iv-foot { border-top:1px solid var(--line); padding-top:11px; flex-wrap:wrap;gap:6px 10px }
+.iv-fine,.iv-feedback,.iv-md summary { color:var(--muted); font-size:13px; margin:0 }
+.iv-fine { margin-right:auto }
+.iv-md summary { cursor:pointer; width:fit-content; padding-block:7px }
+.iv-md pre { margin:6px 0 0;background:var(--iv-track);color:var(--ink);border-radius:8px;
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;font-size:13px;line-height:1.6 }
+.iv .iv-copy { padding-inline:6px }
+.iv .iv-image,.iv .iv-save { padding:6px 11px; background:var(--iv-chosen); color:var(--iv-accent) }
+.iv-figure { margin-block:14px 10px }
+.iv-figure canvas { display:block; width:min(100%,740px); height:auto; margin:auto; border-radius:11px; border:1px solid var(--line) }
+.iv-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:min(100%,740px); margin:10px auto }
+.iv-actions span { color:var(--muted);font-size:13px; margin-right:auto }
+.iv .iv-save { color:white; background:#2051ca }
+.iv .iv-save:hover:not(:disabled) { background:#153eab }
+@container(max-width:340px) {
+  .iv .iv-image,.iv .iv-copy { gap:5px; font-size:13px }
+  .iv .iv-image { padding:5px 8px }
+}
+.iv-md { margin-top:1px }
+.iv-feedback:empty { display:none }
+.iv-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@container (max-width:850px) {
+  .iv-fields { gap:10px }
+  .iv-field { flex-direction:column;align-items:flex-start;gap:0 }
+  .iv-field label { width:100%;flex:auto }
+  .iv-swap { align-self:flex-start; margin-top:2px }
+  .iv-md { margin-top:0 }
+  .iv-ledger { margin-top:10px }
+}
+@container (max-width:610px) {
+  .iv .iv-toggle { gap:8px }
+  .iv-compact { display:none }
+  .iv-fields { flex-direction:column;position:relative;gap:16px }
+  .iv-field { width:100%; padding-right:0 }
+  .iv-field label { padding-left:9px }
+  .iv-field .iv-use { padding:2px;min-height:30px }
+  .iv .iv-swap { position:absolute;right:1px;top:46px; height:34px; min-height:34px; width:34px; margin:0;transform:rotate(90deg) }
+  .iv-tally { gap:6px 14px;font-size:13px }
+  .iv-between,.iv-fine { width:100% }
+  .iv-ruler { flex-basis:100%;margin:4px 0 }
+  .iv-field select { font-size:13px;padding-inline:0 }
+  .iv-foot { gap:3px 9px }
+  .iv .iv-copy { padding-left:0 }
+  .iv-feedback { order:3 }
+}
+@media (forced-colors:active) {
+  .iv-ruler { border-top:1px solid CanvasText }
+  .iv-ruler i { background:ButtonText }
+  .iv-field label { border-color:ButtonBorder }
+}
+/* END docs/interval.css */
+/* BEGIN web/report-set.css */
+/* The interactive table uses the same four shapes and ±2 s axis as the
+   replay. Keep actual offsets readable even when the axes have to go. */
+#reportSet { container-type:inline-size; margin:0 0 12px; scroll-margin-top:14px }
+#setHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 12px }
+#setTitle { margin:0; font-size:clamp(20px,4cqi,26px); text-wrap:balance }
+#setTitle .set-short { display:none }
+#copySet,#suggestA { color:var(--accent); padding:7px 11px }
+#copySet { display:flex; align-items:center; gap:8px; justify-content:center }
+#setFeedback { grid-column:1/-1; font-size:14px; color:var(--sound); text-align:right }
+#setInsight { font-size:16px; font-weight:600; line-height:1.5; margin:7px 0 3px; text-wrap:pretty }
+#setTable { width:100%; table-layout:fixed; border-spacing:3px; font-variant-numeric:tabular-nums }
+#setTable caption { color:var(--muted); text-align:left; padding:0 0 10px; text-wrap:pretty; font-size:14px }
+#setTable :is(th,td) { padding:0; text-align:center }
+#setTable thead th { font-size:14px; padding:6px 0; font-weight:600 }
+#setTable thead th:first-child { width:12% }
+#setTable .dot { width:9px; height:9px }
+#setTable thead .dot { margin-right:7px }
+#setTable small { font-size:13px; font-weight:500; margin-left:7px }
+#setTable button {
+  font-size:14px; font-weight:600; position:relative; border:0; display:flex; align-items:center;
+  justify-content:center; gap:7px; width:100%; padding:5px 3px; min-height:39px; border-radius:6px;
+  color:var(--tint,var(--muted)); font-variant-numeric:tabular-nums; background:var(--rail)
+}
+#setTable th button { background:transparent }
+#setTable .set-side:empty { display:none }
+#setTable .set-missing { color:var(--muted); font-weight:450 }
+#setTable .set-selected,#setTable tr:not([data-side=""]) th button { background:var(--chosen) }
+#setTable tr:not([data-side=""]) th button { color:var(--accent) }
+#setTable .set-selected { box-shadow:inset 0 0 0 1px var(--accent) }
+#setTable button:hover { background:var(--hover); box-shadow:inset 0 0 0 2px var(--accent) }
+#setTable button:focus-visible { z-index:1 }
+#setTable .set-axis { display:none }
+#setLegend,#setHint,#setMarkdown { color:var(--muted); font-size:13.5px; line-height:1.55; text-wrap:pretty }
+#setLegend { margin:8px 0 3px }
+#setMarkdown { margin:6px 0 15px }
+#setMarkdown summary { color:var(--accent); width:fit-content; cursor:pointer; padding-block:4px }
+#setMarkdown summary:hover { text-decoration:underline; text-underline-offset:4px }
+#setText { white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; min-height:164px }
+#setPicker { display:flex; align-items:center; justify-content:flex-start; gap:16px;
+  border-top:1px solid var(--line); padding-top:16px; scroll-margin-top:10px }
+#setPicker label { display:flex; gap:8px; align-items:center; flex:1 1 0; min-width:0; max-width:184px; color:var(--accent) }
+#setPicker select { background:var(--canvas); color:var(--ink); border:1px solid var(--rule);
+  border-radius:8px; cursor:pointer; font:inherit; min-height:38px; width:100%; min-width:0; padding:4px 9px }
+#setPicker select:hover { background:var(--hover) }
+@container (min-width:590px) {
+  #setTable td button:not(.set-missing) { display:grid; grid-template-columns:69px 1fr; gap:9px; padding:6px 13px 6px 5px }
+  #setTable .set-axis { display:block; position:relative; height:1px; background:var(--rule) }
+  #setTable .set-axis::before { content:""; position:absolute; width:1px; height:15px; top:-7px; left:50%; background:var(--rule) }
+  #setTable .set-axis .dot { position:absolute; top:-4px; margin-left:-4px }
+}
+@container (max-width:550px) {
+  #setTable small { display:block; margin:0; font-size:12px }
+  #setTable { border-spacing:2px }
+  #setTable thead th:first-child { width:14% }
+  #setTable button { min-height:42px; padding-inline:1px; gap:4px }
+  #setPicker { gap:10px }
+  #setPicker label { gap:6px }
+  #setPicker select { padding-inline:6px }
+  #setTitle { font-size:19px }
+}
+@container (max-width:430px) {
+  #setTitle .set-short { display:inline }
+  #setTitle .set-wide { display:none }
+  #setTable button,#setTable thead th { font-size:13px }
+  #setTable thead .dot,#copySet .ho-icon { display:none }
+  #setTable caption,#setLegend,#setHint { font-size:13px }
+  #setInsight { font-size:15px }
+  #setPicker { gap:6px }
+  #setPicker select { padding-inline:4px }
+  #copySet,#suggestA { font-size:13px; padding-inline:7px }
+}
+@container (max-width:340px) {
+  #setTable button { font-size:12px; gap:2px }
+  #setPicker select { padding-inline:1px; font-size:13px }
+  #setPicker label { gap:3px }
+  #setHead { gap:0 5px }
+  #setTitle { font-size:17px; letter-spacing:-.2px }
+}
+@container (max-width:300px) {
+  #setTable .set-unit { display:none }
+  #setTable .set-scale { display:block; margin:0 }
+}
+@container (min-width:301px) {
+  #setTable .set-scale { display:none }
+}
+@container (max-width:250px) {
+  #setPicker { flex-wrap:wrap }
+  #setPicker label { flex-basis:40% }
+  #setHead { grid-template-columns:1fr; gap:6px }
+}
+@media(pointer:coarse) {
+  #setTable button,#setPicker select,#suggestA,#copySet { min-height:44px }
+}
+@media(forced-colors:active) {
+  #setTable button { border:1px solid ButtonText }
+  #setTable .set-selected,#setTable tr:not([data-side=""]) th button { border:2px solid Highlight }
+  #setTable .set-axis { display:none }
+}
+/* END web/report-set.css */
 @media(forced-colors:active) {
   .row[aria-pressed=true],.mark.selected,#samples [aria-pressed=true]{outline:2px solid Highlight}
   #scope{border:1px solid CanvasText}
@@ -631,12 +847,22 @@ LastBlip</div>
 <div class="actions"><button type="button" id="read" class="primary"></button><button type="button" id="clear"></button></div>
 <div id="status" role="alert"></div>
 <div id="readerNotice" class="reader-sr" role="status"></div>
-<div id="samples"><strong id="examples"></strong><button type="button" id="repeat"></button><button type="button" id="first"></button><button type="button" id="second"></button><button type="button" id="third"></button></div>
-<button id="pairExample" type="button" aria-controls="dual"></button>
+<div id="samples">
+<strong id="examples"></strong>
+<div class="compare-examples">
+<button id="setExample" type="button" aria-controls="reportSet"><svg class="ho-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 9h18M3 15h18M10 3v18"/></svg><span id="setExampleText"></span><small>USB</small></button>
+<button id="pairExample" type="button" aria-controls="dual"><span id="pairExampleText"></span><small id="pairScenario"></small></button>
+</div>
+<button type="button" id="repeat"></button>
+<button type="button" id="first"></button>
+<button type="button" id="second"></button>
+<button type="button" id="third"></button>
+</div>
 </aside>
 <article>
 <div id="embeddedNote" hidden><span id="embeddedText"></span><button type="button" id="restoreEmbedded"></button></div>
 <div id="blank" hidden></div>
+<section id="reportSet" aria-labelledby="setTitle" hidden></section>
 <section id="dual" hidden>
   <div class="duo-top">
     <strong id="pairType"></strong>
@@ -669,6 +895,7 @@ LastBlip</div>
   </div>
 </div>
 </div>
+<div id="intervalPanel"></div>
 <section id="timing" hidden>
 <strong id="pattern"></strong>
 <div id="gaps"></div>
@@ -696,6 +923,7 @@ LastBlip</div>
 function replayTail(raw) {
   if (typeof raw !== 'string' || raw.length > 2048 || raw.includes('\0')) return null;
   const lines=raw.trim().split('\n'),code=lines.pop().trim();
+  if (lines.length>=2 && lines[0].startsWith('LB')) return null;
   if (code.length>256 || lines.some(s=>/^LB[123]/.test(s.trim()))) return null;
   return code;
 }
@@ -2133,23 +2361,699 @@ const ReplayTools = (() => {
   return {actor,flow,codeFor,forPair,restrict,report,preview,pager,icon};
 })();
 /* END docs/handoff.js */
+/* BEGIN docs/interval.js */
+// One self-contained component for the public examples and the offline reader.
+// Keep values used for export separate from the event labels and the playback UI.
+const Interval = (() => {
+  'use strict';
+  const kinds = {
+    F:['Focus','焦点'], P:['Sound','声音'], O:['Output','输出'],
+    J:['USB connected','USB 接入'], K:['USB disconnected','USB 断开']
+  };
+  const tracks = [kinds.F,kinds.P,kinds.O,['USB','USB']];
+  const hosts = new WeakMap();
+
+  function measure(page, a, b) {
+    const e=page.events;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a===b || !e[a] || !e[b]) return null;
+    const left=Math.min(e[a].ms,e[b].ms), right=Math.max(e[a].ms,e[b].ms);
+    const span={a:e[a].type,b:e[b].type,delta:e[b].ms-e[a].ms,
+      counts:[0,0,0,0],between:0,peers:0,partial:!!page.trimmed,demo:!!page.demo};
+    e.forEach(({ms,lane},i)=>{
+      if (i===a || i===b) return;
+      if (ms===left || ms===right) span.peers++;
+      else if (ms>left && ms<right) { span.between++; span.counts[lane]++; }
+    });
+    return span;
+  }
+  function describe(s, zh) {
+    const t=+zh;
+    return {
+      order: s.delta===0 ? (zh?'同一毫秒':'Same millisecond') :
+        s.delta>0 ? (zh?'B 晚于 A':'B after A') : (zh?'B 早于 A':'B before A'),
+      endpoints:'A · '+kinds[s.a][t]+'   |   B · '+kinds[s.b][t],
+      between:(zh?'两点之间的记录 · ':'Recorded between A and B · ')+s.between,
+      counts:tracks.map((track,i)=>track[t]+' '+s.counts[i]),
+      peers: s.peers ? (zh?'与端点同毫秒的其他记录 · ':'Other events at the endpoints · ')+s.peers : '',
+      limit:(s.partial ? (zh?'记录不完整。':'Partial record. '):'')+
+        (zh?'时间接近不能证明因果。':'Timing alone cannot establish cause.')
+    };
+  }
+  function markdown(s, zh) {
+    const d=describe(s,zh);
+    return ['**LastBlip · '+(zh?'测量间隔':'Interval')+(s.demo?(zh?' · 演示':' · Demo'):'')+'**',
+      d.endpoints,Math.abs(s.delta)+' ms · '+d.order,d.between,d.counts.join(' · '),d.peers,d.limit]
+      .filter(Boolean).join('  \n');
+  }
+
+  function el(tag, cls, str) {
+    const e=document.createElement(tag);
+    if(cls) e.className=cls;
+    if(str!==undefined) e.textContent=str;
+    return e;
+  }
+  function icon(path) {
+    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',path);
+    svg.append(p);
+    return svg;
+  }
+  function button(cls,text,path) {
+    const b=el('button',cls);
+    b.type='button';
+    if(path) b.append(icon(path));
+    if(text) b.append(text);
+    return b;
+  }
+  // Render only the exact values allowed in the public text. The ruler is
+  // schematic. Neither a name nor the times of intervening rows are inputs.
+  function picture(span, zh) {
+    const canvas=el('canvas'), d=describe(span,zh);
+    canvas.width=1200; canvas.height=630;
+    const ctx=canvas.getContext('2d',{alpha:false});
+    if (!ctx) return null;
+    const bright=['#84b7ff','#56dfcf','#c1a3ff','#ffb874'];
+    const deep=['#255cc7','#047566','#7942bd','#9e500f'];
+    const dark='#0e1c34',muted='#485b77',mint='#88eedc';
+    const track=k=>bright[({F:0,P:1,O:2,J:3,K:3})[k]];
+    function box(x,y,w,h,ink,round=0) {
+      ctx.fillStyle=ink;
+      if(round && ctx.roundRect) {
+        ctx.beginPath();ctx.roundRect(x,y,w,h,round);ctx.fill();
+      } else ctx.fillRect(x,y,w,h);
+    }
+    function label(str,x,y,px,ink,align='left',max=1040,weight=600) {
+      ctx.font=weight+' '+px+'px "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif';
+      ctx.textBaseline='middle'; ctx.textAlign=align; ctx.fillStyle=ink;
+      ctx.fillText(str,x,y,max);
+    }
+    function dot(x,y,r,ink) {
+      ctx.fillStyle=ink; ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+    }
+    box(0,0,1200,380,dark);
+    box(0,380,1200,250,'#f6f9ff');
+    box(52,38,40,40,'#2355d9',10);
+    ctx.beginPath(); ctx.moveTo(58,59); ctx.lineTo(65,59); ctx.lineTo(69,48);
+    ctx.lineTo(74,69);ctx.lineTo(78,55);ctx.lineTo(81,59);ctx.lineTo(85,59);
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap=ctx.lineJoin='round';ctx.stroke();
+    dot(85,59,3,mint);
+    label('LastBlip',108,58,30,'white');
+    label((zh?'测量间隔':'Measured interval')+(span.demo?(zh?'  /  演示':'  /  Demo'):''),
+      1148,58,23,'#b6c9e1','right',650,500);
+    box(52,103,1096,2,'#2b405c');
+    label('A',54,192,48,track(span.a));
+    label('B',1146,192,48,track(span.b),'right');
+    label(kinds[span.a][+zh],54,242,26,track(span.a),'left',302);
+    label(kinds[span.b][+zh],1146,242,26,track(span.b),'right',302);
+    label(Math.abs(span.delta)+' ms',600,196,76,'#fff','center',470);
+    label(d.order,600,255,23,mint,'center');
+    for(let i=0;i<=80;i++) {
+      const height=i%10===0?28:i%5===0?18:10;
+      box(67+i*13.3,321-height/2,2,height,'#58708f');
+    }
+    box(68,320,1064,2,span.delta===0?'#58708f':mint);
+    if(span.delta===0) { dot(600,321,15,mint);dot(600,321,10,dark);dot(600,321,6,mint); }
+    else {
+      for(const x of [68,1132]) { dot(x,321,10,mint);dot(x,321,5,dark); }
+    }
+    label(d.between,52,435,29,dark,'left',572);
+    if(span.peers) label(d.peers,1148,435,22,muted,'right',518,500);
+    d.counts.forEach((entry,i)=>{
+      const x=52+274*i, color=deep[i];
+      if(i===0) box(x,491,18,18,color,4);
+      if(i===1) dot(x+9,500,9,color);
+      if(i===2) {
+        ctx.save();ctx.translate(x+9,500);ctx.rotate(Math.PI/4);box(-8,-8,16,16,color,2);ctx.restore();
+      }
+      if(i===3) { ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,509);ctx.lineTo(x+10,490);ctx.lineTo(x+20,509);ctx.fill(); }
+      label(entry,x+34,500,25,color,'left',220);
+    });
+    box(52,547,1096,2,'#d5dfee');
+    label(d.limit,52,589,22,muted,'left',1096,500);
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label',markdown(span,zh));
+    return canvas;
+  }
+
+  function defaults(state) {
+    const n=state.page.events.length;
+    state.a=state.chosen>=0 ? state.chosen : state.page.index;
+    state.b=state.a===n-1 ? state.a-1 : state.a+1;
+  }
+  function notify(host, state) {
+    const detail=state.open ? [state.a,state.b] : null;
+    host.dispatchEvent(new CustomEvent('intervalchange',{detail}));
+  }
+  function render(host,page,chosen,zh,select) {
+    let state=hosts.get(host);
+    if (!page || page.events.length<2) {
+      hosts.delete(host);
+      host.replaceChildren();
+      host.hidden=true;
+      return;
+    }
+    host.hidden=false;
+    host.classList.add('iv');
+    if (state && state.page===page && state.zh===zh) {
+      state.select=select;
+      state.chosen=chosen;
+      if (!state.open) { defaults(state); state.heading(); }
+      else state.follow();
+      return;
+    }
+    const prior=state && state.page===page ? state : null;
+    state={page,chosen,zh,select,open:prior?.open ?? false};
+    if (prior) { state.a=prior.a; state.b=prior.b; }
+    else defaults(state);
+    hosts.set(host,state);
+    const t=(en,cn)=>zh?cn:en;
+    const toggle=button('iv-toggle',null,'M3 5v14m18-14v14M3 12h18m-14-4-4 4 4 4m10-8 4 4-4 4');
+    const title=el('span','iv-title',t('Measure interval','测量间隔'));
+    const compact=el('span','iv-compact'), result=el('span','iv-duration');
+    toggle.append(title,compact,result,icon('m6 9 6 6 6-6'));
+    const body=el('div','iv-body');
+    body.id=host.id+'-body';
+    toggle.setAttribute('aria-controls',body.id);
+    const fields=el('div','iv-fields');
+    const endpoints={};
+    for (const id of ['a','b']) {
+      const name=id.toUpperCase(), option=el('select','iv-'+id);
+      option.setAttribute('aria-label',t('Event ','事件 ')+name);
+      page.events.forEach((e,i)=>{
+        const time=(e.ms>0?'+':'')+e.ms+' ms';
+        option.add(new Option((i+1)+' · '+time+' · '+kinds[e.type][+zh],''+i));
+      });
+      const wrap=el('div','iv-field');
+      const label=el('label');
+      label.append(el('span','iv-letter',name),option);
+      const use=button('iv-use',t('Set from selection','取选中事件'));
+      use.setAttribute('aria-label',t('Set '+name+' to the selected event','将选中事件设为 '+name));
+      const set=(i,jump)=>{
+        if (i===state[id==='a'?'b':'a'] || !page.events[i]) return;
+        state[id]=i;
+        update();
+        if(jump) state.select(i);
+        notify(host,state);
+      };
+      use.onclick=()=>set(state.chosen,false);
+      option.onchange=()=>set(+option.value,true);
+      endpoints[id]={option,use};
+      wrap.append(label,use);
+      fields.append(wrap);
+    }
+    const swap=button('iv-swap',null,'M3 7h17l-4-4m5 14H4l4 4');
+    swap.title=t('Swap A and B','交换 A 和 B');
+    swap.setAttribute('aria-label',swap.title);
+    swap.onclick=()=>{ [state.a,state.b]=[state.b,state.a]; update(); notify(host,state); };
+    fields.insertBefore(swap,fields.lastChild);
+
+    const ledger=el('div','iv-ledger'), tally=el('div','iv-tally');
+    const spoken=el('span','iv-sr');
+    spoken.setAttribute('role','status');
+    ledger.setAttribute('aria-hidden','true');
+    const fine=el('p','iv-fine');
+    const foot=el('div','iv-foot');
+    const md=el('details','iv-md');
+    const summary=el('summary',null,t('Preview Markdown','预览 Markdown'));
+    const pre=el('pre');
+    pre.tabIndex=0;
+    md.append(summary,pre);
+    const copy=button('iv-copy',t('Copy measurement','复制测量结果'),'M9 8h12v13H9zM5 16H3V3h12v2');
+    const feedback=el('span','iv-feedback');
+    feedback.setAttribute('role','status');
+    let revision=0;
+    copy.onclick=async()=>{
+      const current=++revision;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        if (revision===current) feedback.textContent=t('Copied','已复制');
+      } catch {
+        if (revision!==current || hosts.get(host)!==state || !state.open) return;
+        md.open=true;
+        pre.focus();
+        const range=document.createRange();
+        range.selectNodeContents(pre);
+        const s=window.getSelection();
+        s.removeAllRanges();
+        s.addRange(range);
+        feedback.textContent=t('Copy the selected text','请复制选中的内容');
+      }
+    };
+    const image=button('iv-image',t('Image','测量图'),'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4M16 8h.5');
+    image.setAttribute('aria-expanded','false');
+    const figure=el('div','iv-figure');
+    figure.hidden=true;
+    figure.id=host.id+'-figure';
+    image.setAttribute('aria-controls',figure.id);
+    const save=button('iv-save',t('Save PNG','保存 PNG'),'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5');
+    const note=el('span','',t('No names, clock times or replay codes.','图片不含名称、绝对时刻和回放码。'));
+    const actions=el('div','iv-actions');
+    actions.append(note,save);
+    const unavailable=()=>{ feedback.textContent=t('Image unavailable. Copy the text instead.','无法生成图片，请复制文字。'); };
+    function drawImage() {
+      try {
+        const output=picture(measure(page,state.a,state.b),zh);
+        if (!output) throw Error();
+        figure.replaceChildren(output,actions);
+      } catch {
+        figure.replaceChildren();
+        figure.hidden=true;
+        image.setAttribute('aria-expanded','false');
+        unavailable();
+      }
+    }
+    image.onclick=()=>{
+      figure.hidden=!figure.hidden;
+      image.setAttribute('aria-expanded',!figure.hidden);
+      if(!figure.hidden) {
+        drawImage();
+        figure.scrollIntoView({block:'nearest'});
+      } else figure.replaceChildren();
+    };
+    save.onclick=()=>{
+      const canvas=figure.querySelector('canvas');
+      if (!canvas) return;
+      try {
+        // Keep the small, fixed-size export inside the user gesture. Some
+        // browsers defer toBlob callbacks for background/offline tabs.
+        const data=canvas.toDataURL('image/png');
+        if (!data.startsWith('data:image/png;base64,')) { unavailable(); return; }
+        const link=el('a');
+        link.href=data;
+        link.download='LastBlip-interval.png';
+        link.click();
+      } catch { unavailable(); }
+    };
+    foot.append(fine,feedback,copy,image);
+    body.append(fields,ledger,tally,spoken,foot,figure,md);
+    host.replaceChildren(toggle,body);
+
+    state.heading=()=>{
+      const a=page.events[state.a], b=page.events[state.b];
+      toggle.setAttribute('aria-expanded',state.open);
+      body.hidden=!state.open;
+      compact.textContent=state.open ? '' :
+        'A · '+kinds[a.type][+zh]+'   /   B · '+kinds[b.type][+zh];
+      result.textContent=Math.abs(b.ms-a.ms)+' ms';
+    };
+    state.follow=()=>{
+      for(const id of ['a','b']) {
+        const use=endpoints[id].use;
+        use.disabled=state.chosen<0 || state.chosen===state.a || state.chosen===state.b;
+        use.title=use.disabled ? t('Select a different event in the timeline or use the list.','可从时间线选另一条记录，或用下拉列表。') :
+          t('Use selected event ','使用事件 ')+(state.chosen+1);
+      }
+    };
+    function update() {
+      state.heading();
+      revision++;
+      feedback.textContent='';
+      if (!state.open) return;
+      const span=measure(page,state.a,state.b), d=describe(span,zh);
+      for (const id of ['a','b']) {
+        const option=endpoints[id].option;
+        for (const opt of option.options) opt.disabled=+opt.value===state[id==='a'?'b':'a'];
+        option.value=''+state[id];
+      }
+      state.follow();
+      const order=el('span','iv-order',d.order);
+      ledger.replaceChildren(el('strong','',Math.abs(span.delta)+' ms'),order);
+      const line=el('div','iv-ruler');
+      const start=Math.min(page.events[state.a].ms,page.events[state.b].ms);
+      const end=start+Math.abs(span.delta);
+      if (start!==end) {
+        const scale=el('div','iv-scale');
+        line.append(scale);
+        for (const e of page.events) if(e.ms>start && e.ms<end) {
+          const tick=el('i','iv-lane'+e.lane);
+          tick.style.left=100*(e.ms-start)/(end-start)+'%';
+          scale.append(tick);
+        }
+        line.dataset.first=span.delta>0?'A':'B';
+        line.dataset.last=span.delta>0?'B':'A';
+        ledger.append(line);
+      }
+      tally.replaceChildren(el('span','iv-between',d.between),...d.counts.map((x,i)=>el('span','iv-lane'+i,x)));
+      fine.textContent=(d.peers?d.peers+' · ':'')+d.limit;
+      pre.textContent=markdown(span,zh);
+      if (!figure.hidden) drawImage();
+      spoken.textContent=[d.endpoints,Math.abs(span.delta)+' ms',d.order,d.between,d.peers].filter(Boolean).join(' · ');
+    }
+    state.show=(a,b)=>{
+      if(!measure(page,a,b)) return false;
+      Object.assign(state,{a,b,open:true});
+      update();
+      notify(host,state);
+      return true;
+    };
+    toggle.onclick=()=>{
+      state.open=!state.open;
+      if (!state.open) {
+        defaults(state);
+        md.open=false;
+        figure.hidden=true;
+        figure.replaceChildren();
+        image.setAttribute('aria-expanded','false');
+      }
+      update();
+      notify(host,state);
+    };
+    update();
+  }
+
+  function show(host,a,b) { return hosts.get(host)?.show(a,b) || false; }
+  function range(host) { const s=hosts.get(host); return s?.open ? [s.a,s.b] : null; }
+  return {measure,markdown,render,show,range};
+})();
+/* END docs/interval.js */
+/* BEGIN web/report-set.js */
+'use strict';
+// Offline only. A set exists in memory, never on the wire. The public
+// demo has no file reader, parser or report import controls.
+const ReportSet = (() => {
+  function looksLikeSet(raw) {
+    if (typeof raw !== 'string' || raw.length>2048) return false;
+    const lines=raw.trim().split('\n');
+    return lines.length>=3 && (lines[0].startsWith('LB') ||
+      lines.slice(0,-1).some(s=>/^LB[123]/.test(s.trim())));
+  }
+
+  function problem(slice,first) {
+    if (!slice) return {error:'single'};
+    const trigger=inferTrigger(slice);
+    if (!['R','D','O','K','P'].includes(trigger)) return {error:'unsupported'};
+    if (first && slice.demo!==first.demo) return {error:'source'};
+    if (first && trigger!==inferTrigger(first)) return {error:'trigger',expected:inferTrigger(first)};
+    return null;
+  }
+  function scan(raw) {
+    if (!looksLikeSet(raw)) return {error:'code'};
+    const lines=raw.trim().split('\n');
+    if (lines.length>8) return {error:'many'};
+    const clips=[];
+    for (const line of lines) {
+      const s=line.length>256 ? null : parseSlice(line);
+      const issue=problem(s,clips[0]);
+      if (issue) return {...issue,number:clips.length+1};
+      clips.push(s);
+    }
+    return {clips};
+  }
+  function triggerLabel(trigger,zh) {
+    return ({R:['focus return','焦点切回'],D:['switch away','切走'],O:['output switch','输出切换'],
+      K:['disconnect','设备断开'],P:['meter rise','电平升高']})[trigger][+zh];
+  }
+  function errorText(issue,zh,files) {
+    const t=(en,cn)=>zh?cn:en;
+    if (issue.error==='many') return t('Compare up to 8 single clips at a time.','每次最多对照 8 份单段报告。');
+    const prefix=t('Clip '+issue.number+' · ','第 '+issue.number+' 段 · ');
+    if (issue.error==='source') return prefix+t('Keep demo and shared clips separate.','演示与实际记录不能混用。');
+    if (issue.error==='unsupported') return prefix+t('Open this clip on its own. Its trigger does not support comparison.',
+      '该触发类型无法对照，请单独打开此段。');
+    if (issue.error==='trigger') return prefix+t('Match the trigger in clip 1 (','请匹配第 1 段的触发类型（')+
+      triggerLabel(issue.expected,zh)+t(').','）。');
+    return prefix+(files?t('Choose a single UTF-8 .txt or .md report, up to 8 KiB and 2,048 characters.',
+      '请选择一份 UTF-8 的 .txt 或 .md 单段报告，最多 8 KiB、2,048 字符。'):
+      t('Use one complete LB1 or LB2 code on this line.','这一行应为一条完整的 LB1 或 LB2 码。'));
+  }
+
+  // Use the same trigger inference as two pasted codes. Each LB2 contains
+  // exactly one excerpt. Its inter-capture gaps have no meaning across files.
+  function parse(raw) {
+    const {clips}=scan(raw);
+    if (!clips) return null;
+    const trigger=inferTrigger(clips[0]),demo=clips[0].demo;
+    for (const s of clips) s.rhythm=null;
+    const codes=clips.map(s=>ReplayTools.codeFor(s,false));
+    const duplicates=new Set(codes).size!==codes.length;
+    const rows=clips.map(s=>compareClips(s,clips[0],trigger,2).left.offsets);
+    const center=clips[0].events[clips[0].index].lane;
+    const hits=[0,1,2,3].map(j=>rows.filter(row=>row[j]!==null).length);
+    const primary=[2,1,3,0].sort((a,b)=>hits[b]-hits[a] || Number(a===center)-Number(b===center))[0];
+    return {clips,trigger,demo,duplicates,rows,hits,primary,code:codes.join('\n')};
+  }
+
+  // Mirror PairSelection.Suggest. Give a complete presence/absence contrast
+  // priority over a timing difference, and insufficient evidence last place.
+  function suggest(group,b,lane) {
+    const {clips,rows}=group, other=rows[b][lane];
+    let best=-1, score=-Infinity;
+    for (let a=0;a<clips.length;a++) {
+      if (a===b) continue;
+      const value=rows[a][lane];
+      const contrast=value!==null && other!==null ? Math.abs(value-other) :
+        clips[a].trimmed || clips[b].trimmed ? -2 : value!==other ? 4001 : -1;
+      if (contrast>score || (contrast===score && Math.abs(a-b)<Math.abs(best-b))) {
+        best=a;score=contrast;
+      }
+    }
+    return best;
+  }
+  function pairFor(group,a,b,lane) {
+    const pair=compareClips(group.clips[a],group.clips[b],group.trigger,lane);
+    pair.code=ReplayTools.forPair(pair);
+    return pair;
+  }
+  // A trigger and an extra change can have the same timestamp. Inspect the
+  // actual extra event by index, excluding both edges of a focus return.
+  function eventIndex(group,b,lane) {
+    const {events,index}=group.clips[b], value=group.rows[b][lane];
+    if (value===null) return index;
+    const partner=group.trigger==='R' ? tripAt(events,events[index])[0] : null;
+    return events.findIndex((e,i)=>i!==index && e!==partner && e.lane===lane && e.ms===value);
+  }
+
+  // Match GroupSummary. No event names, aliases, paths, codes, arbitrary
+  // strings from the input, absolute timestamps or selected A/B state.
+  function report(group,zh) {
+    const t=(en,cn)=>zh?cn:en;
+    const {clips,rows,trigger,demo,hits,primary,duplicates}=group;
+    const tracks=t(['Focus','Sound','Output','USB'],['焦点','声音','输出','USB']);
+    const label=triggerLabel(trigger,zh);
+    const title=t('Report comparison','多份对照')+(demo?t(' · Demo',' · 演示'):'');
+    const basis='0 ms = '+label+t('   ·   Nearest extra event on each track within ±2 s',
+      '   ·   每条轨道取触发前后各 2 秒内最近的额外变化');
+    const count=clips.length, partial=clips.filter(s=>s.trimmed).length;
+    const values=rows.map(row=>row[primary]);
+    const unknown=values.filter((n,i)=>n===null && clips[i].trimmed).length;
+    const counts=[values.filter(n=>n<0).length,values.filter(n=>n===0).length,
+      values.filter(n=>n>0).length,count-hits[primary]-unknown,unknown];
+    const phrases=t([' before',' at zero',' after',' with none seen',' unknown'],
+      [' 次在触发前',' 次同时',' 次在触发后',' 段未见',' 段未知']);
+    const insight=hits[primary] ? tracks[primary]+'   ·   '+counts.map((n,i)=>n?n+phrases[i]:'')
+      .filter(Boolean).join(t(', ','，'))+t('.','。') : partial ?
+      t('No extra events confirmed. Evidence is incomplete in '+partial+' of '+count+' clips.',
+        '未能确认额外变化，'+count+' 段中有 '+partial+' 段记录不完整。') :
+      t('No additional events recorded in these clips.','这些片段中未记录到额外变化。');
+    const legend=t('− before   ·   + after   ·   0 ms same time   ·   — none seen',
+      '− 触发前   ·   + 触发后   ·   0 ms 同一毫秒   ·   — 未见额外变化')+
+      (partial?t('   ·   * partial clip   ·   ? unknown','   ·   * 片段不完整   ·   ? 无法判断'):'');
+    const limit=t('Input order. Sources unverified. ','按输入顺序排列，来源未经验证。')+
+      (duplicates?t('Identical clips counted separately. ','相同片段已逐份计数。'):'')+
+      t('Timing alone cannot establish cause.','时间接近不能证明因果。');
+    const offset=(n,i)=>n===null ? (clips[i].trimmed?'?':'—') : (n>0?'+':'')+n+' ms';
+    const lines=['**LastBlip · '+title+'**  ',basis+'  ',insight,'',
+      '| '+t('Clip','片段')+' | '+tracks.map((name,i)=>name+' ('+hits[i]+'/'+count+')').join(' | ')+' |',
+      '| --- | ---: | ---: | ---: | ---: |',
+      ...rows.map((row,i)=>'| '+(i+1)+(clips[i].trimmed?'\\*':'')+' | '+row.map(n=>offset(n,i)).join(' | ')+' |'),
+      '',legend.replace('*','\\*')+'  ',limit];
+    return {title,tracks,count,partial,basis,insight,legend,limit,offset,markdown:lines.join('\n')};
+  }
+  return {looksLikeSet,problem,scan,errorText,parse,suggest,pairFor,eventIndex,report};
+})();
+
+// The table and its controls persist while inspecting events. This keeps
+// native focus, text selection and a single keyboard stop for up to 40 cells.
+function mountReportSet(host,group,zh,choose) {
+  const t=(en,cn)=>zh?cn:en;
+  const view=ReportSet.report(group,zh);
+  const clip=i=>t('Clip ','片段 ')+(i+1);
+  const make=(tag,id,text)=>{
+    const item=el(tag,'',text);
+    if (id) item.id=id;
+    if (tag==='button') item.type='button';
+    return item;
+  };
+  const top=make('div','setHead');
+  const copy=make('button','copySet',t('Copy table','复制表格'));
+  copy.prepend(ReplayTools.icon('copy'));
+  const title=make('h2','setTitle',view.title);
+  if (!zh) {
+    title.replaceChildren(el('span','set-wide','Report comparison'),el('span','set-short',view.count+' reports'));
+    if (group.demo) title.append(' · Demo');
+  }
+  top.append(title,copy);
+  const insight=make('p','setInsight',view.insight);
+  const table=make('table','setTable');
+  table.setAttribute('aria-describedby','setLegend setHint');
+  table.createCaption().textContent=view.basis;
+  const head=table.createTHead().insertRow();
+  const first=make('th',null,t('Clip','片段'));
+  first.scope='col';first.append(el('small','set-scale','ms'));head.append(first);
+  view.tracks.forEach((name,j)=>{
+    const h=make('th',null,name);
+    h.scope='col';
+    h.style.setProperty('--tint',colors[j]);
+    h.prepend(glyph(j));
+    h.append(make('small',null,group.hits[j]+'/'+view.count));
+    head.append(h);
+  });
+
+  let current,active;
+  const body=table.createTBody();
+  const cells=group.rows.map((values,i)=>{
+    const row=body.insertRow();
+    return [null,...values].map((n,col)=>{
+      const lane=col-1;
+      const cell=make(col?'td':'th');
+      const button=make('button');
+      button.dataset.clip=i;
+      button.tabIndex=-1;
+      button.setAttribute('aria-controls','dual result');
+      if (col===0) {
+        cell.scope='row';
+        button.textContent=String(i+1)+(group.clips[i].trimmed?'*':'');
+        button.prepend(el('span','set-side'));
+      } else {
+        button.dataset.lane=lane;
+        button.style.setProperty('--tint',colors[lane]);
+        const value=view.offset(n,i);
+        if (n===null) {
+          button.textContent=value;
+          button.className='set-missing';
+        } else {
+          const text=el('span','',value.slice(0,-3).replace('-','−'));
+          text.append(el('span','set-unit',' ms'));
+          const axis=el('span','set-axis');
+          axis.setAttribute('aria-hidden','true');
+          const dot=glyph(lane);
+          dot.style.left=(50+n/40)+'%';
+          axis.append(dot);
+          button.append(text,axis);
+        }
+        const desc=n!==null ? value : group.clips[i].trimmed ? t('Unknown','无法判断') : t('None seen','未见额外变化');
+        button.title=clip(i)+' · '+view.tracks[lane]+' · '+desc;
+        button.setAttribute('aria-label',button.title+t(', set as B','，设为 B'));
+      }
+      button.onfocus=()=>focusCell(button);
+      button.onkeydown=e=>{
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+        const target=({ArrowLeft:cells[i][col-1],ArrowRight:cells[i][col+1],
+          ArrowUp:cells[i-1]?.[col],ArrowDown:cells[i+1]?.[col],Home:cells[i][0],End:cells[i][4]})[e.key];
+        if (target) { e.preventDefault();target.focus(); }
+        else if (e.key.startsWith('Arrow')) e.preventDefault();
+      };
+      button.onclick=event=>{
+        const track=col?lane:current.lane;
+        const index=col?ReportSet.eventIndex(group,i,lane):group.clips[i].index;
+        choose(ReportSet.suggest(group,i,track),i,track,1,index);
+        // On a small touchscreen the result may be a full screen away.
+        // With the keyboard, keep focus and position in the table instead.
+        if (event.detail && matchMedia('(max-width:835px)').matches)
+          picker.scrollIntoView({block:'start'});
+      };
+      cell.append(button);row.append(cell);
+      return button;
+    });
+  });
+  function focusCell(button) {
+    if (active) active.tabIndex=-1;
+    active=button;active.tabIndex=0;
+  }
+
+  const legend=make('p','setLegend',view.legend);
+  const hint=make('p','setHint',t('Select a cell for B. A is suggested on that track. ',
+    '点表格选 B，自动在所选轨道上推荐 A。')+view.limit);
+  hint.append(el('span','reader-sr',t(' Use the arrow keys to move and Enter to select.',
+    '用方向键移动，按 Enter 选择。')));
+  const details=make('details','setMarkdown');
+  const preview=make('summary',null,t('Preview Markdown without codes','预览 Markdown，不含回放码'));
+  const text=make('textarea','setText');
+  text.readOnly=true;text.spellcheck=false;text.rows=10;
+  text.setAttribute('aria-label',view.title);
+  text.value=view.markdown;
+  details.append(preview,text);
+  const feedback=make('span','setFeedback');
+  feedback.setAttribute('role','status');
+  top.append(feedback);
+  copy.onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(view.markdown);
+      feedback.textContent=t('Table copied without codes.','已复制表格，不含回放码。');
+    } catch {
+      if (!text.isConnected) return;
+      details.open=true;text.focus();text.select();
+      feedback.textContent=t('Copy the selected text.','请手动复制已选文字。');
+    }
+  };
+
+  const picker=make('div','setPicker');
+  const selects=['A','B'].map((letter,side)=>{
+    const label=make('label',null,letter);
+    const select=make('select','pickReport'+letter);
+    select.setAttribute('aria-label',t('Choose clip ','选择片段 ')+letter);
+    group.clips.forEach((s,i)=>{
+      const option=make('option',null,clip(i)+(s.trimmed?'*':''));
+      option.value=i;select.append(option);
+    });
+    select.onchange=()=>{
+      const {a,b,lane}=current, index=Number(select.value);
+      choose(side?a:index,side?index:b,lane,side);
+    };
+    label.append(select);picker.append(label);
+    return select;
+  });
+  const suggest=make('button','suggestA',t('Suggest A','推荐 A'));
+  suggest.title=t('Prioritize a complete difference in presence, then the largest timing difference.',
+    '先找记录完整、仅一段有变化的对照，再找时间差最大的对照。');
+  suggest.onclick=()=>{
+    const {b,lane}=current;
+    choose(ReportSet.suggest(group,b,lane),b,lane,1);
+  };
+  picker.append(suggest);
+  host.replaceChildren(top,insight,table,legend,hint,details,picker);
+  return {group,zh,update(a,b,lane) {
+    current={a,b,lane};
+    selects.forEach((select,side)=>{
+      [...select.options].forEach((option,i)=>option.disabled=i===(side?a:b));
+      select.value=side?b:a;
+    });
+    cells.forEach((row,i)=>{
+      const side=i===a?'A':i===b?'B':'';
+      row[0].firstChild.textContent=side;
+      row[0].setAttribute('aria-label',(side?side+' · ':'')+clip(i)+
+        (group.clips[i].trimmed?t(', partial','，不完整'):'')+t(', set as B','，设为 B'));
+      row[0].closest('tr').dataset.side=side;
+      row.forEach((button,col)=>{
+        button.classList.toggle('set-selected',!!side && lane===col-1);
+        if (i===b && lane===col-1) button.setAttribute('aria-current','true');
+        else button.removeAttribute('aria-current');
+      });
+    });
+    if (!table.contains(document.activeElement)) focusCell(cells[b][lane+1]);
+  }};
+}
+/* END web/report-set.js */
 
 function looksLikeTwo(raw) {
   if (typeof raw !== 'string' || raw.length>2048) return false;
   const lines=raw.trim().split('\n');
   return lines.length===2 && lines[0].startsWith('LB');
 }
+function inferTrigger(s) {
+  const m=s.events[s.index];
+  return m.type!=='F'?m.type:tripAt(s.events,m)?.[1]===m?'R':m.a!=='-'?'D':'?';
+}
 function combineCodes(raw) {
   const codes=raw.trim().split('\n').map(s=>s.trim());
   if (codes.some(code=>code.length>256 || !parseSlice(code))) return null;
   const core=codes.map(code=>code.split(':').pop());
   const slices=core.map(parseSlice);
-  const infer=s=>{
-    const m=s.events[s.index];
-    return m.type!=='F'?m.type:tripAt(s.events,m)?.[1]===m?'R':m.a!=='-'?'D':'?';
-  };
-  const trigger=infer(slices[0]);
-  if (!['R','D','P','O','K'].includes(trigger) || trigger!==infer(slices[1])) return null;
+  const trigger=inferTrigger(slices[0]);
+  if (!['R','D','P','O','K'].includes(trigger) || trigger!==inferTrigger(slices[1])) return null;
   const pair=compareClips(...slices,trigger,trigger==='O'?3:2);
   if (!pair) return null;
   const a=pair.left.offsets,b=pair.right.offsets;
@@ -2176,27 +3080,45 @@ function exactReplay(code) {
 
 // Return only validated replay data. The contents before the last code
 // line and any local filenames stay out of the UI, exports and clipboard.
-async function readReplayFiles(files) {
-  if (files.length<1 || files.length>2 || files.some(f=>!/\.(?:md|txt)$/i.test(f.name))) return {error:'type'};
-  if (files.some(f=>f.size>8192)) return {error:'size'};
-  const codes=[];
-  for (const file of files) {
-    let bytes,raw;
-    try { bytes=await file.arrayBuffer(); } catch { return {error:'read'}; }
-    if (bytes.byteLength>8192) return {error:'size'};
-    try { raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes); } catch { return {error:'encoding'}; }
-    if (raw.length>2048) return {error:'size'};
-    if (raw.includes('\0')) return {error:'encoding'};
-    if (looksLikeTwo(raw)) {
-      const combined=files.length===1 && parsePair(raw);
-      return combined ? {code:combined.code} : {error:'pair'};
-    }
-    const code=replayTail(raw);
-    if (!exactReplay(code)) return {error:'code'};
-    if (files.length===2 && !parseSlice(code)) return {error:'pair'};
-    codes.push(code);
+async function readReplayFile(file,allowPair) {
+  if (!/\.(?:md|txt)$/i.test(file.name)) return {error:'type'};
+  if (file.size>8192) return {error:'size'};
+  let bytes,raw;
+  try { bytes=await file.arrayBuffer(); } catch { return {error:'read'}; }
+  if (bytes.byteLength>8192) return {error:'size'};
+  try { raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes); } catch { return {error:'encoding'}; }
+  if (raw.length>2048) return {error:'size'};
+  if (raw.includes('\0')) return {error:'encoding'};
+  if (looksLikeTwo(raw)) {
+    const combined=allowPair && parsePair(raw);
+    return combined ? {code:combined.code} : {error:'pair'};
   }
-  if (codes.length===1) return {code:codes[0]};
+  const code=replayTail(raw);
+  if (!exactReplay(code)) return {error:'code'};
+  if (!allowPair && !parseSlice(code)) return {error:'pair'};
+  return {code};
+}
+async function readReplayFiles(files,current=()=>true) {
+  if (!files.length) return {error:'type'};
+  if (files.length>8) return {error:'many'};
+  if (files.length===1) return readReplayFile(files[0],true);
+  const codes=[];
+  let first;
+  for (const file of files) {
+    if (!current()) return {error:'read'};
+    const result=await readReplayFile(file,false);
+    if (files.length===2) {
+      if (result.error) return result;
+      codes.push(result.code);
+      continue;
+    }
+    const slice=result.error?null:parseSlice(result.code);
+    const issue=ReportSet.problem(slice,first);
+    if (issue) return {...issue,number:codes.length+1};
+    if (!first) first=slice;
+    codes.push(ReplayTools.codeFor(slice,false));
+  }
+  if (codes.length>2) return {code:codes.join('\n')};
   const pair=parsePair(codes.join('\n'));
   return pair ? {code:pair.code} : {error:'pair'};
 }
@@ -2216,7 +3138,7 @@ const buttons=['repeat','first','second','third'];
 const language=document.querySelector('meta[name="lastblip-language"]').content;
 let zh=language==='zh' || (language!=='en' && (navigator.language||'').toLowerCase().startsWith('zh'));
 let page=null, chosen=0, example=-1, bad=false, relative=false;
-let request=0, fileError='';
+let request=0, fileError=null;
 const signedTime=ms=>(ms>0?'+':'')+ms+' ms';
 const t=(en,cn)=>zh?cn:en;
 let dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2289,7 +3211,7 @@ function fitLabels(){
 }
 function showStatus() {
   const errors={
-    type:t('Choose one or two .md or .txt files.','请选择一份或两份 .md 或 .txt 文件。'),
+    type:t('Choose 1–8 .md or .txt files.','请选择 1–8 份 .md 或 .txt 文件。'),
     size:t('Each report must fit in 2,048 characters and 8 KiB.','每份报告限 2,048 个字符，最多 8 KiB。'),
     encoding:t('Open a UTF-8 text file.','请用 UTF-8 编码的文本文件。'),
     read:t('Unable to read the file. Check access and try again.','读取失败，请检查文件是否可用。'),
@@ -2299,7 +3221,9 @@ function showStatus() {
   };
   const raw=get('input').value;
   get('input').setAttribute('aria-invalid',bad);
-  set('status',fileError?errors[fileError]+(page?t(' The previous replay is still open.','当前仍显示之前的回放。'):''):
+  const issue=fileError || (bad && ReportSet.looksLikeSet(raw) ? ReportSet.scan(raw) : null);
+  const error=issue ? errors[issue.error] || ReportSet.errorText(issue,zh,!!fileError) : '';
+  set('status',issue?error+(fileError && page?t(' The previous replay is still open.','当前仍显示之前的回放。'):''):
     !bad?'':raw.length>2048?errors.size:looksLikeTwo(raw)?errors.pair:
       t('Invalid code. Paste a complete LB1, LB2 or LB3 line.','回放码无效。请粘贴完整的 LB1、LB2 或 LB3 行。'));
 }
@@ -2312,10 +3236,10 @@ function render() {
   get('readerBook').setAttribute('aria-expanded',!get('caseHub').hidden);
   get('readerBook').title=t('Search cases (Ctrl + K or /)','搜索案例（Ctrl + K 或 /）');
   set('intro',t('Offline replay','离线回放'));
-  set('introText',t('Drop a report here. To compare, open two files or paste two LB1 or LB2 codes with matching triggers, one per line.',
-    '拖入报告即可查看。要对照同类触发的 LB1 或 LB2，请打开两份文件或分两行粘贴。'));
+  set('introText',t('Drop a report here. To compare 2–8 clips with the same trigger, open one file per clip or paste one LB1 or LB2 code per line.',
+    '拖入报告即可查看。对照 2–8 段同类触发时，打开多份文件，或每行粘贴一条 LB1 或 LB2 码。'));
   get('chooseFile').replaceChildren(ReplayTools.icon('open'),t('Open files','打开文件'),el('small','','.md / .txt'));
-  get('chooseFile').title=t('One or two UTF-8 files, up to 2,048 characters each','一次选择一至两份 UTF-8 文本，每份最多 2,048 个字符');
+  get('chooseFile').title=t('1–8 UTF-8 files, up to 2,048 characters and 8 KiB each','一次选择 1–8 份 UTF-8 文本，每份限 2,048 个字符和 8 KiB');
   set('lbl',t('Or paste a code or report','也可粘贴回放码或报告'));
   set('embeddedText',t('Clear empties this view only. Reloading opens the replay saved in this file.',
     '清空只影响当前界面，刷新后会重新载入文件内的原片段。'));
@@ -2330,8 +3254,14 @@ function render() {
   set('third',t('Mystery sound','莫名提示音'));
   set('blank',t('Choose a sample or paste a LastBlip code.','选择一个示例，或粘贴 LastBlip 回放码。'));
   set('privacy',t('Offline reader. No uploads, sensors or saved history.','离线读取。不上传，不观察本机，不保存历史。'));
-  set('pairExample',t('Compare two clips','两段对照示例'));
+  set('pairExampleText',t('Try 2 clips','两段对照示例'));
+  get('pairExample').title=t('Compare two focus returns','对照两次切回前台时的变化');
+  set('pairScenario',t('Focus','切窗'));
   get('pairExample').setAttribute('aria-pressed',example===4);
+  set('setExampleText',t('Try 4 clips','四段示例'));
+  get('setExample').title=t('Compare output changes near four USB disconnects','对照四次 USB 断开前后的输出变化');
+  get('setExample').setAttribute('aria-pressed',example===5);
+  showReports();
   showDual();
   showStatus();
   buttons.forEach((id,i)=>{
@@ -2346,6 +3276,7 @@ function render() {
   chart.setAttribute('aria-label',t('Original timeline. Select a mark to inspect an event.','原始时间轴。选择标记查看事件。'));
   showEvent(page?chosen:-1,page?page.events.length:0,zh);
   get('saveReplay').replaceChildren(ReplayTools.icon('save'),pair?t('Save A/B','保存对照'):t('Save replay','保存回放'));
+  get('saveReplay').title=reports?t('Save the two selected clips only','仅保存选中的两段'):'';
   displayTiming(page && chosen===page.index ? page.rhythm : null);
   get('restore').hidden=!page || !page.rhythm || chosen===page.index;
   set('restore',t('Show gaps for the original event','返回原始事件查看间隔'));
@@ -2353,6 +3284,7 @@ function render() {
     for(const id of ['kind','headline','chain','summaryLabel','observation','check','checkLabel','limit','untrusted','reference',
       'clock','readerTip','eventLabel','readerNotice'])set(id,'');
     get('readerTip').onclick=null;
+    showInterval();
     return;
   }
   const guide=Casebook.suggest(page,chosen);
@@ -2425,16 +3357,53 @@ function render() {
     row.onclick=()=>{chosen=i;render();get('rows').children[i].focus({preventScroll:true});};
     rows.append(row);
   });
+  showInterval();
   fitLabels();
+}
+function showInterval() {
+  Interval.render(get('intervalPanel'),page,chosen,zh,index=>{
+    chosen=index;render();
+  });
 }
 
 const sampleAB="LB3RO:LB1DN1/-340FAB/0FBA/460OAB:LB1DN1/-420FAB/0FBA";
+const sampleSet=[
+  "LB1DN0/0K-A/360OAB/580P-S/1450J-A",
+  "LB1DN0/0K-A/220OAB",
+  "LB1DN1/-180OAB/0K-A/0P-S/1200J-A",
+  "LB1DT0/0K-A"
+].join('\n');
+let reports=null, tableView=null, reportA=0, reportB=0;
 let pair=null, side=0;
+function selectReports(a,b,lane,inspect,index) {
+  reportA=a;reportB=b;
+  pair=ReportSet.pairFor(reports,a,b,lane);
+  side=inspect;relative=false;
+  page=(side?pair.right:pair.left).slice;
+  chosen=index??page.index;
+}
+function showReports() {
+  const host=get('reportSet');
+  host.hidden=!reports;
+  if (!reports) {
+    if (tableView) host.replaceChildren();
+    tableView=null;
+    return;
+  }
+  if (tableView?.group!==reports || tableView.zh!==zh) {
+    tableView=mountReportSet(host,reports,zh,(a,b,lane,inspect,index)=>{
+      selectReports(a,b,lane,inspect,index);
+      render();
+      set('readerNotice','A '+(a+1)+' · B '+(b+1)+' · '+pairSummary(pair,zh).headline);
+    });
+  }
+  tableView.update(reportA,reportB,pair.lane);
+}
 function showDual() {
   get('dual').hidden=!pair;
   get('dualPlot').replaceChildren();
   const lanes=get('pairLanes');
-  set('copyPair',t('Copy Markdown','复制 Markdown'));
+  set('copyPair',reports?t('Copy A/B report','复制两段报告'):t('Copy Markdown','复制 Markdown'));
   if (!pair) {
     get('markdown').open=false;
     get('pairText').value='';
@@ -2460,6 +3429,7 @@ function showDual() {
     b.onclick=()=>{
       pair.lane=i;
       pair.code=ReplayTools.forPair(pair);
+      showReports();
       showDual();
     };
     if (!b.parentNode) lanes.append(b);
@@ -2467,7 +3437,7 @@ function showDual() {
   get('pickSide').setAttribute('aria-label',t('Inspect one clip','查看某段详情'));
   ['A','B'].forEach((letter,i)=>{
     const button=get('side'+letter);
-    button.textContent=t('Inspect '+letter,'查看 '+letter);
+    button.textContent=t('Inspect '+letter,'查看 '+letter)+(reports?' ('+((i?reportB:reportA)+1)+')':'');
     button.setAttribute('aria-pressed',i===side);
     button.onclick=()=>{
       side=i; relative=false;
@@ -2482,6 +3452,7 @@ function showDual() {
 }
 get('swapPair').onclick=()=>{
   if (!pair) return;
+  if (reports) [reportA,reportB]=[reportB,reportA];
   pair=compareClips(pair.right.slice,pair.left.slice,pair.trigger,pair.lane);
   pair.code=ReplayTools.forPair(pair);
   page=(side?pair.right:pair.left).slice;
@@ -2490,6 +3461,7 @@ get('swapPair').onclick=()=>{
   set('readerNotice',t('Clips swapped. ','两段已交换。')+pairSummary(pair,zh).headline);
 };
 get('pairExample').onclick=()=>openCode(4);
+get('setExample').onclick=()=>openCode(5);
 get('copyPair').onclick=async()=>{
   if(!pair)return;
   const text=get('pairText').value;
@@ -2511,7 +3483,7 @@ get('saveReplay').onclick=()=>{
 };
 function cancelRead() {
   ++request;
-  fileError='';
+  fileError=null;
   get('chooseFile').removeAttribute('aria-busy');
   get('saveReplay').disabled=false;
 }
@@ -2519,19 +3491,25 @@ function openCode(index,reveal=true) {
   cancelRead();
   example=index;
   relative=false;
-  if(index>=0)get('input').value=index===4?sampleAB:samples[index];
+  if(index>=0)get('input').value=index===5?sampleSet:index===4?sampleAB:samples[index];
   const raw=get('input').value;
-  pair=parsePair(raw);
   get('markdown').open=false;
-  side=0;
-  page=pair?pair.left.slice:looksLikeTwo(raw)?null:parseSlice(raw);
+  reports=ReportSet.parse(raw);
+  if (reports) {
+    const b=reports.clips.length-1,lane=reports.primary;
+    selectReports(ReportSet.suggest(reports,b,lane),b,lane,1);
+  } else {
+    pair=parsePair(raw);
+    side=0;
+    page=pair?pair.left.slice:looksLikeTwo(raw)?null:parseSlice(raw);
+  }
   bad=!page;
   if(page)chosen=page.index;
   render();
   if (page) {
-    set('readerNotice',pair?pairSummary(pair,zh).headline:get('headline').textContent);
+    set('readerNotice',reports?get('setInsight').textContent:pair?pairSummary(pair,zh).headline:get('headline').textContent);
     if (reveal && matchMedia('(max-width:835px)').matches) {
-      const panel=get(pair?'dual':'result'),top=panel.getBoundingClientRect().top;
+      const panel=get(reports?'reportSet':pair?'dual':'result'),top=panel.getBoundingClientRect().top;
       if (top<0 || top>innerHeight*.45) panel.scrollIntoView({block:'start'});
     }
   }
@@ -2541,12 +3519,12 @@ async function openFiles(files) {
   const id=request;
   get('chooseFile').setAttribute('aria-busy','true');
   get('saveReplay').disabled=true;
-  const result=await readReplayFiles(files).catch(()=>({error:'read'}));
+  const result=await readReplayFiles(files,()=>id===request).catch(()=>({error:'read'}));
   // A later paste, Clear, sample or second drop takes precedence.
   if (id!==request) return;
   cancelRead();
   if (result.error) {
-    fileError=result.error;
+    fileError=result;
     showStatus();
     get('status').scrollIntoView({block:'nearest'});
     return;
@@ -2635,7 +3613,7 @@ get('relative').onclick=()=>{relative=!relative;render();};
 get('restore').onclick=()=>{chosen=page.index;render();get('rows').children[chosen].focus({preventScroll:true});};
 get('input').oninput=()=>{
   cancelRead();
-  pair=null;page=null;bad=get('input').value.length>2048;example=-1;
+  reports=null;pair=null;page=null;bad=get('input').value.length>2048;example=-1;
   render();
 };
 get('clear').onclick=()=>{get('input').value='';get('input').oninput();get('input').focus();};
@@ -2646,7 +3624,7 @@ function initialReplay() {
   metadata.remove();
   if (code==='') return openCode(0,false);
   if (!exactReplay(code)) {
-    fileError='embedded';
+    fileError={error:'embedded'};
     render();
     return;
   }

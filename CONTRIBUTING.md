@@ -51,13 +51,19 @@ The optional probe does not play a tone, toggle mute, change volume, switch devi
 - [Core](src/Core) holds events, the one-minute buffer, selection and pin state, quick returns, the export boundary and localized explanations.
 - [Windows](src/Windows) holds foreground, USB and Core Audio interfaces. Only the playback worker runs a periodic meter loop.
 - [UI](src/UI) holds the WPF layout, interactive tracks, tray controls and isolated share rendering.
-- [Web](web) holds a single local HTML file. Keep it free of dependencies and avoid parsing input as HTML.
+- [Web](web) holds the standalone reader and its embedded report-table sources. Keep it free of dependencies and avoid parsing input as HTML.
 
 ## Before opening a pull request
 
 Run the synthetic tests and the web codec check. Add a regression case for behavior changes. For UI work, inspect both language renders. Keep shared examples fictional, preserve the sensor-off demo and describe where a change can miss or misinterpret events.
 
 For manual verification, start in demo mode. Open ±2 s and return to 60 s. Reverse the event order, resize the window, and check that the selected mark stays in view in both themes. Search for `Overlay` and check six matches, then filter to USB and check that an empty result cannot be shared. Clear the search and change tracks. Open Repeats, compare captures 1 and 4, then switch to One clip and share. Toggle the intervals and verify that the code switches between LB2 and LB1. In the offline reader, check the original timestamps and the offsets from a selected event. Paste the code back into Windows, exit preview and confirm that observation is still off. In live mode, test the shortcut and tray, switch between two ordinary apps, select a recent app, stop the watch and verify that clearing clips keeps the manual pin. Pause and clear the rest. For hardware changes, note whether the display tracked a known operation and the relevant device class, without posting device IDs.
+
+### Measurement and multi-report checks
+
+Run `node tools/sync-reader.cjs` after editing shared sources such as `docs/interval.js`, `docs/interval.css` or `web/report-set.js`. Commit the regenerated standalone reader. Public Pages must continue to accept only fictional examples. Keep personal reports out of URLs, snapshots and fixtures.
+
+Use [the same return](https://a842869143-source.github.io/lastblip/#en/switch/0?measure=1-5) to check both 1,320 ms and 420 ms. Swap A and B and test same-millisecond events. PNG and Markdown must omit aliases, clock times and codes. In the Windows demo, use Ctrl+B and Add clip, then verify that clearing removes the shelf. Open reports → Try 4 clips → Ctrl+Enter should show +360, +220, −180 and unknown on Output. Open the same inputs in the HTML reader. Check an invalid middle item, duplicate clips, mixed demo flags, two or eight valid items and an over-limit set.
 
 ### Two-clip checks
 

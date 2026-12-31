@@ -227,6 +227,7 @@
                 </StackPanel>
                 <Button x:Name="MinuteTab" Style="{StaticResource nav}"/>
                 <Button x:Name="RepeatTab" Style="{StaticResource nav}"/>
+                <Button x:Name="ShelfButton" Style="{StaticResource nav}" AutomationProperties.AcceleratorKey="Ctrl+B"/>
                 <Button x:Name="ReadButton" Style="{StaticResource nav}"/>
                 <Button x:Name="BookButton" Style="{StaticResource nav}"/>
             </StackPanel>
@@ -303,10 +304,15 @@
                             <Button x:Name="Zoom" Style="{StaticResource switch}"/>
                         </StackPanel>
                     </Border>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="Measure" DockPanel.Dock="Right" VerticalAlignment="Center"
+                            Padding="11,5" Margin="10,0,10,0" Height="32" FontSize="13"
+                            Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource InkBrush}"
+                            BorderBrush="{DynamicResource LineBrush}" AutomationProperties.AcceleratorKey="Ctrl+M"/>
+                    <DockPanel VerticalAlignment="Center">
+                        <ContentControl x:Name="ScopeIcon" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBlock x:Name="ScopeLabel" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="ScopeCount" FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="12,1,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
+                        <TextBlock x:Name="ScopeCount" FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="12,1,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </DockPanel>
                 </DockPanel>
                 <Grid x:Name="PlotHost" Grid.Row="1" Margin="8,0,6,9" Background="Transparent"/>
             </Grid>
@@ -424,9 +430,15 @@
                 </DockPanel>
                 <ScrollViewer x:Name="DetailsScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel Margin="0,0,7,3">
-                        <TextBlock x:Name="Finding" FontWeight="SemiBold" FontSize="21" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="Detail" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
-                            Margin="0,5,0,0" FontSize="14" LineHeight="21"/>
+                        <DockPanel>
+                            <Border x:Name="FindingMark" Width="38" Height="38" Margin="0,3,12,0"
+                                    CornerRadius="10" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <TextBlock x:Name="Finding" FontWeight="SemiBold" FontSize="20" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="Detail" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                                    Margin="0,4,0,0" FontSize="14" LineHeight="21"/>
+                            </StackPanel>
+                        </DockPanel>
                         <TextBlock x:Name="SpacingNote" Visibility="Collapsed" TextWrapping="Wrap" FontSize="13"
                             Margin="0,9,0,0" LineHeight="19" Foreground="{DynamicResource AccentBrush}"/>
                         <StackPanel x:Name="Reading" Margin="0,12,0,0">

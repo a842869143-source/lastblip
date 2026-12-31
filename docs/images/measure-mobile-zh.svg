@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="718" viewBox="0 0 680 718" role="img" aria-labelledby="title" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="title">游戏切回前 1320 毫秒，USB 已断开。焦点离开了 420 毫秒。</title>
+  <defs><linearGradient id="ink" x2="1" y2=".38"><stop stop-color="#0c192f"/><stop offset="1" stop-color="#132d51"/></linearGradient></defs>
+  <rect width="100%" height="100%" rx="24" fill="url(#ink)"/>
+  <text x="36" y="69" fill="#f8fbff" font-size="42" font-weight="700" text-anchor="start">先断连，还是先切窗？</text>
+  <text x="36" y="126" fill="#c4d4ef" font-size="27" font-weight="500" text-anchor="start">游戏失去焦点 420 毫秒。</text>
+  <text x="36" y="167" fill="#c4d4ef" font-size="27" font-weight="500" text-anchor="start">耳机在切出前 900 毫秒就已断开。</text>
+  <path d="M36 207L644 207" fill="none" stroke="#294462" stroke-width="2"/>
+  <path d="M155 285L298.5 285" fill="none" stroke="#83f1dd" stroke-width="2"/>
+  <path d="M478.5 285L622 285" fill="none" stroke="#83f1dd" stroke-width="2"/>
+  <path d="M155 276L155 294" fill="none" stroke="#83f1dd" stroke-width="3"/>
+  <path d="M155 298L155 563" fill="none" stroke="#689db8" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <path d="M622 276L622 294" fill="none" stroke="#83f1dd" stroke-width="3"/>
+  <path d="M622 298L622 563" fill="none" stroke="#689db8" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <text x="388.5" y="294" fill="#83f1dd" font-size="29" font-weight="700" text-anchor="middle">1320 ms</text>
+  <text x="36" y="370" fill="#c4d4ef" font-size="25" font-weight="550" text-anchor="start">USB</text>
+  <path d="M155 362L622 362" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M176.23 358L176.23 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M197.45 358L197.45 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M218.68 358L218.68 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M239.91 358L239.91 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M261.14 358L261.14 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M282.36 358L282.36 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M303.59 358L303.59 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M324.82 358L324.82 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M346.05 358L346.05 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M367.27 358L367.27 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M388.5 358L388.5 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M409.73 358L409.73 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M430.95 358L430.95 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M452.18 358L452.18 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M473.41 358L473.41 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M494.64 358L494.64 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M515.86 358L515.86 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M537.09 358L537.09 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M558.32 358L558.32 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M579.55 358L579.55 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M600.77 358L600.77 366" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M0-12 12 10H-12Z" transform="translate(155 362)" fill="#ffbd7a"/>
+  <rect x="172" y="343" width="125" height="38" rx="6" fill="#112644"/>
+  <text x="180" y="370" fill="#ffbd7a" font-size="24" font-weight="550" text-anchor="start">已断开</text>
+  <path d="M155 378L282.36 406" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="36" y="430" fill="#c4d4ef" font-size="25" font-weight="550" text-anchor="start">输出</text>
+  <path d="M155 422L622 422" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M176.23 418L176.23 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M197.45 418L197.45 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M218.68 418L218.68 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M239.91 418L239.91 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M261.14 418L261.14 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M282.36 418L282.36 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M303.59 418L303.59 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M324.82 418L324.82 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M346.05 418L346.05 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M367.27 418L367.27 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M388.5 418L388.5 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M409.73 418L409.73 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M430.95 418L430.95 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M452.18 418L452.18 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M473.41 418L473.41 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M494.64 418L494.64 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M515.86 418L515.86 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M537.09 418L537.09 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M558.32 418L558.32 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M579.55 418L579.55 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M600.77 418L600.77 426" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M0-12 12 0 0 12-12 0Z" transform="translate(282.36 422)" fill="#d3b4ff"/>
+  <rect x="299.36" y="403" width="125" height="38" rx="6" fill="#112644"/>
+  <text x="307.36" y="430" fill="#d3b4ff" font-size="24" font-weight="550" text-anchor="start">切换输出</text>
+  <path d="M282.36 438L360.2 466" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="36" y="490" fill="#c4d4ef" font-size="25" font-weight="550" text-anchor="start">声音</text>
+  <path d="M155 482L622 482" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M176.23 478L176.23 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M197.45 478L197.45 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M218.68 478L218.68 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M239.91 478L239.91 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M261.14 478L261.14 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M282.36 478L282.36 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M303.59 478L303.59 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M324.82 478L324.82 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M346.05 478L346.05 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M367.27 478L367.27 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M388.5 478L388.5 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M409.73 478L409.73 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M430.95 478L430.95 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M452.18 478L452.18 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M473.41 478L473.41 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M494.64 478L494.64 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M515.86 478L515.86 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M537.09 478L537.09 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M558.32 478L558.32 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M579.55 478L579.55 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M600.77 478L600.77 486" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M10 0A10 10 0 1 1-10 0A10 10 0 1 1 10 0Z" transform="translate(360.2 482)" fill="#64e1ce"/>
+  <rect x="377.2" y="463" width="125" height="38" rx="6" fill="#112644"/>
+  <text x="385.2" y="490" fill="#64e1ce" font-size="24" font-weight="550" text-anchor="start">电平升高</text>
+  <path d="M360.2 498L473.41 526" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="36" y="550" fill="#c4d4ef" font-size="25" font-weight="550" text-anchor="start">焦点</text>
+  <path d="M155 542L622 542" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M176.23 538L176.23 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M197.45 538L197.45 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M218.68 538L218.68 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M239.91 538L239.91 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M261.14 538L261.14 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M282.36 538L282.36 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M303.59 538L303.59 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M324.82 538L324.82 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M346.05 538L346.05 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M367.27 538L367.27 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M388.5 538L388.5 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M409.73 538L409.73 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M430.95 538L430.95 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M452.18 538L452.18 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M473.41 538L473.41 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M494.64 538L494.64 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M515.86 538L515.86 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M537.09 538L537.09 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M558.32 538L558.32 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M579.55 538L579.55 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M600.77 538L600.77 546" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <rect x="473.41" y="522" width="148.58999999999997" height="40" rx="7" fill="#214876"/>
+  <rect x="464.41" y="533" width="18" height="18" rx="4" fill="#84baff"/>
+  <rect x="613" y="533" width="18" height="18" rx="4" fill="#84baff"/>
+  <text x="547.705" y="550" fill="#f8fbff" font-size="23" font-weight="650" text-anchor="middle">420 ms</text>
+  <text x="36" y="666" fill="#83f1dd" font-size="29" font-weight="650" text-anchor="start">换两个事件量一量</text>
+  <path d="M291 658h34m-11-11 11 11-11 11" fill="none" stroke="#83f1dd" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</svg>

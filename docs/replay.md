@@ -1,6 +1,6 @@
 # LastBlip replay codes
 
-A code is one small line of ASCII. Paste it into **Read code** or the [standalone reader](../web/LastBlip-Replay.html). A full text report also works if the last non-empty line is the code. No network lookup is involved.
+A code is one small line of ASCII. Paste it into **Open reports** or the [standalone reader](../web/LastBlip-Replay.html). A full text report also works if the last non-empty line is the code. No network lookup is involved.
 
 ```text
 LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA
@@ -10,13 +10,13 @@ The example is fictional. It contains a USB removal, an output change, a system 
 
 Starting in 0.5, Windows and the single-file reader independently summarize parsed events. A code carries neither human commentary nor a machine diagnosis. For ordinary text reports, the reader uses the final code line. A summary can change when you select a different event or when the masked clip has less context than the original minute. An LB2 header cannot establish which other tracks changed in the omitted clips.
 
-## Files and previews in 0.8
+## Files and previews
 
 The interchange format is still LB1, LB2 or LB3. Windows **Save replay** and browser **Save replay** both offer the first two text formats below. Only the Windows app builds a prefilled interactive page.
 
 | Format | What is saved | How to open |
 | --- | --- | --- |
-| .txt | One code | Drop into **Read code** or the project's offline reader. |
+| .txt | One code | Drop into **Open reports** or the project's offline reader. |
 | .md | Regenerated report with a code on the final line | Read as text, or import like .txt. |
 | .html | The standalone reader with a validated ASCII code and a language flag | Open a trusted copy in a browser. It can run scripts. The text importer rejects HTML. |
 
@@ -27,6 +27,16 @@ To review a report without starting observation, use `LastBlip.exe --reader` or 
 **Single-clip sharing** retains the selected track. Removing another track discards all of its rows before generating the code, assigns aliases again and sets the existing partial flag. A whole track is removed at once to avoid inventing a round trip by deleting a focus transition. You can remove LB2 gaps independently. Ordinary timeline filters do not have this effect. A/B exports have their own preview and keep both sets of available tracks.
 
 **Group overview** is a separate Markdown table of nearest offsets. It cannot be opened as a replay and contains no code, aliases, wall clock or gaps. A table can still reveal a timing pattern.
+
+**Measure interval** exports a separate Markdown summary or PNG. The duration, order, event categories and counts cannot reconstruct the original excerpt. These exports carry no code and cannot be imported.
+
+## Comparing several reports
+
+Windows and the offline reader in 0.9 accept two to eight individual .md or .txt reports in one operation. Alternatively, paste one complete LB1 or LB2 code per line. Each file must represent one clip. A single LB3 report remains a pair and cannot be nested in a set. All clips need the same demo flag and inferred trigger. A focus return takes precedence over a departure. USB arrivals and unmatched anchors cannot be used for a comparison.
+
+Two inputs open a pair. Three or more produce a [table](images/reports-en.png) in input order. Each row uses its own trigger at zero and independent aliases. Matching letters across clips do not establish identity. Capture gaps are dropped. Exact repeated clips stay visible. A dash means no extra event was seen on a complete clip. A question mark means incomplete evidence. The reader cannot verify the source or infer which reports belong together.
+
+Select a cell to put that row in B and compare it with a suggested A on the chosen track. Only those two clips enter an exported LB3. Copy the table as Markdown to share offsets without replay codes. Import errors identify the input position without disclosing local paths. An invalid batch does not open a partial result.
 
 ## LB3 · Two independently masked clips
 

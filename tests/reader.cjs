@@ -9,6 +9,28 @@ const rules = fs.readFileSync('docs/brief.js','utf8').replace(/\r/g,'').trim();
 assert.ok(codec.replace(/\r/g,'').includes(rules), 'offline reader and demo must run the same rules');
 const api = {};
 vm.runInNewContext(codec, api);
+const measurement=vm.runInNewContext('Interval',api);
+for(const name of ['interval.js','interval.css']) {
+    const script=fs.readFileSync('docs/'+name,'utf8').replace(/\r/g,'').trim();
+    assert.ok(html.replace(/\r/g,'').includes(script),'shared measurement '+name);
+}
+const spans=fs.readFileSync('build/intervals.tsv','utf8').trim().split(/\r?\n/);
+assert.ok(spans.length>=104);
+for (const line of spans) {
+    const [code,a,b,delta,inside,counts,peers,partial,...reports]=line.split('\t');
+    const page=api.parseSlice(code);
+    assert.ok(page,code);
+    const span=measurement.measure(page,+a,+b);
+    assert.deepEqual([span.delta,span.between,span.counts.join(','),span.peers,+span.partial],
+        [+delta,+inside,counts,+peers,+partial],code);
+    for(const zh of [false,true]) {
+        const text=measurement.markdown(span,zh);
+        assert.equal(text,Buffer.from(reports[+zh],'base64').toString('utf8').replace(/\r/g,''),code);
+        assert.doesNotMatch(text,/LB\d|\.exe|<script|https?:/);
+    }
+    for (const index of [+a,-1,1.3,'0',page.events.length]) assert.equal(measurement.measure(page,+a,index),null);
+}
+console.log('PASS: '+spans.length+' Windows intervals and '+2*spans.length+' bilingual Markdown measurements.');
 const pairedRules = fs.readFileSync('docs/pair.js','utf8').replace(/\r/g,'').trim();
 assert.ok(codec.replace(/\r/g,'').includes(pairedRules),'same A/B presentation and arithmetic');
 const pairs=fs.readFileSync('build/pair-cases.tsv','utf8').trim().split(/\r?\n/);
@@ -177,6 +199,14 @@ assert.deepEqual(masks,[7,1,8,2,6]);
 for (let i=0;i<=15;i++) assert.equal(online.readFlags(online.selectedFlags(i)),i);
 for (const invalid of ['', 'usb,usb','usb,unknown','none,usb','FOCUS','x','sound,output,','%3Cimg%3E'])
     assert.equal(online.readFlags(invalid),null);
+for(const invalid of ['on=','on=bad&measure=2-3','on=usb&','on=usb,usb','measure=2-2','measure=10-2',
+    'measure=0-3','measure=1-2&on=focus','measure=1-3&secret=x','measure=LB1DN0/0P-A','<svg>'])
+    assert.equal(online.readOptions(invalid),null);
+for(let mask=0;mask<=15;mask++) {
+    const parsed=online.readOptions('on='+online.selectedFlags(mask)+'&measure=5-1');
+    assert.equal(parsed.flags,mask);
+    assert.deepEqual(Array.from(parsed.range),[4,0]);
+}
 const counts = {switch:[3,1,1,1,2], repeat:[1,1,0,0,0], usb:[2,0,0,1,2], sound:[0,0,1,0,0]};
 for (const [,id,code] of samples) {
     const {events}=api.parseSlice(code);
@@ -307,10 +337,8 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
         assert.equal(url.origin + url.pathname, demoUrl.href, href);
         const [fragment,triggerQuery,unknown] = url.hash.slice(1).split('?');
         assert.equal(unknown,undefined);
-        if (triggerQuery) {
-            assert.ok(triggerQuery.startsWith('on='));
-            assert.notEqual(online.readFlags(triggerQuery.slice(3)),null);
-        }
+        const options=online.readOptions(triggerQuery);
+        if (triggerQuery) assert.ok(options,href);
         const [lang, id, ms, ...extra] = fragment.split('/');
         assert.equal(lang, locale, href);
         if (id==='cases') {
@@ -330,6 +358,7 @@ for (const [file, locale] of [['README.md','en'],['README.zh-CN.md','zh']]) {
             const index=extra[4]==='a'?extra[2]:extra[0];
             points=api.parseSlice(aligned[Number(index)-1]).events;
         }
+        if (options?.range) assert.ok(measurement.measure({events:points},...options.range),href);
         if (ms !== undefined) assert.ok(points.some(e => String(e.ms) === ms), href);
         linked.add(id);
     }

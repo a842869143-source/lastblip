@@ -52,8 +52,20 @@ namespace LastBlip
                 suggest.Padding=new Thickness(11,6,11,6);
                 suggest.ToolTip=T("Keep B. Look for a clip with a different result on this track.",
                     "固定 B，优先选择这条轨道上有无变化不同的片段。");
-                selectors.Children.Add(suggest);
-                page.Children.Add(selectors);
+                if (selection.Count>2) selectors.Children.Add(suggest);
+                if (selection.Imported)
+                {
+                    // Keep the source caveat visible while copy and save
+                    // messages use the normal status line below the chart.
+                    var strip=new DockPanel();
+                    var warning=Note(T("Sources unverified","来源未经验证"));
+                    warning.VerticalAlignment=VerticalAlignment.Center;
+                    DockPanel.SetDock(warning,Dock.Right);
+                    strip.Children.Add(warning);
+                    strip.Children.Add(selectors);
+                    page.Children.Add(strip);
+                }
+                else page.Children.Add(selectors);
             }
             for(int i=0;i<4;i++)
             {

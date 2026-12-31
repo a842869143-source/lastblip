@@ -14,6 +14,24 @@ namespace LastBlip
             Present(T("Group overview","整组对照"),GroupView(summary,row,lane,inspect,Clipboard.SetText));
         }
 
+        public void CompareReports(ReportSet reports,Window parent=null)
+        {
+            Border table=null;
+            table=ReportSetView(reports,
+                selection=>Present(T("Compare two clips","两段对照"),PairView(selection),Window.GetWindow(table)),
+                Clipboard.SetText);
+            Present(T("Report comparison","多份对照"),table,parent);
+        }
+
+        internal Border ReportSetView(ReportSet reports,Action<PairSelection> compare,Action<string> copy)
+        {
+            return GroupView(reports.Summary,reports.Count-1,reports.Summary.Primary,(index,track)=>
+            {
+                compare(new PairSelection(reports,index,track));
+                return true;
+            },copy);
+        }
+
         internal Border GroupView(GroupSummary summary,int row,Track lane,Func<int,Track,bool> inspect,Action<string> copy)
         {
             var page = new StackPanel { Width=696 };
@@ -24,13 +42,17 @@ namespace LastBlip
             count.FontWeight = FontWeights.SemiBold;
             DockPanel.SetDock(count,Dock.Right);
             heading.Children.Add(count);
-            heading.Children.Add(Heading(T("Group overview","整组对照"),"all"));
+            heading.Children.Add(Heading(summary.Imported ? T("Report comparison","多份对照") :
+                T("Group overview","整组对照"),"all"));
             page.Children.Add(heading);
             page.Children.Add(Note(w.GroupBasis(summary)));
 
             string privacy = T("Names, clock times, capture gaps and replay codes are omitted.",
                 "表格省略名称、时刻、捕获间隔和回放码。");
-            string instructions = T("Click a cell, or use arrow keys and Enter. ",
+            string instructions = summary.Imported ?
+                T("Choose a cell for B. We’ll suggest A on that track. Aliases reset in each report.",
+                  "点一格将该段设为 B，按所选轨道推荐 A。代号在每段里独立编号。") :
+                T("Click a cell, or use arrow keys and Enter. ",
                 "点选任一格回看片段，也可以用方向键和 Enter。") + privacy;
             var hint = Note(instructions);
             // Keep headings in view when eight clips require scrolling on a
@@ -60,12 +82,14 @@ namespace LastBlip
                 Grid.SetColumn(head,j+1);
                 columns.Children.Add(head);
             }
+            var labels=new TextBlock[summary.Count];
             for (int i=0; i<summary.Count; i++)
             {
                 int index=i;
                 grid.RowDefinitions.Add(new RowDefinition { Height=new GridLength(43) });
                 var label = MatrixLabel((i+1)+(summary.Incomplete(i) ? "*" : ""),
                     i==row ? Palette.Scope.Ink : Palette.Scope.Muted);
+                labels[i]=label;
                 Grid.SetRow(label,i);
                 grid.Children.Add(label);
                 for (int j=0; j<4; j++)
@@ -76,6 +100,20 @@ namespace LastBlip
                     Grid.SetRow(cell,i);
                     Grid.SetColumn(cell,j+1);
                     grid.Children.Add(cell);
+                    if (summary.Imported)
+                    {
+                        // Keep a keyboard selection available to the A/B
+                        // button, including when the table is out of focus.
+                        cell.GotKeyboardFocus+=delegate
+                        {
+                            labels[row].Foreground=Palette.Scope.Muted;
+                            row=index;
+                            lane=track;
+                            labels[row].Foreground=Palette.Scope.Ink;
+                        };
+                        AutomationProperties.SetHelpText(cell,T("Set this clip as B and suggest A on this track.",
+                            "将此段设为 B，并按这条轨道推荐 A。"));
+                    }
                     cell.Click+=delegate
                     {
                         if (!inspect(index,track))
@@ -85,6 +123,9 @@ namespace LastBlip
                                 "这段记录已不在当前分组中。请返回后重新打开整组对照。");
                             return;
                         }
+                        // A received set stays open behind its A/B review.
+                        // A local group returns to the live dashboard instead.
+                        if (summary.Imported) return;
                         var dialog=Window.GetWindow(page);
                         if (dialog!=null) dialog.Close();
                     };
@@ -135,7 +176,9 @@ namespace LastBlip
                 if (show) field.ScrollToHome();
             };
             toggle=ButtonFor(T("Preview Markdown","预览 Markdown"),"document",false,()=>showText(preview.Child!=field));
-            actions.Children.Add(ButtonFor(T("Copy Markdown","复制 Markdown"),"copy",true,delegate
+            if (summary.Imported)
+                actions.Children.Add(ButtonFor(T("Compare A/B","两段对照"),"compare",true,()=>inspect(row,lane)));
+            actions.Children.Add(ButtonFor(T("Copy Markdown","复制 Markdown"),"copy",!summary.Imported,delegate
             {
                 try
                 {

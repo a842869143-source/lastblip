@@ -32,6 +32,9 @@ namespace LastBlip
                 QuickActionsChecks();
                 GroupChecks();
                 FileChecks();
+                IntervalChecks();
+                ReportSetChecks();
+                ShelfChecks();
                 if (Array.IndexOf(args, "--render") >= 0) Render();
                 Console.WriteLine("PASS: {0} assertions", total);
                 return 0;

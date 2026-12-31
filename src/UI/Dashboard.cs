@@ -65,7 +65,23 @@ namespace LastBlip
         private Words w;
         private Palette colors;
         public Palette Colors { get { return colors; } }
-        public event Action<PointEvent> Choose;
+        public event Action<PointEvent> Choose, MeasureTo;
+        private string scopeHint;
+        private void ShowDistance(PointEvent e)
+        {
+            if (w==null || plot.Selected==null) return;
+            bool pair=e!=null && e!=plot.Selected;
+            var label=Text("ScopeCount");
+            label.Foreground=pair ? Art.Light[1] : Palette.Scope.Muted;
+            label.Text=pair ? Words.Offset(e.At-plot.Selected.At)+T("   ·   Shift+click to measure","   ·   Shift + 单击测量") : scopeHint;
+        }
+        internal bool InspectSecond(PointEvent e)
+        {
+            if (MeasureTo==null || e==null || e==plot.Selected || plot.Selected==null ||
+                plot.Frame==null || Array.IndexOf(plot.Frame.Events,e)<0) return false;
+            MeasureTo(e);
+            return true;
+        }
         public event Action<Track?> Filter;
         private string T(string en, string zh) { return w.T(en, zh); }
         public TItem Get<TItem>(string id) where TItem : FrameworkElement { return (TItem)Root.FindName(id); }
@@ -108,16 +124,17 @@ namespace LastBlip
                 rail.Width = new GridLength(Root.ActualWidth < 1080 ? 180 : 198);
                 // Leave space for every filter when Try demo is visible at
                 // the minimum height. Keep generous targets in taller windows.
-                bool shortRail = Root.ActualHeight < 684;
-                Get<StackPanel>("RailBrand").Height=shortRail?64:77;
-                foreach(string id in new[]{"MinuteTab","RepeatTab","ReadButton","BookButton","DemoButton","Help"})
-                    B(id).Height=shortRail?35:39;
+                bool shortRail = Root.ActualHeight < 699;
+                Get<StackPanel>("RailBrand").Height=shortRail?58:77;
+                foreach(string id in new[]{"MinuteTab","RepeatTab","ShelfButton","ReadButton","BookButton","DemoButton","Help"})
+                    B(id).Height=shortRail?33:39;
                 foreach(string id in new[]{"All","FocusFilter","SoundFilter","OutputFilter","UsbFilter"})
                     B(id).Height=shortRail?32:36;
                 var chart = (RowDefinition)Root.FindName("ChartRow");
                 chart.Height = new GridLength(Math.Max(186,Math.Min(286,Root.ActualHeight*.315)));
             };
-            plot.Click = Select;
+            plot.Hover = ShowDistance;
+            plot.Click = e=> { if (Keyboard.Modifiers!=ModifierKeys.Shift || !InspectSecond(e)) Select(e); };
             Log = Get<ListBox>("Log");
             Log.SizeChanged += delegate { RevealSelected(); };
             Log.IsVisibleChanged += delegate { if (Log.IsVisible) RevealSelected(); };
@@ -129,6 +146,8 @@ namespace LastBlip
             Log.PreviewMouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
                 var item = Item(e);
+                if (item!=null && Keyboard.Modifiers==ModifierKeys.Shift && item.Content is LogRow &&
+                    InspectSecond(((LogRow)item.Content).Source)) { e.Handled=true; return; }
                 if (item != null && item.IsSelected && item.Content is LogRow)
                     Select(((LogRow)item.Content).Source);
             };
@@ -226,6 +245,7 @@ namespace LastBlip
             Repeats.SetTheme(colors);
             Icon("SearchIcon","find",16,colors.Muted);
             Icon("QuickIcon","find",16,colors.Muted);
+            Icon("ScopeIcon","capture",19,Art.Light[1]);
             Icon("HealthIcon","shield",17,colors.Muted);
             Icon("HintIcon","hint",17,colors.Muted);
             Icon("EmptyIcon","capture",32,colors.Accent);
@@ -253,7 +273,7 @@ namespace LastBlip
 
         public void Show(Words words, Frame frame, PointEvent selected, Track? filter,
                          Mode mode, bool running, bool bound, string health, bool synthetic,
-                         Slice received = null, Watch watch = null, bool open = false, long now = 0, EventSearch query = null, bool canConfigure = true)
+                         Slice received = null, Watch watch = null, bool open = false, long now = 0, EventSearch query = null, bool canConfigure = true, int savedCount = 0)
         {
             bool langChange = w != words;
             bool replay = mode == Mode.Replay;
@@ -291,7 +311,14 @@ namespace LastBlip
             Icons.Label(B("DemoButton"), T("Try demo","看演示"),"demo",18);
             Visible("DemoButton",mode!=Mode.Demo);
             Icons.Label(B("BookButton"),T("Casebook","排查案例库"),"book",18);
-            Icons.Label(B("ReadButton"),T("Read code","读取回放码"),"code",18);
+            Icons.Label(B("ReadButton"),T("Open reports","读取回放码"),"code",18);
+            B("ReadButton").ToolTip=T("Paste a code or compare up to 8 reports.","粘贴回放码或对照最多 8 份报告。");
+            Icons.Label(B("ShelfButton"),T("Clip shelf","片段夹")+(savedCount>0 ? "   "+savedCount+"/8" : ""),"shelf",18);
+            B("ShelfButton").ToolTip=T("Keep masked clips in memory and compare later","暂存脱敏片段，稍后对照")+"  ·  Ctrl+B";
+            Icons.Label(B("Measure"),T("Measure interval","测量间隔"),"ruler",16);
+            B("Measure").ToolTip=T("Choose two events in the full snapshot. Live data will be pinned.",
+                "在完整快照中选择两条记录，查看时间差。实时状态下会先固定记录。")+"  ·  Ctrl+M";
+            B("Measure").IsEnabled = !open && selected!=null;
             if (changed)
             {
                 var quick = B("Quick");
@@ -321,8 +348,8 @@ namespace LastBlip
             B("Share").IsEnabled = selected != null;
             Icons.Label(B("Help"),T("How it works","使用说明"),"help",18);
             Icons.Label(B("Clear"),T("Clear","清空"),"clear",15);
-            B("Clear").ToolTip = T("Clear history, pinned minute and repeats.", "清空实时记录、固定片段和重复观察。");
-            B("Clear").IsEnabled = running;
+            B("Clear").ToolTip = T("Clear the timeline, pin, clip shelf and repeats.", "清空实时记录、固定片段、片段夹和重复观察。");
+            B("Clear").IsEnabled = running || savedCount>0;
             Icons.Label(B("Pause"),running ? T("Pause & clear","暂停并清空") : T("Start watching","开始观察"),
                 running ? "pause" : "demo",15);
             Text("Health").Text = (frame.Trimmed ? T("Some rows omitted   ·   ", "部分事件已省略   ·   ") : "") + health;
@@ -399,9 +426,11 @@ namespace LastBlip
             B("Zoom").Background = small ? ink.Fill : Brushes.Transparent;
             Text("ScopeLabel").Text = replay ? T("Shared events","分享片段") :
                 small ? T("Selection","选中事件") : T("Activity","事件分布");
-            Text("ScopeCount").Text = replay ? T("Relative to the shared event","相对分享时刻") :
+            scopeHint = replay ? T("Relative to the shared event","相对分享时刻") :
                 small ? T("Centered at ","中心时刻 ") + w.Stamp(e.At-frame.End) :
                 e==null ? T("Last 60 seconds","最近 60 秒") : current==Mode.Live ? T("Select a mark to pin","选中标记即可固定") : T("Select a mark to inspect","点选标记查看详情");
+            Text("ScopeCount").Text=scopeHint;
+            Text("ScopeCount").Foreground=ink.Muted;
             plot.Set(ink,w,frame,e,filter,replay,replay||small,
                 replay ? Slice.Radius : small ? e.At : frame.End, search);
         }
@@ -513,6 +542,7 @@ namespace LastBlip
         private void SetDetails(bool hasMark)
         {
             Visible("EmptyHeading",!hasMark);
+            Visible("FindingMark",hasMark);
             Visible("ReadModes",hasMark);
             Visible("Reading",hasMark && !rowsVisible);
             Visible("Sources",!hasMark || rowsVisible);
@@ -538,6 +568,10 @@ namespace LastBlip
         {
             var brief = w.Describe(frame,selected);
             Text("Finding").Text = w.Title(frame, selected);
+            var badge=Get<Border>("FindingMark");
+            int lane=(int)selected.Lane;
+            badge.Background=colors.Bands[lane];
+            badge.Child=Icons.Make(Icons.Tracks[lane],20,colors.Lanes[lane]);
             Text("Detail").Text = w.Detail(frame, selected, masked);
             Text("Observation").Text = brief.Observation;
             Text("FollowLabel").Text = T("Next check","下一步排查");
@@ -558,7 +592,18 @@ namespace LastBlip
                 Text("Around").Text += T("  ·  9 shown","  ·  显示其中 9 条");
             }
             foreach (var e in nearby)
-                box.Children.Add(EventLine(w,e,selected.At,masked,e==selected,colors));
+            {
+                var entry=EventLine(w,e,selected.At,masked,e==selected,colors);
+                if(e==selected) { entry.Margin=new Thickness(7,6,7,6); box.Children.Add(entry); continue; }
+                var row=new Button {Content=entry,HorizontalContentAlignment=HorizontalAlignment.Stretch,
+                    Padding=new Thickness(6,1,6,1), HorizontalAlignment=HorizontalAlignment.Stretch};
+                row.ToolTip=T("Measure from the selected event","从选中的事件量到这里");
+                AutomationProperties.SetName(row,(string)row.ToolTip+" · "+Words.Offset(e.At-selected.At)+" · "+w.Flow(e,masked));
+                row.Click+=delegate { InspectSecond(e); };
+                row.MouseEnter+=delegate { plot.FromRow(e); };
+                row.MouseLeave+=delegate { plot.FromRow(null); };
+                box.Children.Add(row);
+            }
         }
 
         internal static FrameworkElement EventLine(Words words, PointEvent e, long at, bool aliases, bool current, Palette palette)

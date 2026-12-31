@@ -6,9 +6,9 @@ const examples = [
   {
     id: 'switch', code: 'LB1DN4/-1320K-A/-960OAB/-740P-S/-420FAB/0FBA',
     name: ['Lost focus','游戏切出'],
-    headline: ['Which app took focus?','谁切到了前台？'],
-    intro: ['Select a mark to read its summary. Then try a preset to see what Windows would catch.',
-      '点选时间线上的标记，看看这四秒里发生了什么。再试试哪种预设能捕捉到它。'],
+    headline: ['Why did the game lose focus?','游戏怎么切到桌面了？'],
+    intro: ['The headset disconnected. How long until the game regained focus?',
+      '耳机断开后，声音切到了外放。再过多久，焦点才切回游戏？'],
     icon: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6',
   },
   {
@@ -46,7 +46,8 @@ const repeated = [
   examples[1].code
 ];
 const labels = {
-  pair:['A/B','A/B'],pairCTA:['Compare two clips','试试两段对照'],copyMD:['Copy Markdown','复制 Markdown'],
+  measureCTA:['Measure interval','测量间隔'],
+  pair:['A/B','A/B'],pairCTA:['Compare A/B','两段对照'],copyMD:['Copy Markdown','复制 Markdown'],
   pairNote:['The report includes both clips, all four tracks and no gaps.','报告仅含这两段的四条轨道，不含捕获间隔。'],
   mdHint:['Copy the selected report','请复制选中的报告'],
   shareTrial:['Copy preset link','复制条件链接'],trialLabel:['Copy the link with these triggers','请复制带触发条件的链接'],
@@ -66,8 +67,8 @@ const labels = {
     '固定最近一分钟。支持 Windows 10/11 x64，需要 .NET Framework 4.8 或更高版本。便携程序尚未签名。'],
   release:['Release notes & checksums','版本说明与校验值'], cases:['Case index & walkthroughs','案例索引与详解'],
   offlineTitle:['Have a replay code?','已经有回放码了？'],
-  offlineNote:['Open the HTML reader locally. Paste a replay code or drop in a saved .md or .txt file.',
-    '下载并在本地打开 HTML 回放页。粘贴回放码，或拖入已保存的 .md 或 .txt 文件。'],
+  offlineNote:['Download the HTML file and open it locally. Paste a code or compare up to eight matching .md or .txt clips.',
+    '在本地打开 HTML 回放页。粘贴一条回放码，或一次拖入最多 8 份同类的 .md 或 .txt 单段报告。'],
   offline:['Download offline reader','下载离线回放页'],code:['Copy sample code','复制示例回放码'],
   privacy:['Only fictional data is shown. No analytics or uploads by LastBlip. GitHub Pages logs visitor IPs for security.',
     '仅展示虚构数据。LastBlip 网页不做统计、不上传记录。GitHub Pages 出于安全目的会记录访客 IP。'],
@@ -81,7 +82,7 @@ const types = ['focus','sound','output','usb'];
 const trackNames = [['Focus','焦点'],['Sound','声音'],['Output','输出'],['USB','USB']];
 const language = () => (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let lang, scene, events, selected, position, paused = false, frame = 0;
-let rows = [], marks = [];
+let rows = [], marks = [], measurePage;
 let capture = 3, aligned = true, dual = null;
 const comparing = () => scene.id === 'repeat';
 const inspected = () => dual?.side==='A'?dual.ref:capture;
@@ -564,6 +565,7 @@ function seek(ms) {
     selected=index;
     showEvent(index,events.length,lang==='zh');
     summarize(index);
+    Interval.render($('intervalPanel'),measurePage,index,lang==='zh',jumpToEndpoint);
   }
   $('playhead').style.left = percent(position);
   if (comparing()) $(dual?'duo':'comparison').style.setProperty('--cursor',percent(position));
@@ -600,7 +602,29 @@ function play() {
   frame=requestAnimationFrame(step);
 }
 
-function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
+function jumpToEndpoint(i) {
+  stop();
+  seek(events[i].ms);
+  rememberView();
+}
+function paintEndpoints() {
+  const span=Interval.range($('intervalPanel'));
+  const band=$('measureBand');
+  band.hidden=!span;
+  put('duration',span ? tr(['A to B','两点间隔'])+'   ·   '+
+    Math.abs(events[span[0]].ms-events[span[1]].ms)+' ms' : tr(labels.duration));
+  for (let i=0;i<rows.length;i++) {
+    if (span?.includes(i)) rows[i].dataset.endpoint=i===span[0]?'A':'B';
+    else delete rows[i].dataset.endpoint;
+  }
+  if (!span) return;
+  const [a,b]=span.map(i=>events[i].ms);
+  band.style.left=percent(Math.min(a,b));
+  band.style.width=Math.abs(a-b)/40+'%';
+  band.dataset.first=a<=b?'A':'B';
+  band.dataset.last=a<=b?'B':'A';
+}
+function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null,range=null) {
   dual=pair;
   clearTimeout(feedback);
   const other = scene !== ex;
@@ -611,6 +635,8 @@ function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
   showView(compare);
   const fixture=unpack(currentCode());
   events=fixture.events;
+  measurePage={events:pointsFor(events),index:fixture.index,demo:true,trimmed:false};
+  $('tryMeasure').hidden=events.length<2 || comparing();
   selected=null;
   stop();
   labelsAndButtons();
@@ -619,11 +645,13 @@ function openScene(ex,ms,index=3,compare=true,flags=undefined,pair=null) {
   if (dual) showPair();
   initLab();
   seek(ms === undefined ? events[fixture.index].ms : ms);
+  if(range) Interval.show($('intervalPanel'),...range);
+  paintEndpoints();
   $('codeFallback').hidden=true;
   put('notice','');
   rememberView();
 }
-// URL fragments can carry these four switches and nothing from the local app.
+// Links carry the four switches and two bounded positions in a published example.
 // Keep every v0.4 link valid and omit the suffix for the usual selection.
 const switches = ['focus','usb','output','sound'];
 function selectedFlags(value) {
@@ -635,6 +663,14 @@ function readFlags(value) {
   const parts=value.split(',');
   if (parts.length>4 || new Set(parts).size!==parts.length || !parts.every(n=>switches.includes(n))) return null;
   return parts.reduce((n,key)=>n | (1<<switches.indexOf(key)),0);
+}
+function readOptions(settings) {
+  if (!settings || settings.length>40) return null;
+  const match=settings.match(/^(?:on=([a-z,]+)(?:&(?=measure=)|$))?(?:measure=([1-9])-([1-9]))?$/);
+  if (!match) return null;
+  const flags=match[1] ? readFlags(match[1]) : null;
+  if ((match[1] && flags===null) || (match[2] && match[2]===match[3])) return null;
+  return {flags,range:match[2]?[+match[2]-1,+match[3]-1]:null};
 }
 function matchTriggers(points,mask) {
   let prev=null;
@@ -689,11 +725,13 @@ function loadAddress() {
   const [,locale,id,ms,num,view,ref,lane,inspect] = address.match(/^#(en|zh)(?:\/(switch|repeat|usb|sound)(?:\/(-?\d{1,4})(?:\/([1-4])(?:\/(one|group|pair\/([1-4])\/(focus|sound|output|usb)(\/a)?))?)?)?)?$/) || [];
   lang=locale || language();
   const ex=examples.find(item=>item.id===id && (!num || id==='repeat'));
-  const flags=ex && extra===undefined && settings?.startsWith('on=') ? readFlags(settings.slice(3)) : null;
+  const options=ex && extra===undefined ? readOptions(settings) : null;
+  const flags=options?.flags ?? null;
+  const range=options?.range ?? null;
   const pair=ref && ex && ref!==num ? {ref:Number(ref)-1,lane:types.indexOf(lane),side:inspect?'A':'B'} : null;
   $('groupSummary').open=view==='group' && ex?.id==='repeat';
   openScene(ex || examples[0],ms!==undefined && Math.abs(+ms)<=2000 ? Number(ms) : undefined,
-    num && ex ? Number(num)-1 : 3,view!=='one',flags,pair);
+    num && ex ? Number(num)-1 : 3,view!=='one',flags,pair,range);
   if ($('groupSummary').open) $('groupSummary').scrollIntoView({block:'nearest'});
 }
 
@@ -701,7 +739,11 @@ function publicHash() {
   const group=comparing() && !dual && aligned && $('groupSummary').open;
   const suffix=dual ? partLink() : group ? '/'+(capture+1)+'/group' :
     comparing() && (capture!==3 || !aligned) ? '/'+(capture+1)+(aligned?'':'/one') : '';
-  return '#'+lang+'/'+scene.id+'/'+position+suffix+(mask===trialMask()?'':'?on='+selectedFlags(mask));
+  const options=[];
+  if (mask!==trialMask()) options.push('on='+selectedFlags(mask));
+  const span=Interval.range($('intervalPanel'));
+  if (span) options.push('measure='+span.map(i=>i+1).join('-'));
+  return '#'+lang+'/'+scene.id+'/'+position+suffix+(options.length?'?'+options.join('&'):'');
 }
 // Preserve explicit navigation across reload without writing during playback.
 // The allowlist is the same as Copy link. No search, answer or file data.
@@ -741,6 +783,24 @@ $('saveReplay').onclick=()=>{
     rhythm:gaps.length?{gaps,example:+code[3]}:null};
   ReplayTools.preview($('saveReplay'),slice,dual?activePair():null,lang==='zh');
 };
+$('intervalPanel').addEventListener('intervalchange',()=>{
+  if(frame) stop(true);
+  paintEndpoints();
+  $('fallback').hidden=$('trialFallback').hidden=true;
+  rememberView();
+});
+function tryMeasure() {
+  const host=$('intervalPanel');
+  if(host.hidden) return;
+  if (!Interval.range(host)) {
+    const end=scene.id==='usb'?1:events.length-1;
+    Interval.show(host,0,end);
+    jumpToEndpoint(end);
+  }
+  host.querySelector('.iv-a').focus({preventScroll:true});
+  host.scrollIntoView({block:'nearest'});
+}
+$('tryMeasure').onclick=tryMeasure;
 $('play').onclick=play;
 $('scrub').oninput=()=>{stop(true);seek(+$('scrub').value);};
 $('scrub').onchange=rememberView;
@@ -765,7 +825,7 @@ $('lang').onclick=()=>{
     history.replaceState(null,'','#'+lang+'/cases'+detail);
     route();
   }
-  else openScene(scene,position,capture,aligned,undefined,dual);
+  else openScene(scene,position,capture,aligned,undefined,dual,Interval.range($('intervalPanel')));
 };
 $('link').onclick=()=>copy(true);
 $('shareTrial').onclick=()=>copy(true,true);

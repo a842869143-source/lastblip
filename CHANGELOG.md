@@ -1,5 +1,12 @@
 # Releases
 
+## 0.9.0
+
+- [Measure between two events](https://a842869143-source.github.io/lastblip/#en/switch/0?measure=1-5) on Windows, in the public demo or in the offline reader. Change either endpoint, swap A and B, count events between them and export a PNG or Markdown summary without names, clock times or replay codes. A tie has no inferred order.
+- Press **Ctrl+M** or **Shift+click** a second row or mark on Windows. **Ctrl+B** opens the clip shelf. Add up to eight masked excerpts by hand and select similar clips for comparison. Starting observation, pausing, clearing or quitting removes the shelf.
+- Open **2–8** compatible single-clip reports together on Windows or in the offline reader. Two open as a pair. Three or more align in a table by trigger. Pick any cell to compare that row against a suggested example. Duplicates and missing evidence are marked. Errors point to the input to fix.
+- Updated the Windows toolbar, light and dark views, mobile layout, keyboard actions, bilingual examples and 12-second walkthroughs. Existing LB1, LB2 and LB3 codes still work. Public measurement links refer only to fictional data.
+
 ## 0.8.0
 
 - [Compare a group](https://a842869143-source.github.io/lastblip/#en/repeat/0/4/group) of two to eight retained clips. Select a time to inspect the event, or copy a four-track Markdown table without sharing a replay code. Partial clips distinguish missing evidence from a clean miss.

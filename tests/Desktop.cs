@@ -288,7 +288,7 @@ namespace LastBlip
             Check(input.Text=="" && !input.CanUndo,"no search value after pause");
             Check(plot.Selected==null && !app.B("Zoom").IsEnabled && app.Log.Items.Count==0,"clear timeline");
             Save("paused-"+suffix,app.Root,Dashboard.MinWidth,Dashboard.MinHeight);
-            foreach (int height in new[]{Dashboard.MinHeight,683,684,Dashboard.Height})
+            foreach (int height in new[]{Dashboard.MinHeight,660,683,684,698,699,700,Dashboard.Height})
             {
                 var root=app.Root;
                 root.Height=height;root.Measure(new Size(Dashboard.MinWidth,height));

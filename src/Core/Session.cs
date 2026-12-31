@@ -11,6 +11,7 @@ namespace LastBlip
         private Frame pin, demo;
         private PointEvent pinChoice, previewChoice;
         private Slice replay;
+        public readonly ClipShelf Shelf = new ClipShelf();
         public readonly Watch Capture = new Watch();
         public Slice Received { get { return replay; } }
         public bool Running { get; private set; }
@@ -40,6 +41,7 @@ namespace LastBlip
             Running = start;
             live.Clear();
             Capture.Clear();
+            Shelf.Clear();
             Unpin();
         }
         public void Add(PointEvent e, long now)

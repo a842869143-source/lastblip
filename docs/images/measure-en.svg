@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="398" viewBox="0 0 1200 398" role="img" aria-labelledby="title" font-family="Segoe UI, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif">
+  <title id="title">USB disconnected 1320 ms before the game regained focus. The focus switch lasted 420 ms.</title>
+  <defs><linearGradient id="ink" x2="1" y2=".38"><stop stop-color="#0c192f"/><stop offset="1" stop-color="#132d51"/></linearGradient></defs>
+  <rect width="100%" height="100%" rx="24" fill="url(#ink)"/>
+  <text x="53" y="96" fill="#f8fbff" font-size="42" font-weight="700" text-anchor="start">When did the</text>
+  <text x="53" y="155" fill="#f8fbff" font-size="42" font-weight="700" text-anchor="start">headset drop?</text>
+  <text x="53" y="225" fill="#c4d4ef" font-size="23" font-weight="500" text-anchor="start">The game lost focus for 420 ms.</text>
+  <text x="53" y="262" fill="#c4d4ef" font-size="23" font-weight="500" text-anchor="start">USB dropped 900 ms earlier.</text>
+  <path d="M487 47L487 351" fill="none" stroke="#274567" stroke-width="2"/>
+  <path d="M638 61L800.5 61" fill="none" stroke="#83f1dd" stroke-width="2"/>
+  <path d="M980.5 61L1143 61" fill="none" stroke="#83f1dd" stroke-width="2"/>
+  <path d="M638 52L638 70" fill="none" stroke="#83f1dd" stroke-width="3"/>
+  <path d="M638 74L638 347" fill="none" stroke="#689db8" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <path d="M1143 52L1143 70" fill="none" stroke="#83f1dd" stroke-width="3"/>
+  <path d="M1143 74L1143 347" fill="none" stroke="#689db8" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <text x="890.5" y="70" fill="#83f1dd" font-size="29" font-weight="700" text-anchor="middle">1320 ms</text>
+  <text x="521" y="148" fill="#c4d4ef" font-size="22" font-weight="550" text-anchor="start">USB</text>
+  <path d="M638 140L1143 140" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M660.95 136L660.95 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M683.91 136L683.91 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M706.86 136L706.86 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M729.82 136L729.82 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M752.77 136L752.77 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M775.73 136L775.73 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M798.68 136L798.68 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M821.64 136L821.64 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M844.59 136L844.59 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M867.55 136L867.55 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M890.5 136L890.5 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M913.45 136L913.45 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M936.41 136L936.41 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M959.36 136L959.36 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M982.32 136L982.32 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1005.27 136L1005.27 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1028.23 136L1028.23 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1051.18 136L1051.18 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1074.14 136L1074.14 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1097.09 136L1097.09 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1120.05 136L1120.05 144" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M0-12 12 10H-12Z" transform="translate(638 140)" fill="#ffbd7a"/>
+  <rect x="655" y="121" width="157" height="38" rx="6" fill="#112644"/>
+  <text x="663" y="148" fill="#ffbd7a" font-size="22" font-weight="550" text-anchor="start">Disconnected</text>
+  <path d="M638 156L775.73 186" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="521" y="210" fill="#c4d4ef" font-size="22" font-weight="550" text-anchor="start">Output</text>
+  <path d="M638 202L1143 202" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M660.95 198L660.95 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M683.91 198L683.91 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M706.86 198L706.86 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M729.82 198L729.82 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M752.77 198L752.77 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M775.73 198L775.73 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M798.68 198L798.68 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M821.64 198L821.64 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M844.59 198L844.59 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M867.55 198L867.55 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M890.5 198L890.5 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M913.45 198L913.45 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M936.41 198L936.41 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M959.36 198L959.36 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M982.32 198L982.32 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1005.27 198L1005.27 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1028.23 198L1028.23 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1051.18 198L1051.18 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1074.14 198L1074.14 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1097.09 198L1097.09 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1120.05 198L1120.05 206" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M0-12 12 0 0 12-12 0Z" transform="translate(775.73 202)" fill="#d3b4ff"/>
+  <rect x="792.73" y="183" width="157" height="38" rx="6" fill="#112644"/>
+  <text x="800.73" y="210" fill="#d3b4ff" font-size="22" font-weight="550" text-anchor="start">Changed</text>
+  <path d="M775.73 218L859.89 248" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="521" y="272" fill="#c4d4ef" font-size="22" font-weight="550" text-anchor="start">Sound</text>
+  <path d="M638 264L1143 264" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M660.95 260L660.95 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M683.91 260L683.91 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M706.86 260L706.86 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M729.82 260L729.82 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M752.77 260L752.77 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M775.73 260L775.73 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M798.68 260L798.68 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M821.64 260L821.64 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M844.59 260L844.59 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M867.55 260L867.55 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M890.5 260L890.5 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M913.45 260L913.45 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M936.41 260L936.41 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M959.36 260L959.36 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M982.32 260L982.32 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1005.27 260L1005.27 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1028.23 260L1028.23 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1051.18 260L1051.18 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1074.14 260L1074.14 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1097.09 260L1097.09 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1120.05 260L1120.05 268" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M10 0A10 10 0 1 1-10 0A10 10 0 1 1 10 0Z" transform="translate(859.89 264)" fill="#64e1ce"/>
+  <rect x="876.89" y="245" width="157" height="38" rx="6" fill="#112644"/>
+  <text x="884.89" y="272" fill="#64e1ce" font-size="22" font-weight="550" text-anchor="start">Level rose</text>
+  <path d="M859.89 280L982.32 310" fill="none" stroke="#7fa0bf" stroke-width="1.8" stroke-dasharray="4 7"/>
+  <text x="521" y="334" fill="#c4d4ef" font-size="22" font-weight="550" text-anchor="start">Focus</text>
+  <path d="M638 326L1143 326" fill="none" stroke="#3c5779" stroke-width="1.5"/>
+  <path d="M660.95 322L660.95 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M683.91 322L683.91 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M706.86 322L706.86 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M729.82 322L729.82 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M752.77 322L752.77 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M775.73 322L775.73 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M798.68 322L798.68 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M821.64 322L821.64 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M844.59 322L844.59 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M867.55 322L867.55 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M890.5 322L890.5 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M913.45 322L913.45 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M936.41 322L936.41 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M959.36 322L959.36 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M982.32 322L982.32 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1005.27 322L1005.27 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1028.23 322L1028.23 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1051.18 322L1051.18 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1074.14 322L1074.14 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1097.09 322L1097.09 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <path d="M1120.05 322L1120.05 330" fill="none" stroke="#3c5779" stroke-width="1.2"/>
+  <rect x="982.32" y="306" width="160.67999999999995" height="40" rx="7" fill="#214876"/>
+  <rect x="973.32" y="317" width="18" height="18" rx="4" fill="#84baff"/>
+  <rect x="1134" y="317" width="18" height="18" rx="4" fill="#84baff"/>
+  <text x="1062.66" y="334" fill="#f8fbff" font-size="23" font-weight="650" text-anchor="middle">420 ms</text>
+  <text x="53" y="341" fill="#83f1dd" font-size="23" font-weight="650" text-anchor="start">Measure two events</text>
+  <path d="M295 333h34m-11-11 11 11-11 11" fill="none" stroke="#83f1dd" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</svg>

@@ -32,7 +32,7 @@ namespace LastBlip
                 File.WriteAllBytes(save.FileName,replay.Bytes(ext,w));
                 status.Text = expected == ".html" ? T("Saved. Open the HTML file in a browser, even offline.",
                     "已保存。用浏览器打开 HTML 文件即可离线回放。") :
-                    T("Saved. Drop the file into Read code or the offline reader.",
+                    T("Saved. Drop the file into Open reports or the offline reader.",
                       "已保存。把文件拖入「读取回放码」或离线回放页即可查看。");
                 status.Foreground = Colors.Lanes[1];
             }
@@ -54,6 +54,12 @@ namespace LastBlip
             return button;
         }
 
+        private string ReportFileHint()
+        {
+            return T("Choose one UTF-8 .md or .txt report, or 2–8 single clips with matching triggers. Keep demo and shared clips separate. Up to 8 KiB and 2,048 characters each.",
+                "请选择一份 UTF-8 的 .md 或 .txt 报告，或 2 至 8 份同类触发的单段报告。演示与实际记录不能混用。每份最多 8 KiB、2,048 字符。");
+        }
+
         private void FilePicker(StackPanel page, TextBox input, TextBlock note, DockPanel header)
         {
             Action<string,bool> explain = (text,error) => {
@@ -61,15 +67,28 @@ namespace LastBlip
                     T(" The previous input is unchanged."," 仍保留上一次的输入。") : "");
                 note.Foreground = error ? Colors.Lanes[3] : Colors.Muted;
             };
-            var format = T("Choose one UTF-8 .md or .txt report, or two single clips with matching triggers. Up to 8 KiB and 2,048 characters each.",
-                "请选 UTF-8 的 .md 或 .txt 报告。两份单段回放需同类触发。每份最多 8 KiB、2,048 字符。");
+            var format = ReportFileHint();
             Action<string[]> receive = paths => {
                 try
                 {
+                    ReportSet reports;
+                    ReportProblem problem;
+                    if (ReportSet.TryOpen(paths,out reports,out problem))
+                    {
+                        input.Text=reports.Lines;
+                        explain(w.ReportHint(reports)+T(" Capture gaps removed."," 已去除捕获间隔。"),false);
+                        input.Focus();
+                        return;
+                    }
+                    if (problem!=null)
+                    {
+                        explain(w.ReportError(problem,true),true);
+                        return;
+                    }
                     ReplayFiles replay;
                     if (!ReplayFiles.TryOpen(paths,out replay))
                     {
-                        explain(format,true);
+                        explain(T("Could not open the selected files. ","无法打开所选文件。")+format,true);
                         return;
                     }
                     // Only the canonical code enters the text box. Do not display
@@ -97,6 +116,7 @@ namespace LastBlip
             });
             picker.Margin=new Thickness(0);
             picker.Padding=new Thickness(12,7,12,7);
+            picker.MinHeight=36;
             picker.ToolTip=format;
             AutomationProperties.SetHelpText(picker,format);
             DockPanel.SetDock(picker,Dock.Right);

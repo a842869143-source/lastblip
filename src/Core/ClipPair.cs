@@ -74,7 +74,7 @@ namespace LastBlip
             var lines=text.Trim().Split('\n');
             return lines.Length==2 && lines[0].StartsWith("LB",StringComparison.Ordinal);
         }
-        private static char Infer(Slice s)
+        internal static char Infer(Slice s)
         {
             if (Matches(s,'R')) return 'R';
             if (Matches(s,'D')) return 'D';
@@ -131,16 +131,34 @@ namespace LastBlip
         public int Right { get; private set; }
         public Track Lane { get; private set; }
         public int Count { get { return clips.Length; } }
+        // Received is a fixed pair. A set of external reports is unverified
+        // too, but its rows can still be picked, swapped and compared.
         public bool Received { get; private set; }
+        public bool Imported { get; private set; }
         public ClipPair Current { get { return new ClipPair(clips[Left],clips[Right],trigger,Lane); } }
 
-        public PairSelection(ClipPair received)
+        public PairSelection(ClipPair received, bool fromShelf=false)
         {
-            Received=true;
+            Received=!fromShelf;
+            Imported=true;
             clips=new[]{received.A,received.B};
             trigger=received.Trigger;
             Right=1;
             Lane=received.Lane;
+        }
+
+        public PairSelection(ReportSet reports,int selected,Track lane)
+        {
+            if (selected<0 || selected>=reports.Count || (uint)lane>=ClipPair.Tracks.Length)
+                throw new ArgumentOutOfRangeException();
+            // Keep the original aliases of each masked row. Re-encoding a
+            // received clip could renumber its actors in the A/B view.
+            clips=Enumerable.Range(0,reports.Count).Select(i=>reports[i]).ToArray();
+            Imported=true;
+            trigger=reports.Trigger;
+            Lane=lane;
+            Right=selected;
+            Suggest();
         }
 
         public PairSelection(Series series, Clip selected, Track? lane, bool demo)

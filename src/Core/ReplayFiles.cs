@@ -45,20 +45,25 @@ namespace LastBlip
             return gaps && original.Rhythm != null ? reduced.WithSpacing(original.Rhythm) : reduced;
         }
 
+        // Ordinary Markdown can contain many lines but only one code at
+        // the end. Never reduce a failed comparison to its last valid row.
+        internal static bool HasEarlierCode(string[] lines)
+        {
+            if (lines.Length>=3 && lines[0].StartsWith("LB",StringComparison.Ordinal)) return true;
+            for (int i = 0; i < lines.Length - 1; i++)
+            {
+                string line = lines[i].TrimStart();
+                if (line.Length >= 3 && line[0] == 'L' && line[1] == 'B' &&
+                    line[2] >= '1' && line[2] <= '3') return true;
+            }
+            return false;
+        }
+
         public static bool Parse(string text, out ReplayFiles result)
         {
             result = null;
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars || text.IndexOf('\0') >= 0) return false;
-            if (!ClipPair.LooksLikeTwo(text))
-            {
-                string[] lines = text.Trim().Split('\n');
-                for (int i = 0; i < lines.Length - 1; i++)
-                {
-                    string line = lines[i].TrimStart();
-                    if (line.Length >= 3 && line[0] == 'L' && line[1] == 'B' &&
-                        line[2] >= '1' && line[2] <= '3') return false;
-                }
-            }
+            if (!ClipPair.LooksLikeTwo(text) && HasEarlierCode(text.Trim().Split('\n'))) return false;
             ClipPair pair;
             Slice single;
             if (ClipPair.TryPaste(text,out pair)) result = new ReplayFiles(pair);
@@ -87,10 +92,20 @@ namespace LastBlip
             catch (DecoderFallbackException) { return false; }
         }
 
-        public static bool TryOpen(string[] paths, out ReplayFiles result)
+        // Shared by the single/pair reader and the multi-report table. Reject
+        // remote paths and alternate data streams before opening any file.
+        internal static bool TryFile(string input, out ReplayFiles result)
         {
             result=null;
-            try { return Import(paths,out result); }
+            try
+            {
+                if (string.IsNullOrWhiteSpace(input) || !TextExtension(input)) return false;
+                var path = Path.GetFullPath(input);
+                if (path.StartsWith(@"\\",StringComparison.Ordinal) || path.IndexOf(':',2) >= 0 ||
+                    new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network) return false;
+                using (var stream = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read))
+                    return Read(stream,out result);
+            }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
             catch (System.Security.SecurityException) { return false; }
@@ -98,26 +113,15 @@ namespace LastBlip
             catch (NotSupportedException) { return false; }
         }
 
-        private static bool Import(string[] paths, out ReplayFiles result)
+        public static bool TryOpen(string[] paths, out ReplayFiles result)
         {
             result = null;
             if (paths == null || paths.Length < 1 || paths.Length > 2) return false;
-            ReplayFiles first = null;
-            foreach (string input in paths)
-            {
-                if (string.IsNullOrWhiteSpace(input) || !TextExtension(input)) return false;
-                var path = Path.GetFullPath(input);
-                if (path.StartsWith(@"\\",StringComparison.Ordinal) || path.IndexOf(':',2) >= 0 ||
-                    new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network) return false;
-                ReplayFiles file;
-                using (var stream = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read))
-                    if (!Read(stream,out file)) return false;
-                if (paths.Length == 1) { result = file; return true; }
-                if (file.Pair != null) return false;
-                if (first == null) first = file;
-                else return Parse(first.Code + "\n" + file.Code,out result);
-            }
-            return false;
+            if (paths.Length == 1) return TryFile(paths[0],out result);
+            ReplayFiles first, second;
+            return TryFile(paths[0],out first) && first.Single != null &&
+                TryFile(paths[1],out second) && second.Single != null &&
+                Parse(first.Code + "\n" + second.Code,out result);
         }
 
         public string Markdown(Words w)

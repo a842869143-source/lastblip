@@ -12,6 +12,7 @@ namespace LastBlip
         private readonly bool[] partial;
         private readonly int[] hits;
         public readonly bool Demo, Merged, OlderDropped, Limited, Departure;
+        public readonly bool Imported, Duplicates;
         public readonly Kind Trigger;
         public readonly Track Primary;
         public readonly int Before, Together, After, Missing, Unknown, Partial;
@@ -20,10 +21,12 @@ namespace LastBlip
         public int Hits(Track lane) { return hits[(int)lane]; }
         public int? Offset(int row, Track lane) { return offsets[row,(int)lane]; }
 
-        public GroupSummary(Series source, bool demo, bool limited)
+        public GroupSummary(Series source, bool demo, bool limited, bool imported=false, bool duplicates=false)
         {
             if (source == null || source.Count < 2) throw new ArgumentException("Select a group with at least two clips.");
             Demo = demo;
+            Imported = imported;
+            Duplicates = duplicates;
             Merged = source.Merged > 0;
             OlderDropped = source.OlderDropped;
             Limited = limited;
@@ -89,7 +92,9 @@ namespace LastBlip
 
         public string GroupLimits(GroupSummary g)
         {
-            return (g.OlderDropped ? T("Only the last 8 clips are shown. ","仅列出最近 8 段。") : "") +
+            return (g.Imported ? T("Input order. Sources unverified. ","按输入顺序排列，来源未经验证。") : "") +
+                (g.Duplicates ? T("Identical clips counted separately. ","相同片段已逐份计数。") : "") +
+                (g.OlderDropped ? T("Only the last 8 clips are shown. ","仅列出最近 8 段。") : "") +
                 (g.Merged ? T("Close triggers were merged. ","密集触发已合并。") : "") +
                 (g.Limited ? T("Some events or groups were omitted. ","部分事件或分组已省略。") : "") +
                 T("Timing alone cannot establish cause.","时间接近不能证明因果。");
@@ -98,7 +103,8 @@ namespace LastBlip
         public string GroupReport(GroupSummary g)
         {
             var s = new StringBuilder();
-            s.Append("**LastBlip").Append(T(" · Group overview"," · 整组对照"))
+            s.Append("**LastBlip").Append(g.Imported ? T(" · Report comparison"," · 多份对照") :
+                T(" · Group overview"," · 整组对照"))
                 .Append(g.Demo ? T(" · Demo"," · 演示") : "").AppendLine("**  ");
             s.Append(GroupBasis(g)).AppendLine("  ");
             s.AppendLine(GroupInsight(g)).AppendLine();
